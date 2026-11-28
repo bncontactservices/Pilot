@@ -113,9 +113,10 @@ describe("Politique de confidentialité", () => {
     for (const droit of ["Accès", "Rectification", "Suppression", "Portabilité", "Opposition"])
       expect(within(droits).getByText(droit)).toBeInTheDocument();
     expect(within(droits).getAllByRole("listitem")).toHaveLength(5);
-    // La procédure et le délai restent, ainsi que le recours à la CDP.
+    // La procédure et le délai restent ; le recours à la CDP et le champ de son numéro de déclaration sont retirés, à votre demande.
     expect(within(droits).getByText(/en justifiant de votre identité/)).toBeInTheDocument();
-    expect(within(droits).getByText(/Commission de protection des données personnelles/)).toBeInTheDocument();
+    expect(within(droits).queryByText(/CDP|Commission de protection/)).not.toBeInTheDocument();
+    expect(within(droits).queryByText(/à compléter/)).not.toBeInTheDocument();
   });
 
   it("ne renvoie plus à une date « en haut » de page : la ligne de version n'existe plus", () => {

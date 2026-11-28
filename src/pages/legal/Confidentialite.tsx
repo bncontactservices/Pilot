@@ -218,11 +218,6 @@ export default function Confidentialite() {
           même délai à une demande d’accès. Si vos données figurent dans les projets d’une organisation cliente, nous
           vous orientons vers elle, qui en est responsable, et l’aidons à répondre.
         </p>
-        <p>
-          Si vous estimez que vos droits ne sont pas respectés, vous pouvez saisir la Commission de protection des
-          données personnelles (CDP), autorité de contrôle sénégalaise. Numéro de déclaration de l’éditeur auprès de la
-          CDP : <ACompleter>numéro</ACompleter>.
-        </p>
       </section>
       <section>
         <h2>Mises à jour de cette politique</h2>
