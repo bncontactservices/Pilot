@@ -1,46 +1,86 @@
-// Les dix diapositives du pitch deck. Le texte est écrit en français ici (comme les pages légales) : un deck est un
-// document éditorial, pas une interface. Aucune donnée non établie n'y figure sans la mention « à valider » ou « à compléter ».
+// Les douze diapositives de la présentation client. Le texte est écrit en français ici (comme les pages légales) : une
+// présentation est un document éditorial, pas une interface. Elle s'adresse à une directrice de programme d'ONG, une
+// unité de gestion de projet, un cabinet de suivi-évaluation ou une fondation : ce qui fonctionne aujourd'hui, comment
+// démarrer, ce que ça coûte. Aucune fonction n'y figure si elle n'est pas livrée (sinon : « Bientôt »), aucune donnée
+// n'y est présentée comme mesurée, et les visuels sont les vrais composants de l'application sur le projet exemple.
 
-import { ArrowDown, Check, Mail, MessageCircle, Minus, X } from "lucide-react";
+import {
+  ArrowRight,
+  Check,
+  FileSpreadsheet,
+  Globe,
+  Mail,
+  MessageCircle,
+  Paperclip,
+  Smartphone,
+  UsersRound,
+  WifiOff,
+} from "lucide-react";
+import type { ReactNode } from "react";
+import { GanttComposantes } from "~/components/app/composantes/GanttComposantes";
 import { CarteKpi } from "~/components/app/kpi/CarteKpi";
-import { JaugeSegmentee } from "~/components/app/kpi/JaugeSegmentee";
-import { StatutKpiBadge } from "~/components/app/kpi/StatutKpiBadge";
+import { TauxAvancement } from "~/components/app/TauxAvancement";
 import { Logo, LogoMark } from "~/components/brand/Logo";
-import { AValider, ACompleterDeck, Diapo } from "~/components/deck/Diapo";
+import { Diapo } from "~/components/deck/Diapo";
 import { CadreNavigateur } from "~/components/landing/CadreNavigateur";
-import { CourbeDemo } from "~/components/landing/CourbeDemo";
 import { FenetreHero } from "~/components/landing/FenetreHero";
 import { VisuelDispersion, VisuelFlou, VisuelRapports } from "~/components/landing/Probleme";
+import { VisuelRapport } from "~/components/landing/VisuelsSolution";
 import { Badge } from "~/components/ui/badge";
-import { BASELINE, DUREE_ESSAI_JOURS, LIMITES_PLAN, NOM_PRODUIT, PRIX_MENSUEL_EUR } from "~/lib/constants";
+import { BASELINE, DUREE_ESSAI_JOURS, LIMITES_PLAN, NOM_PRODUIT } from "~/lib/constants";
+import { DATE_DEMO, INDICATEURS_DEMO } from "~/lib/demo-landing";
+import { PLANNING_DEMO, TAUX_DEMO } from "~/lib/demo-deck";
 import { env } from "~/lib/env";
-import { INDICATEURS_DEMO } from "~/lib/demo-landing";
+import { formaterEuros, prixAffiche } from "~/lib/tarifs";
 import { cn } from "~/lib/utils";
-import { formaterEuros } from "~/lib/tarifs";
 
-type Props = { actif: boolean; date: string };
+type Props = { actif: boolean; date: string; pour: string | null };
 
 const accent = "font-serif font-semibold text-accent italic";
 
-/** 1. Titre */
-function Titre({ actif, date }: Props) {
+/** Le fondateur, d'après son CV public (fourni par lui le 28 novembre 2026). */
+const FONDATEUR = { nom: "Boubacar NDIR", initiales: "BN" };
+
+const fcfa = (n: number) => `${new Intl.NumberFormat("fr-FR").format(n)} FCFA`;
+
+/** Mention « Bientôt » : une fonction annoncée, pas encore livrée (même règle que la landing). */
+function Bientot({ surSombre = false }: { surSombre?: boolean }) {
   return (
-    <Diapo n={1} etiquette="Pitch" sombre actif={actif} titre={`${NOM_PRODUIT}, ${BASELINE}`}>
+    <span
+      className={cn(
+        "ml-[0.4rem] inline-flex rounded-full px-[0.5rem] py-[0.05rem] align-middle font-mono text-[0.65rem] font-semibold uppercase",
+        surSombre ? "bg-white/15 text-white" : "bg-subtle text-navy ring-1 ring-border",
+      )}
+    >
+      Bientôt
+    </span>
+  );
+}
+
+/** 1. Titre */
+function Titre({ actif, date, pour }: Props) {
+  return (
+    <Diapo n={1} etiquette="Présentation" sombre actif={actif} titre={`${NOM_PRODUIT}, ${BASELINE}`}>
       <div className="grid flex-1 grid-cols-[1.05fr_1fr] items-center gap-[3rem]">
-        <div className="grid gap-[1.6rem]">
+        <div className="grid gap-[1.5rem]">
           <div data-a>
             <Logo ton="sombre" className="origin-left scale-[1.5]" />
           </div>
-          <h2 data-a className="text-[3.4rem] leading-[1.04] font-extrabold">
-            {NOM_PRODUIT} : pilotez vos projets avec des données <em className={accent + " text-[1.12em]"}>fiables</em>,
-            en temps réel.
+          <h2 data-a className="text-[3.3rem] leading-[1.04] font-extrabold">
+            Pilotez vos projets avec des données <em className={accent + " text-[1.12em]"}>fiables</em>, en temps réel.
           </h2>
-          <p data-a className="max-w-[30rem] text-[1.15rem] text-white/80">
-            Le suivi-évaluation des ONG, PME et projets bailleurs d’Afrique de l’Ouest : dashboards, KPI, rapports PDF
-            en un clic.
+          <p data-a className="max-w-[31rem] text-[1.15rem] text-white/80">
+            Tout le suivi-évaluation d’un projet, du cadre logique au rapport du bailleur, dans une application simple,
+            pensée pour les équipes d’Afrique de l’Ouest.
           </p>
+          {pour && (
+            <p data-a className="flex flex-wrap items-baseline gap-[0.6rem] text-[1.05rem]">
+              <span className="font-mono text-[0.75rem] tracking-wider text-accent uppercase">Préparé pour</span>
+              <span className="font-bold">{pour}</span>
+            </p>
+          )}
           <p data-a className="font-mono text-[0.95rem] text-white/80">
-            {env.editeur ?? "Fondateur"} · Fondateur · {date}
+            {FONDATEUR.nom}, fondateur · {date}
           </p>
         </div>
         <div data-a className="origin-right scale-[0.84]">
@@ -51,8 +91,8 @@ function Titre({ actif, date }: Props) {
   );
 }
 
-/** 2. Problème */
-function Probleme({ actif }: Props) {
+/** 2. Le constat */
+function Constat({ actif }: Props) {
   const cartes = [
     {
       Visuel: VisuelDispersion,
@@ -71,7 +111,7 @@ function Probleme({ actif }: Props) {
     },
   ];
   return (
-    <Diapo n={2} etiquette="Le problème" actif={actif} titre="Données dispersées, rapports longs, décisions aveugles">
+    <Diapo n={2} etiquette="Le constat" actif={actif} titre="Données dispersées, rapports longs, décisions aveugles">
       <h2 data-a className="max-w-[62rem] font-serif text-[2.6rem] leading-[1.1] font-semibold text-navy italic">
         Vos données sont dispersées. Vos rapports prennent des heures. Vos décisions manquent de visibilité.
       </h2>
@@ -99,28 +139,110 @@ function Probleme({ actif }: Props) {
   );
 }
 
-/** 3. Solution */
-function Solution({ actif }: Props) {
+/** 3. Le cycle complet */
+function Cycle({ actif }: Props) {
+  const etapes: { verbe: string; elements: ReactNode[] }[] = [
+    {
+      verbe: "Planifier",
+      elements: [
+        "Cadre logique : objectifs, résultats, activités",
+        "Plan de travail annuel",
+        "Phases, étapes et jalons",
+        "Composantes en diagramme de Gantt",
+        "Zones d’intervention et carte",
+      ],
+    },
+    {
+      verbe: "Mettre en œuvre",
+      elements: [
+        "Saisie des indicateurs, même hors ligne",
+        "Import de vos fichiers Excel et CSV",
+        "Réalisations avec preuves jointes",
+        "Budget et dépenses",
+        "Acteurs et bénéficiaires",
+      ],
+    },
+    {
+      verbe: "Piloter",
+      elements: [
+        "Tableau de bord en temps réel",
+        "Chaque indicateur face à sa trajectoire",
+        "Prochaines étapes créées depuis une alerte",
+        "Taux de résultats, physique et financier",
+        "Programmes de plusieurs projets",
+      ],
+    },
+    {
+      verbe: "Rendre compte",
+      elements: [
+        "Rapport PDF du projet",
+        "Rapport PDF consolidé d’un programme",
+        "États d’avancement figés à une date",
+        "Documents du projet au même endroit",
+        <>
+          Rapport de suivi par e-mail
+          <Bientot />
+        </>,
+      ],
+    },
+  ];
+  return (
+    <Diapo n={3} etiquette="Le cycle complet" actif={actif} titre="Tout le cycle du projet, au même endroit">
+      <h2 data-a className="max-w-[60rem] text-[2.4rem] leading-[1.08] font-extrabold text-navy">
+        Tout le cycle du projet, au même endroit, pour toute l’équipe.
+      </h2>
+      <ol className="mt-[2rem] grid flex-1 grid-cols-4 content-start divide-x divide-border">
+        {etapes.map((e, i) => (
+          <li
+            key={e.verbe}
+            data-a
+            className={cn("grid content-start gap-[1rem]", i === 0 ? "pr-[1.4rem]" : "px-[1.4rem]")}
+          >
+            <div className="flex items-center justify-between">
+              <span className="font-mono text-[1rem] font-semibold text-accent-ink">0{i + 1}</span>
+              {i < etapes.length - 1 && <ArrowRight className="size-[1.1rem] text-muted-foreground" aria-hidden />}
+            </div>
+            <h3 className="font-serif text-[1.8rem] leading-none font-semibold text-navy italic">{e.verbe}</h3>
+            <ul className="grid gap-[0.65rem]">
+              {e.elements.map((el, j) => (
+                <li key={j} className="flex gap-[0.5rem] text-[0.92rem] leading-snug">
+                  <Check className="mt-[0.2rem] size-[0.95rem] shrink-0 text-status-ok-ink" aria-hidden />
+                  <span>{el}</span>
+                </li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ol>
+      <p data-a className="mt-auto text-[0.88rem] text-muted-foreground">
+        Tout ce qui figure ici fonctionne aujourd’hui dans l’application, sauf la mention « Bientôt ».
+      </p>
+    </Diapo>
+  );
+}
+
+/** 4. Piloter */
+function Piloter({ actif }: Props) {
   const points = [
     [
-      "Un dashboard en temps réel",
-      "L’évolution face à la cible se met à jour dès qu’une saisie est enregistrée, sur tous les écrans de l’équipe.",
+      "Un tableau de bord en temps réel",
+      "Dès qu’une valeur est enregistrée, l’évolution face à la cible se met à jour sur les écrans de toute l’équipe.",
     ],
     [
-      "Des KPI qui disent quoi faire",
-      "Chaque indicateur dit où nous en sommes, l’écart à la trajectoire, et l’action suggérée.",
+      "Chaque indicateur dit où il en est",
+      "Valeur, cible, écart à la trajectoire attendue, et un statut : sur la trajectoire, vigilance ou en retard.",
     ],
     [
-      "Des rapports PDF en un clic",
-      "Logo de l’organisation, période, indicateurs, graphiques et commentaires, prêts à envoyer.",
+      "Une alerte devient une action",
+      "Sur un indicateur en vigilance ou en retard, une prochaine étape se crée en un clic, avec un responsable et une échéance.",
     ],
   ];
   return (
-    <Diapo n={3} etiquette="La solution" actif={actif} titre="Dashboard, KPI et rapports PDF en un clic">
+    <Diapo n={4} etiquette="Piloter" actif={actif} titre="Piloter : savoir à tout moment où en est chaque indicateur">
       <div className="grid flex-1 grid-cols-[0.9fr_1.1fr] items-center gap-[3rem]">
         <div className="grid gap-[1.4rem]">
-          <h2 data-a className="text-[2.5rem] leading-[1.08] font-extrabold text-navy">
-            Un instrument de pilotage auquel une équipe de terrain fait confiance.
+          <h2 data-a className="text-[2.4rem] leading-[1.08] font-extrabold text-navy">
+            Savoir à tout moment où en est chaque indicateur.
           </h2>
           <ol className="grid gap-[1rem]">
             {points.map(([titre, texte], i) => (
@@ -154,416 +276,104 @@ function Solution({ actif }: Props) {
   );
 }
 
-/** 4. Marché */
-function Marche({ actif }: Props) {
-  const niveaux = [
-    {
-      cle: "TAM",
-      taille: "w-[30rem]",
-      fond: "bg-white/[0.06]",
-      titre: "Marché total",
-      texte: "Organisations d’Afrique de l’Ouest qui suivent des indicateurs de projet.",
-    },
-    {
-      cle: "SAM",
-      taille: "w-[21rem]",
-      fond: "bg-white/[0.1]",
-      titre: "Marché atteignable",
-      texte: "ONG, PME et projets bailleurs francophones joignables par prospection directe.",
-    },
-    {
-      cle: "SOM",
-      taille: "w-[12rem]",
-      fond: "bg-accent/90 text-accent-foreground",
-      titre: "Premiers clients",
-      texte: "Les 20 premiers prospects (objectif).",
-    },
+/** 5. Planifier */
+function Planifier({ actif }: Props) {
+  const cadre = [
+    { type: "Objectif global", texte: "Améliorer la santé des populations rurales par l’accès à l’eau et à l’hygiène" },
+    { type: "Objectif spécifique", texte: "Améliorer l’accès durable à l’eau potable des ménages" },
+    { type: "Résultat", texte: "Les points d’eau existants sont réhabilités et fonctionnent durablement" },
+    { type: "Activité", texte: "Réhabilitation des forages - lot 2", indicateur: "Forages réhabilités" },
   ];
   return (
-    <Diapo n={4} etiquette="Le marché" sombre actif={actif} titre="ONG, PME et projets bailleurs en Afrique de l’Ouest">
-      <div className="grid flex-1 grid-cols-[30rem_1fr] items-center gap-[3.5rem]">
-        <div
-          className="relative grid h-[30rem] w-[30rem] place-items-center"
-          role="img"
-          aria-label="Trois cercles concentriques : marché total, marché atteignable, premiers clients"
-        >
-          {niveaux.map((n, i) => (
-            <div
-              key={n.cle}
-              data-cercle
-              className={cn(
-                "absolute right-0 bottom-0 left-0 mx-auto grid aspect-square place-items-center rounded-full border border-white/20",
-                n.taille,
-                n.fond,
-              )}
-            >
-              <span
-                className={cn(
-                  "font-mono text-[0.85rem] font-bold",
-                  i === 2 ? "text-accent-foreground" : "absolute top-[1.1rem] text-white/85",
-                )}
-              >
-                {n.cle}
-              </span>
-            </div>
-          ))}
-        </div>
-        <div className="grid gap-[1.1rem]">
-          <h2 data-a className="text-[2.2rem] leading-[1.1] font-extrabold">
-            Un marché de terrain, où l’outil dominant reste le tableur.
+    <Diapo n={5} etiquette="Planifier" actif={actif} titre="Planifier : du cadre logique au planning de l’équipe">
+      <div className="grid flex-1 grid-cols-[20rem_1fr] gap-[2.5rem]">
+        <div className="grid content-start gap-[1.2rem]">
+          <h2 data-a className="text-[2.2rem] leading-[1.08] font-extrabold text-navy">
+            Du cadre logique au planning de l’équipe.
           </h2>
-          {niveaux.map((n) => (
-            <div key={n.cle} data-a className="grid grid-cols-[3.2rem_1fr] items-start gap-[0.8rem]">
-              <span className="font-mono text-[0.9rem] font-bold text-accent">{n.cle}</span>
-              <div>
-                <p className="font-bold">{n.titre}</p>
-                <p className="text-[0.9rem] text-white/80">{n.texte}</p>
-                {n.cle !== "SOM" && (
-                  <p className="mt-[0.3rem] flex items-center gap-[0.5rem] text-[0.85rem] text-white/70">
-                    Effectif : <ACompleterDeck surSombre>chiffre sourcé</ACompleterDeck>
-                  </p>
-                )}
-              </div>
-            </div>
-          ))}
-          <p
-            data-a
-            className="mt-[0.4rem] flex flex-wrap items-center gap-[0.6rem] border-t border-white/15 pt-[0.9rem] text-[0.8rem] text-white/70"
-          >
-            <AValider surSombre>hypothèses</AValider>
-            Aucun chiffre de marché n’est affiché tant qu’il n’est pas sourcé : les périmètres sont posés, les effectifs
-            restent à établir.
-          </p>
-        </div>
-      </div>
-    </Diapo>
-  );
-}
-
-/** 5. Produit */
-function Produit({ actif }: Props) {
-  const premiere = INDICATEURS_DEMO[0]!;
-  const statuts = INDICATEURS_DEMO.map((i) => i.evaluation.statut);
-  return (
-    <Diapo n={5} etiquette="Le produit" actif={actif} titre="Trois écrans réels de l’application">
-      <h2 data-a className="text-[2.3rem] leading-[1.1] font-extrabold text-navy">
-        Le produit, tel qu’il fonctionne aujourd’hui.
-      </h2>
-      <div className="mt-[1.5rem] grid flex-1 grid-cols-3 items-center gap-[1.4rem]">
-        <figure data-a className="flex flex-col gap-[0.8rem]">
-          <div>
-            <CarteKpi kpi={premiere.kpi} evaluation={premiere.evaluation} serie={premiere.serie} peutSaisir={false} />
-          </div>
-          <figcaption className="text-[0.88rem]">
-            <b className="text-navy">Tableau de bord.</b> Valeur, cible, écart à la trajectoire et action suggérée.
-          </figcaption>
-        </figure>
-        <figure data-a className="flex flex-col gap-[0.8rem]">
-          <div className="rounded-2xl bg-card p-[1.3rem] shadow-card">
-            <div className="flex flex-wrap items-center gap-[0.5rem]">
-              <Badge variante="ok">En cours</Badge>
-              <Badge variante="exemple">Projet exemple</Badge>
-            </div>
-            <p className="mt-[0.7rem] text-[1.15rem] font-extrabold text-navy">
-              Projet exemple - Eau, hygiène et assainissement
-            </p>
-            <p className="font-mono text-[0.8rem] text-muted-foreground">Janv. 2026 – déc. 2026</p>
-            <div className="mt-[1rem] grid gap-[0.4rem]">
-              <p className="text-[0.85rem] font-semibold text-navy">Progression</p>
-              <JaugeSegmentee statuts={statuts} />
-              <div className="flex flex-wrap gap-[0.4rem] pt-[0.3rem]">
-                {INDICATEURS_DEMO.slice(0, 2).map((i) => (
-                  <StatutKpiBadge key={i.kpi.id} statut={i.evaluation.statut} />
-                ))}
-              </div>
-            </div>
-          </div>
-          <figcaption className="text-[0.88rem]">
-            <b className="text-navy">Liste des projets.</b> Une jauge segmentée : un segment par indicateur, coloré
-            selon son statut.
-          </figcaption>
-        </figure>
-        <figure data-a className="flex flex-col gap-[0.8rem]">
-          <div className="rounded-2xl bg-card p-[1.3rem] shadow-card">
-            <p className="mb-[0.4rem] text-[0.95rem] font-bold text-navy">Évolution face à la cible</p>
-            <CourbeDemo description="Évolution de l’indicateur face à la cible" />
-          </div>
-          <figcaption className="text-[0.88rem]">
-            <b className="text-navy">Évolution.</b> Courbe des saisies, cible et trajectoire attendue ; saisie, import
-            Excel/CSV et rapport PDF complètent le parcours.
-          </figcaption>
-        </figure>
-      </div>
-    </Diapo>
-  );
-}
-
-/** 6. Business model */
-function Modele({ actif }: Props) {
-  const plans = [
-    { cle: "starter" as const, nom: "Starter" },
-    { cle: "pro" as const, nom: "Pro", vedette: true },
-  ];
-  return (
-    <Diapo n={6} etiquette="Business model" actif={actif} titre="Abonnement SaaS Starter, Pro et Enterprise">
-      <div className="grid flex-1 grid-cols-[1.25fr_1fr] gap-[2.5rem]">
-        <div className="grid content-start gap-[1.3rem]">
-          <h2 data-a className="text-[2.3rem] leading-[1.1] font-extrabold text-navy">
-            Un abonnement, trois offres.
-          </h2>
-          <div className="grid grid-cols-3 gap-[1rem]">
-            {plans.map((p) => (
-              <div
-                key={p.cle}
-                data-a
-                className={cn(
-                  "grid content-start gap-[0.5rem] rounded-[1.4rem] p-[1.2rem]",
-                  p.vedette ? "bg-navy text-white" : "bg-card shadow-card",
-                )}
+          <ol data-a className="grid gap-[0.55rem]" aria-label="Exemple de cadre logique">
+            {cadre.map((n, i) => (
+              <li
+                key={n.type}
+                className="grid gap-[0.15rem] border-l-2 border-navy/30 pl-[0.8rem]"
+                style={{ marginLeft: `${i * 0.9}rem` }}
               >
-                <p className="text-[1.1rem] font-extrabold">{p.nom}</p>
-                <p className="font-mono text-[1.9rem] font-semibold">
-                  {formaterEuros(PRIX_MENSUEL_EUR[p.cle])}
-                  <span
-                    className={cn(
-                      "ml-[0.3rem] font-sans text-[0.8rem]",
-                      p.vedette ? "text-white/70" : "text-muted-foreground",
-                    )}
-                  >
-                    / mois
+                <span className="font-mono text-[0.68rem] tracking-wider text-accent-ink uppercase">{n.type}</span>
+                <span className="text-[0.86rem] leading-snug font-semibold text-navy">{n.texte}</span>
+                {n.indicateur && (
+                  <span className="mt-[0.2rem] w-fit rounded-full bg-navy px-[0.6rem] py-[0.1rem] text-[0.72rem] font-semibold text-white">
+                    Indicateur : {n.indicateur}
                   </span>
-                </p>
-                <p className={cn("text-[0.82rem]", p.vedette ? "text-white/80" : "text-muted-foreground")}>
-                  {LIMITES_PLAN[p.cle].projects} projet{LIMITES_PLAN[p.cle].projects! > 1 ? "s" : ""} ·{" "}
-                  {LIMITES_PLAN[p.cle].kpis} KPI par projet · {LIMITES_PLAN[p.cle].users} utilisateur
-                  {LIMITES_PLAN[p.cle].users! > 1 ? "s" : ""}
-                </p>
-              </div>
-            ))}
-            <div data-a className="grid content-start gap-[0.5rem] rounded-[1.4rem] bg-card p-[1.2rem] shadow-card">
-              <p className="text-[1.1rem] font-extrabold text-navy">Enterprise</p>
-              <p className="font-mono text-[1.5rem] font-semibold text-navy">Sur devis</p>
-              <p className="text-[0.82rem] text-muted-foreground">
-                Limites sur mesure pour les grandes organisations et les programmes.
-              </p>
-            </div>
-          </div>
-          <p data-a className="flex flex-wrap items-center gap-[0.6rem] text-[0.9rem]">
-            Essai de {DUREE_ESSAI_JOURS} jours, sans carte, aux limites du plan Pro ; ensuite lecture seule jusqu’à
-            l’activation d’un plan.
-            <AValider>prix et durée</AValider>
-          </p>
-        </div>
-        <div data-a className="grid content-center gap-[0.9rem] rounded-[1.8rem] bg-navy p-[1.8rem] text-white">
-          <p className="font-mono text-[0.75rem] tracking-wider text-accent uppercase">
-            Revenu récurrent : une arithmétique, pas une prévision
-          </p>
-          <p className="text-[1.05rem]">
-            Chaque tranche de <b>10 organisations</b> au plan Pro représente :
-          </p>
-          <p className="font-mono text-[2.3rem] font-semibold text-accent">
-            {formaterEuros(10 * PRIX_MENSUEL_EUR.pro)}
-            <span className="ml-[0.4rem] font-sans text-[0.9rem] text-white/75">par mois</span>
-          </p>
-          <p className="font-mono text-[1.2rem]">
-            {formaterEuros(10 * PRIX_MENSUEL_EUR.pro * 12)}
-            <span className="ml-[0.4rem] font-sans text-[0.85rem] text-white/75">par an, au tarif mensuel</span>
-          </p>
-          <p className="flex flex-wrap items-center gap-[0.5rem] border-t border-white/15 pt-[0.8rem] text-[0.8rem] text-white/75">
-            <AValider surSombre>hypothèse</AValider>
-            Aucun client payant à ce jour ; le nombre d’organisations et les prix restent à valider avec les pilotes.
-          </p>
-        </div>
-      </div>
-    </Diapo>
-  );
-}
-
-/** 7. Concurrence */
-function Concurrence({ actif }: Props) {
-  const colonnes = ["Excel", "Power BI", "Outils de S&E existants", NOM_PRODUIT];
-  const lignes: { critere: string; valeurs: ("oui" | "non" | "nc")[] }[] = [
-    { critere: "Mise à jour en temps réel", valeurs: ["non", "nc", "nc", "oui"] },
-    { critere: "Collaboration d’équipe", valeurs: ["non", "nc", "nc", "oui"] },
-    { critere: "Simple à prendre en main", valeurs: ["nc", "non", "nc", "oui"] },
-    { critere: "Abordable", valeurs: ["nc", "nc", "non", "oui"] },
-    { critere: "Rapport PDF en un clic", valeurs: ["nc", "nc", "nc", "oui"] },
-  ];
-  const symbole = (v: "oui" | "non" | "nc") =>
-    v === "oui" ? (
-      <span className="inline-flex items-center gap-[0.4rem] font-semibold text-status-ok-ink">
-        <Check className="size-[1.1rem]" aria-hidden />
-        Oui
-      </span>
-    ) : v === "non" ? (
-      <span className="inline-flex items-center gap-[0.4rem] font-semibold text-status-alert-ink">
-        <X className="size-[1.1rem]" aria-hidden />
-        Non
-      </span>
-    ) : (
-      <span className="inline-flex items-center gap-[0.4rem] text-muted-foreground">
-        <Minus className="size-[1.1rem]" aria-hidden />
-        Non évalué
-      </span>
-    );
-  return (
-    <Diapo
-      n={7}
-      etiquette="La concurrence"
-      actif={actif}
-      titre="Excel, Power BI et les outils de suivi-évaluation existants"
-    >
-      <h2 data-a className="text-[2.3rem] leading-[1.1] font-extrabold text-navy">
-        Simple, abordable et collaboratif.
-      </h2>
-      <div data-a className="mt-[1.4rem] overflow-hidden rounded-[1.4rem] bg-card shadow-card">
-        <table className="w-full text-left text-[0.95rem]">
-          <thead>
-            <tr className="border-b border-border bg-subtle text-[0.8rem] tracking-wide text-navy uppercase">
-              <th scope="col" className="px-[1.2rem] py-[0.8rem] font-semibold">
-                <span className="sr-only">Critère</span>
-              </th>
-              {colonnes.map((c, i) => (
-                <th
-                  key={c}
-                  scope="col"
-                  className={cn("px-[1rem] py-[0.8rem] font-bold", i === 3 && "bg-navy text-white")}
-                >
-                  {c}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border">
-            {lignes.map((l) => (
-              <tr key={l.critere}>
-                <th scope="row" className="px-[1.2rem] py-[0.75rem] font-semibold text-navy">
-                  {l.critere}
-                </th>
-                {l.valeurs.map((v, i) => (
-                  <td key={i} className={cn("px-[1rem] py-[0.75rem]", i === 3 && "bg-accent/10")}>
-                    {symbole(v)}
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <p data-a className="mt-auto flex flex-wrap items-center gap-[0.6rem] text-[0.85rem] text-muted-foreground">
-        <AValider>positionnement</AValider>
-        Les « Non » reprennent le constat du fondateur (Excel : ni temps réel ni collaboration ; Power BI : trop
-        complexe ; outils existants : trop chers). « Non évalué » : aucune comparaison documentée à ce jour.
-      </p>
-    </Diapo>
-  );
-}
-
-/** 8. Go-to-market */
-function MiseSurLeMarche({ actif }: Props) {
-  const etapes = [
-    { titre: "Prospection directe", texte: "E-mail, LinkedIn, WhatsApp", largeur: "w-full" },
-    { titre: "Démonstration", texte: "Le vrai tableau de bord, sur le projet de la personne", largeur: "w-[88%]" },
-    { titre: `Essai de ${DUREE_ESSAI_JOURS} jours`, texte: "Toutes les fonctions Pro, sans carte", largeur: "w-[76%]" },
-    { titre: "Client", texte: "Activation d’un plan par l’équipe", largeur: "w-[64%]" },
-  ];
-  return (
-    <Diapo n={8} etiquette="Go-to-market" actif={actif} titre="Prospection directe et partenariats">
-      <h2 data-a className="text-[2.3rem] leading-[1.1] font-extrabold text-navy">
-        Aller chercher les premières organisations, une à une.
-      </h2>
-      <div className="mt-[1.5rem] grid flex-1 grid-cols-[1.35fr_1fr] gap-[2.5rem]">
-        <ol className="grid content-start justify-items-center gap-[0.55rem]" aria-label="Entonnoir de conversion">
-          {etapes.map((e, i) => (
-            <li key={e.titre} data-etape className={cn("grid w-full justify-items-center gap-[0.3rem]")}>
-              <div
-                className={cn(
-                  "rounded-[1rem] px-[1.2rem] py-[0.8rem] text-center",
-                  e.largeur,
-                  i === 3
-                    ? "bg-accent text-accent-foreground"
-                    : i === 0
-                      ? "bg-navy text-white"
-                      : i === 1
-                        ? "bg-navy-soft text-white"
-                        : "bg-navy/80 text-white",
                 )}
-              >
-                <p className="font-bold">{e.titre}</p>
-                <p className="text-[0.82rem] opacity-85">{e.texte}</p>
-              </div>
-              {i < etapes.length - 1 && <ArrowDown className="size-[1rem] text-muted-foreground" aria-hidden />}
-            </li>
-          ))}
-        </ol>
-        <div className="grid content-start gap-[1rem]">
-          <div data-a className="rounded-[1.4rem] bg-card p-[1.3rem] shadow-card">
-            <p className="font-mono text-[0.72rem] tracking-wider text-accent-ink uppercase">Partenariats</p>
-            <ul className="mt-[0.5rem] grid gap-[0.3rem] font-semibold text-navy">
-              <li>Cabinets de conseil</li>
-              <li>Incubateurs</li>
-              <li>Bailleurs</li>
-            </ul>
-            <p className="mt-[0.5rem] text-[0.85rem] text-muted-foreground">
-              Un relais qui recommande l’outil aux organisations qu’il accompagne.
-            </p>
-          </div>
-          <div data-a className="rounded-[1.4rem] bg-navy p-[1.3rem] text-white">
-            <p className="font-mono text-[0.72rem] tracking-wider text-accent uppercase">Objectif</p>
-            <p className="mt-[0.3rem] text-[1.5rem] font-extrabold">20 premiers prospects</p>
-            <p className="mt-[0.4rem] flex flex-wrap items-center gap-[0.5rem] text-[0.82rem] text-white/75">
-              <AValider surSombre>objectif</AValider>
-              Les taux de conversion se mesureront avec les pilotes ; aucun n’est annoncé.
-            </p>
-          </div>
+              </li>
+            ))}
+          </ol>
+          <p data-a className="text-[0.86rem] text-muted-foreground">
+            Chaque indicateur se rattache à son niveau du cadre logique. Plan de travail annuel, phases et jalons, zones
+            d’intervention sur carte complètent la planification.
+          </p>
         </div>
+        <figure data-a className="grid content-center gap-[0.6rem] [&_svg]:!min-w-0">
+          <figcaption className="flex items-center justify-between gap-[1rem]">
+            <span className="font-bold text-navy">Composantes et activités, en diagramme de Gantt</span>
+            <Badge variante="exemple">Données de démonstration</Badge>
+          </figcaption>
+          <GanttComposantes planning={PLANNING_DEMO} aujourdhui={DATE_DEMO} />
+        </figure>
       </div>
     </Diapo>
   );
 }
 
-/** 9. Équipe */
-function Equipe({ actif }: Props) {
-  const nom = env.editeur ?? "Le fondateur";
-  const initiales = nom
-    .replace(/[^A-Za-zÀ-ÿ]/g, "")
-    .slice(0, 2)
-    .toUpperCase();
+/** 6. Sur le terrain */
+function Terrain({ actif }: Props) {
+  const points = [
+    {
+      Icone: Smartphone,
+      titre: "Saisie sur téléphone",
+      texte: "Un indicateur, une date, une valeur, un commentaire. Une valeur inhabituelle demande confirmation.",
+    },
+    {
+      Icone: WifiOff,
+      titre: "Même sans réseau",
+      texte: "Les saisies restent sur l’appareil et partent dès que la connexion revient.",
+    },
+    {
+      Icone: FileSpreadsheet,
+      titre: "Vos fichiers Excel et CSV",
+      texte: "Colonnes associées, aperçu, chaque ligne vérifiée avant l’import, rapport des erreurs.",
+    },
+    {
+      Icone: Paperclip,
+      titre: "Réalisations et preuves",
+      texte: "Quantité, lieu, date, et les pièces qui le prouvent : photos, procès-verbaux, listes de présence.",
+    },
+    {
+      Icone: UsersRound,
+      titre: "Bénéficiaires",
+      texte: "Effectifs par sexe et par tranche d’âge, sans aucune fiche nominative.",
+    },
+  ];
   return (
-    <Diapo n={9} etiquette="L’équipe" sombre actif={actif} titre="Le fondateur">
-      <div className="grid flex-1 grid-cols-[18rem_1fr] items-center gap-[3.5rem]">
-        <div data-a className="grid justify-items-center gap-[1rem]">
-          <div
-            className="grid size-[14rem] place-items-center rounded-full bg-white/10 ring-4 ring-accent/60"
-            role="img"
-            aria-label={`Initiales de ${nom}, en attendant une photo`}
-          >
-            <span className="text-[4.6rem] font-extrabold tracking-tight">{initiales}</span>
-          </div>
-          <p className="text-[0.8rem] text-white/70">
-            <ACompleterDeck surSombre>photo</ACompleterDeck>
-          </p>
-        </div>
-        <div className="grid gap-[1.2rem]">
-          <h2 data-a className="text-[2.6rem] leading-[1.08] font-extrabold">
-            {nom}
+    <Diapo n={6} etiquette="Sur le terrain" actif={actif} titre="Sur le terrain : saisir, même sans réseau">
+      <div className="grid flex-1 grid-cols-[19rem_1fr] items-center gap-[3.5rem]">
+        <TelephoneSaisie />
+        <div className="grid content-center gap-[1.3rem]">
+          <h2 data-a className="text-[2.4rem] leading-[1.08] font-extrabold text-navy">
+            Sur le terrain : saisir, même sans réseau.
           </h2>
-          <p data-a className="text-[1.3rem] text-white/85">
-            Fondateur de {NOM_PRODUIT} : un expert du suivi-évaluation qui construit lui-même le produit.
-          </p>
-          <ul className="grid gap-[0.8rem] text-[1.02rem]">
-            <li data-a className="flex flex-wrap items-center gap-[0.6rem]">
-              <Check className="size-[1.1rem] text-accent" aria-hidden />
-              Terrain du suivi-évaluation : <ACompleterDeck surSombre>parcours et références</ACompleterDeck>
-            </li>
-            <li data-a className="flex flex-wrap items-center gap-[0.6rem]">
-              <Check className="size-[1.1rem] text-accent" aria-hidden />
-              Technique : <ACompleterDeck surSombre>parcours et réalisations</ACompleterDeck>
-            </li>
-            <li data-a className="flex flex-wrap items-center gap-[0.6rem]">
-              <Check className="size-[1.1rem] text-accent" aria-hidden />
-              Avantage clé : <ACompleterDeck surSombre>à formuler par le fondateur</ACompleterDeck>
-            </li>
+          <ul className="grid grid-cols-2 gap-x-[2rem] gap-y-[1.1rem]">
+            {points.map(({ Icone, titre, texte }) => (
+              <li key={titre} data-a className="flex gap-[0.8rem]">
+                <span className="grid size-[2.3rem] shrink-0 place-items-center rounded-[0.8rem] bg-navy/10 text-navy">
+                  <Icone className="size-[1.15rem]" aria-hidden />
+                </span>
+                <div>
+                  <p className="font-bold text-navy">{titre}</p>
+                  <p className="text-[0.88rem] text-muted-foreground">{texte}</p>
+                </div>
+              </li>
+            ))}
           </ul>
         </div>
       </div>
@@ -571,50 +381,404 @@ function Equipe({ actif }: Props) {
   );
 }
 
-/** 10. Ask */
-function Demande({ actif }: Props) {
-  const demandes = [
+/** Téléphone : l'écran de saisie hors ligne, reconstitué avec les libellés de l'application. Décoratif (le texte voisin dit la même chose). */
+function TelephoneSaisie() {
+  const champ = (libelle: string, valeur: string, mono = false) => (
+    <div className="grid gap-[0.2rem]">
+      <span className="text-[0.62rem] font-semibold text-muted-foreground">{libelle}</span>
+      <span
+        className={cn(
+          "rounded-[0.55rem] border border-input bg-card px-[0.6rem] py-[0.4rem] text-[0.75rem] font-semibold text-navy",
+          mono && "font-mono",
+        )}
+      >
+        {valeur}
+      </span>
+    </div>
+  );
+  return (
+    <div data-a aria-hidden className="mx-auto w-[16.5rem] rounded-[2.6rem] bg-navy p-[0.7rem] shadow-card-hover">
+      <div className="grid gap-[0.7rem] overflow-hidden rounded-[2rem] bg-sand px-[0.9rem] pt-[1.4rem] pb-[1.2rem]">
+        <div className="rounded-[0.8rem] bg-status-warn/15 px-[0.7rem] py-[0.5rem] text-[0.66rem] leading-snug text-status-warn-ink">
+          <p className="flex items-center gap-[0.4rem] font-bold">
+            <WifiOff className="size-[0.8rem]" />
+            Vous êtes hors ligne.
+          </p>
+          <p>2 saisies attendent d’être envoyées.</p>
+        </div>
+        <p className="text-[0.95rem] font-extrabold text-navy">Nouvelle saisie</p>
+        {champ("Indicateur", "Forages réhabilités")}
+        {champ("Date", "02/07/2026", true)}
+        {champ("Valeur", "14", true)}
+        {champ("Commentaire", "Forage réceptionné, PV joint")}
+        <span className="mt-[0.2rem] rounded-[0.7rem] bg-navy py-[0.55rem] text-center text-[0.78rem] font-bold text-white">
+          Enregistrer
+        </span>
+      </div>
+    </div>
+  );
+}
+
+/** 7. Rendre compte */
+function RendreCompte({ actif }: Props) {
+  const points: { titre: ReactNode; texte: string }[] = [
     {
-      titre: "Des clients pilotes",
-      texte: "Quelques organisations qui utilisent l’outil sur de vrais projets et nous disent ce qui manque.",
+      titre: "Rapport PDF du projet",
+      texte: "Logo de l’organisation, période, indicateurs, graphiques et commentaires.",
     },
     {
-      titre: "Des retours de terrain",
-      texte: "Des avis d’équipes de suivi-évaluation et de bailleurs pour prioriser la suite.",
+      titre: "Rapport consolidé d’un programme",
+      texte: "Plusieurs projets, leurs taux d’avancement et leurs points d’attention, dans un seul PDF.",
     },
-    { titre: "Un financement", texte: "Pour accélérer le développement et la prospection.", placeholder: true },
+    {
+      titre: "États d’avancement figés",
+      texte: "Les taux d’une date sont gardés tels quels : d’un rapport à l’autre, on compare sans recalculer.",
+    },
+    {
+      titre: "Budget et dépenses",
+      texte: "Par poste et par année, avec le taux financier ; un dépassement est signalé en toutes lettres.",
+    },
+    {
+      titre: (
+        <>
+          Rapport de suivi par e-mail, programmé
+          <Bientot />
+        </>
+      ),
+      texte: "Chaque membre choisit de recevoir le point sur ses projets.",
+    },
   ];
   return (
-    <Diapo
-      n={10}
-      etiquette="Ce que nous cherchons"
-      sombre
-      actif={actif}
-      titre="Clients pilotes, retours et financement"
-    >
-      <h2 data-a className="max-w-[56rem] text-[2.6rem] leading-[1.08] font-extrabold">
-        Construisons l’instrument de pilotage de vos projets, ensemble.
+    <Diapo n={7} etiquette="Rendre compte" actif={actif} titre="Rendre compte : le rapport du bailleur en un clic">
+      <div className="grid flex-1 grid-cols-[1.1fr_0.9fr] items-center gap-[3rem]">
+        <div className="grid content-center gap-[1.2rem]">
+          <h2 data-a className="text-[2.4rem] leading-[1.08] font-extrabold text-navy">
+            Le rapport du bailleur, en un clic.
+          </h2>
+          <ul className="grid gap-[0.85rem]">
+            {points.map((p, i) => (
+              <li key={i} data-a className="grid grid-cols-[1.4rem_1fr] gap-[0.6rem]">
+                <Check className="mt-[0.2rem] size-[1.05rem] text-status-ok-ink" aria-hidden />
+                <div>
+                  <p className="font-bold text-navy">{p.titre}</p>
+                  <p className="text-[0.88rem] text-muted-foreground">{p.texte}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="grid gap-[1.2rem]">
+          <div data-a className="rounded-[1.4rem] bg-card p-[1.3rem] shadow-card">
+            <div className="flex flex-wrap items-center justify-between gap-[0.6rem]">
+              <p className="text-[0.95rem] font-extrabold text-navy">Projet exemple - Eau, hygiène et assainissement</p>
+              <Badge variante="exemple">Données de démonstration</Badge>
+            </div>
+            <p className="mt-[0.2rem] mb-[0.9rem] text-[0.8rem] text-muted-foreground">Avancement au 2 juillet 2026</p>
+            <TauxAvancement
+              resultats={TAUX_DEMO.resultats}
+              physique={TAUX_DEMO.physique}
+              financier={TAUX_DEMO.financier}
+              avecAide
+            />
+          </div>
+          <div data-a className="mx-auto w-[22rem]">
+            <VisuelRapport />
+          </div>
+        </div>
+      </div>
+    </Diapo>
+  );
+}
+
+/** 8. Démarrer */
+function Demarrer({ actif }: Props) {
+  const etapes = [
+    { titre: "Une démonstration", texte: "30 minutes, sur vos propres indicateurs et votre cadre logique." },
+    {
+      titre: "Le Démarrage accompagné",
+      texte:
+        "Une heure avec le fondateur : votre fichier Excel importé, vos indicateurs reliés au cadre logique. Objectif : votre premier rapport PDF à la fin de la séance.",
+    },
+    {
+      titre: "Votre équipe",
+      texte: "Formée en 30 minutes, chacun avec son rôle : administrateur, éditeur ou lecteur.",
+    },
+    {
+      titre: "Un plan, quand vous êtes prêts",
+      texte: "Facture et virement. Vos données et vos réglages restent en place.",
+    },
+  ];
+  return (
+    <Diapo n={8} etiquette="Démarrer" actif={actif} titre="Démarrer en quatre étapes, sans projet informatique">
+      <h2 data-a className="max-w-[60rem] text-[2.4rem] leading-[1.08] font-extrabold text-navy">
+        Démarrer en quatre étapes, sans projet informatique.
       </h2>
-      <div className="mt-[1.8rem] grid grid-cols-3 gap-[1.3rem]">
-        {demandes.map((d, i) => (
-          <div
-            key={d.titre}
-            data-a
-            className="grid content-start gap-[0.6rem] rounded-[1.6rem] border border-white/15 bg-white/[0.06] p-[1.5rem]"
-          >
-            <span className="font-mono text-[0.8rem] text-accent">0{i + 1}</span>
-            <p className="text-[1.25rem] font-extrabold">{d.titre}</p>
-            <p className="text-[0.92rem] text-white/80">{d.texte}</p>
-            {d.placeholder && (
-              <div className="mt-[0.4rem] grid gap-[0.4rem] text-[0.88rem]">
-                <p>
-                  Montant : <ACompleterDeck surSombre>montant recherché</ACompleterDeck>
-                </p>
-                <p>
-                  Usage des fonds : <ACompleterDeck surSombre>répartition</ACompleterDeck>
-                </p>
+      <p data-a className="mt-[0.8rem] text-[1.1rem] text-muted-foreground">
+        Essai gratuit de {DUREE_ESSAI_JOURS} jours, sans carte bancaire. Aucune installation : un navigateur suffit, sur
+        ordinateur comme sur téléphone.
+      </p>
+      <ol className="relative mt-[3rem] grid grid-cols-4 gap-[1.8rem]">
+        <span aria-hidden className="absolute top-[1.6rem] right-[6%] left-[6%] h-[2px] bg-navy/20" />
+        {etapes.map((e, i) => (
+          <li key={e.titre} data-a className="relative grid content-start gap-[0.9rem]">
+            <span
+              className={cn(
+                "grid size-[3.2rem] place-items-center rounded-full font-mono text-[1.15rem] font-bold",
+                i === etapes.length - 1 ? "bg-accent text-accent-foreground" : "bg-navy text-white",
+              )}
+            >
+              {i + 1}
+            </span>
+            <p className="text-[1.35rem] leading-tight font-extrabold text-navy">{e.titre}</p>
+            <p className="text-[1rem] text-muted-foreground">{e.texte}</p>
+          </li>
+        ))}
+      </ol>
+      <p data-a className="mt-auto rounded-[1.2rem] bg-navy px-[1.4rem] py-[1rem] text-[1rem] text-white/90">
+        <span className="mr-[0.6rem] font-mono text-[0.72rem] tracking-wider text-accent uppercase">
+          Rien n’est perdu
+        </span>
+        À la fin de l’essai, vos données restent consultables et exportables en PDF ; la saisie reprend dès l’activation
+        d’un plan.
+      </p>
+    </Diapo>
+  );
+}
+
+/** 9. Vos données */
+function Donnees({ actif }: Props) {
+  const garanties = [
+    ["Rôles", "Administrateur, éditeur, lecteur ; les dépenses sont réservées aux administrateurs."],
+    ["Documents privés", "Les pièces jointes sont stockées dans un espace privé et ouvertes par un lien temporaire."],
+    ["Aucune fiche nominative", "Les bénéficiaires sont comptés par effectifs, jamais personne par personne."],
+    ["Réversibilité", "À la fin de l’essai, vos données restent consultables et exportables en PDF."],
+  ];
+  return (
+    <Diapo n={9} etiquette="Vos données" actif={actif} titre="Vos données restent les vôtres, et restent protégées">
+      <h2 data-a className="max-w-[60rem] text-[2.4rem] leading-[1.08] font-extrabold text-navy">
+        Vos données restent les vôtres, et restent protégées.
+      </h2>
+      <div className="mt-[2.2rem] grid grid-cols-[1fr_1.2fr] items-start gap-[2.6rem]">
+        <div data-a className="grid content-start gap-[1.5rem] rounded-[1.8rem] bg-navy p-[2rem] text-white">
+          <div>
+            <p className="font-mono text-[0.75rem] tracking-wider text-accent uppercase">Cloisonnement</p>
+            <p className="mt-[0.5rem] text-[1.5rem] leading-snug font-bold">
+              Chaque organisation ne voit que ses propres données.
+            </p>
+            <p className="mt-[0.5rem] text-[1rem] text-white/80">
+              La séparation est appliquée par la base de données elle-même, pas seulement par l’application.
+            </p>
+          </div>
+          <div className="border-t border-white/15 pt-[1.3rem]">
+            <p className="font-mono text-[0.75rem] tracking-wider text-accent uppercase">Chiffrement et hébergement</p>
+            <p className="mt-[0.5rem] text-[1rem] text-white/85">
+              Échanges chiffrés (HTTPS). Données chiffrées au repos, hébergées dans l’Union européenne (Irlande).
+            </p>
+          </div>
+        </div>
+        <ul className="grid content-start gap-[1.5rem] pt-[0.4rem]">
+          {garanties.map(([titre, texte]) => (
+            <li key={titre} data-a className="grid grid-cols-[1.6rem_1fr] gap-[0.7rem]">
+              <Check className="mt-[0.25rem] size-[1.2rem] text-status-ok-ink" aria-hidden />
+              <div>
+                <p className="text-[1.15rem] font-bold text-navy">{titre}</p>
+                <p className="text-[1rem] text-muted-foreground">{texte}</p>
               </div>
-            )}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </Diapo>
+  );
+}
+
+/** 10. L'offre */
+function Offre({ actif }: Props) {
+  const plans = [
+    { cle: "starter" as const, nom: "Starter", texte: "Pour démarrer avec un projet." },
+    { cle: "pro" as const, nom: "Pro", texte: "Pour piloter plusieurs projets en équipe.", vedette: true },
+  ];
+  const limites = (cle: "starter" | "pro") => {
+    const l = LIMITES_PLAN[cle];
+    return [
+      `${l.projects} projet${l.projects! > 1 ? "s" : ""}`,
+      `${l.kpis} KPI par projet`,
+      `${l.users} utilisateur${l.users! > 1 ? "s" : ""}`,
+      ...(cle === "pro" ? ["Invitations et rôles"] : []),
+    ];
+  };
+  return (
+    <Diapo n={10} etiquette="L’offre" actif={actif} titre="Une offre simple : Starter, Pro et Enterprise">
+      <h2 data-a className="text-[2.4rem] leading-[1.08] font-extrabold text-navy">
+        Une offre simple.
+      </h2>
+      <div className="mt-[1.6rem] grid grid-cols-3 items-stretch gap-[1.3rem]">
+        {plans.map((p) => {
+          const mensuel = prixAffiche(p.cle, false);
+          const annuel = prixAffiche(p.cle, true);
+          return (
+            <div
+              key={p.cle}
+              data-a
+              className={cn(
+                "grid content-start gap-[0.7rem] rounded-[1.6rem] p-[1.5rem]",
+                p.vedette ? "bg-navy text-white" : "bg-card shadow-card",
+              )}
+            >
+              <p className={cn("text-[1.3rem] font-extrabold", !p.vedette && "text-navy")}>{p.nom}</p>
+              <p className={cn("text-[0.88rem]", p.vedette ? "text-white/80" : "text-muted-foreground")}>{p.texte}</p>
+              <p className={cn("font-mono text-[2.2rem] leading-none font-semibold", !p.vedette && "text-navy")}>
+                {formaterEuros(mensuel.mensuelEur)}
+                <span
+                  className={cn(
+                    "ml-[0.3rem] font-sans text-[0.85rem] font-normal",
+                    p.vedette ? "text-white/70" : "text-muted-foreground",
+                  )}
+                >
+                  / mois
+                </span>
+              </p>
+              <p className={cn("text-[0.8rem]", p.vedette ? "text-white/75" : "text-muted-foreground")}>
+                ≈ {fcfa(mensuel.mensuelFcfa)} par mois (indicatif). En annuel : {formaterEuros(annuel.mensuelEur)} /
+                mois, soit {formaterEuros(annuel.totalAnnuelEur ?? 0)} par an.
+              </p>
+              <ul className="grid gap-[0.35rem] pt-[0.3rem]">
+                {limites(p.cle).map((l) => (
+                  <li key={l} className="flex items-center gap-[0.5rem] text-[0.9rem]">
+                    <Check
+                      className={cn("size-[0.95rem]", p.vedette ? "text-accent" : "text-status-ok-ink")}
+                      aria-hidden
+                    />
+                    {l}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          );
+        })}
+        <div data-a className="grid content-start gap-[0.7rem] rounded-[1.6rem] bg-card p-[1.5rem] shadow-card">
+          <p className="text-[1.3rem] font-extrabold text-navy">Enterprise</p>
+          <p className="text-[0.88rem] text-muted-foreground">Pour les grandes organisations et les programmes.</p>
+          <p className="font-mono text-[1.8rem] leading-none font-semibold text-navy">Sur devis</p>
+          <ul className="grid gap-[0.35rem] pt-[0.3rem]">
+            {["Projets, KPI et utilisateurs sur mesure", "Échange direct avec l’équipe"].map((l) => (
+              <li key={l} className="flex items-center gap-[0.5rem] text-[0.9rem]">
+                <Check className="size-[0.95rem] text-status-ok-ink" aria-hidden />
+                {l}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+      <div data-a className="mt-auto grid gap-[0.4rem] text-[0.92rem]">
+        <p>
+          <b className="text-navy">Essai de {DUREE_ESSAI_JOURS} jours</b> avec toutes les fonctions Pro, sans carte
+          bancaire, <b className="text-navy">Démarrage accompagné inclus</b> : une heure avec le fondateur pour importer
+          vos données. Facturation par virement, activée par notre équipe.
+        </p>
+        <p className="text-muted-foreground">
+          Inclus dans tous les plans : export PDF en un clic, import Excel et CSV, tableau de bord en temps réel.
+        </p>
+      </div>
+    </Diapo>
+  );
+}
+
+/** 11. Le fondateur */
+function Fondateur({ actif }: Props) {
+  const parcours = [
+    {
+      quand: "Depuis 2024",
+      texte:
+        "Responsable suivi-évaluation à l’APROSI : dispositif de suivi-évaluation, indicateurs et tableaux de bord de la Direction générale.",
+    },
+    {
+      quand: "2023 - 2024",
+      texte:
+        "Consultant statisticien et suivi-évaluation chez Maarifa Consulting : évaluations et enquêtes pour GIZ, USAID, Oxfam, Speak Up Africa, MEDA et Teranga Capital.",
+    },
+    {
+      quand: "2020 - 2022",
+      texte: "Risques, conformité et contrôle permanent chez Afrika Bank.",
+    },
+    {
+      quand: "Formation",
+      texte:
+        "Master 2 en économétrie appliquée (UADB) ; certifications en suivi-évaluation (AFD), en MEAL d’urgence (Save the Children) et en Power BI.",
+    },
+  ];
+  return (
+    <Diapo n={11} etiquette="Le fondateur" sombre actif={actif} titre={`Le fondateur : ${FONDATEUR.nom}`}>
+      <div className="grid flex-1 grid-cols-[15rem_1fr] items-center gap-[3.5rem]">
+        <div
+          data-a
+          className="grid size-[14rem] place-items-center rounded-full bg-white/10 ring-4 ring-accent/60"
+          role="img"
+          aria-label={`Initiales de ${FONDATEUR.nom}`}
+        >
+          <span className="text-[4.6rem] font-extrabold tracking-tight">{FONDATEUR.initiales}</span>
+        </div>
+        <div className="grid gap-[1.1rem]">
+          <div>
+            <h2 data-a className="text-[2.6rem] leading-[1.05] font-extrabold">
+              {FONDATEUR.nom}
+            </h2>
+            <p data-a className="mt-[0.4rem] text-[1.15rem] text-white/85">
+              Fondateur de {NOM_PRODUIT}. Un praticien du suivi-évaluation et du pilotage par les données, qui construit
+              lui-même l’outil.
+            </p>
+          </div>
+          <dl className="grid gap-[0.7rem]">
+            {parcours.map((p) => (
+              <div key={p.quand} data-a className="grid grid-cols-[8.5rem_1fr] gap-[1rem] text-[0.95rem]">
+                <dt className="font-mono text-[0.8rem] text-accent">{p.quand}</dt>
+                <dd className="text-white/90">{p.texte}</dd>
+              </div>
+            ))}
+          </dl>
+          <p data-a className="border-t border-white/15 pt-[0.8rem] text-[0.78rem] text-white/65">
+            Organisations citées au titre du parcours du fondateur : ce ne sont pas des clients de {NOM_PRODUIT}.
+          </p>
+        </div>
+      </div>
+    </Diapo>
+  );
+}
+
+/** 12. Prochaine étape */
+function ProchaineEtape({ actif }: Props) {
+  const site = env.siteUrl?.replace(/^https?:\/\//, "");
+  const offres = [
+    { titre: "Une démonstration de 30 minutes", texte: "Sur vos propres indicateurs, au moment qui vous convient." },
+    {
+      titre: "Le Démarrage accompagné",
+      texte: site
+        ? `Une heure pour repartir avec votre premier rapport PDF, inclus dans l’essai gratuit de ${DUREE_ESSAI_JOURS} jours : ${site}/inscription`
+        : `Une heure pour repartir avec votre premier rapport PDF, inclus dans l’essai gratuit de ${DUREE_ESSAI_JOURS} jours.`,
+    },
+    {
+      titre: "Le programme pilote",
+      texte: "Vos retours orientent la suite du produit ; votre témoignage, seulement avec votre accord.",
+    },
+  ];
+  return (
+    <Diapo n={12} etiquette="Prochaine étape" sombre actif={actif} titre="Essayons Pilot M&E sur l’un de vos projets">
+      <h2 data-a className="max-w-[56rem] text-[2.7rem] leading-[1.06] font-extrabold">
+        Essayons {NOM_PRODUIT} sur l’un de <em className={accent}>vos</em> projets.
+      </h2>
+      <p data-a className="mt-[0.9rem] max-w-[52rem] text-[1.15rem] text-white/80">
+        Envoyez-nous votre fichier Excel de suivi, tel qu’il est : la démonstration se fait avec lui.
+      </p>
+      <div className="mt-[2.2rem] grid grid-cols-3 gap-[1.4rem]">
+        {offres.map((o, i) => (
+          <div
+            key={o.titre}
+            data-a
+            className="grid content-start gap-[0.8rem] rounded-[1.6rem] border border-white/15 bg-white/[0.06] p-[1.8rem]"
+          >
+            <span className="font-mono text-[0.85rem] text-accent">0{i + 1}</span>
+            <p className="text-[1.45rem] leading-tight font-extrabold">{o.titre}</p>
+            <p className="text-[1rem] break-words text-white/80">{o.texte}</p>
           </div>
         ))}
       </div>
@@ -623,6 +787,7 @@ function Demande({ actif }: Props) {
         className="mt-auto flex flex-wrap items-center gap-[2rem] border-t border-white/15 pt-[1.2rem] text-[1rem]"
       >
         <LogoMark className="size-[2.4rem]" />
+        <span className="font-semibold">{FONDATEUR.nom}</span>
         {env.contactEmail && (
           <span className="flex items-center gap-[0.5rem]">
             <Mail className="size-[1.1rem] text-accent" aria-hidden />
@@ -635,7 +800,12 @@ function Demande({ actif }: Props) {
             WhatsApp : +{env.whatsappNumber}
           </span>
         )}
-        {!env.contactEmail && !env.whatsappNumber && <ACompleterDeck surSombre>coordonnées de contact</ACompleterDeck>}
+        {site && (
+          <span className="flex items-center gap-[0.5rem]">
+            <Globe className="size-[1.1rem] text-accent" aria-hidden />
+            {site}
+          </span>
+        )}
       </div>
     </Diapo>
   );
@@ -643,25 +813,29 @@ function Demande({ actif }: Props) {
 
 export const DIAPOS = [
   Titre,
-  Probleme,
-  Solution,
-  Marche,
-  Produit,
-  Modele,
-  Concurrence,
-  MiseSurLeMarche,
-  Equipe,
-  Demande,
+  Constat,
+  Cycle,
+  Piloter,
+  Planifier,
+  Terrain,
+  RendreCompte,
+  Demarrer,
+  Donnees,
+  Offre,
+  Fondateur,
+  ProchaineEtape,
 ] as const;
 export const TITRES_DIAPOS = [
   "Titre",
-  "Le problème",
-  "La solution",
-  "Le marché",
-  "Le produit",
-  "Business model",
-  "La concurrence",
-  "Go-to-market",
-  "L’équipe",
-  "Ce que nous cherchons",
+  "Le constat",
+  "Tout le cycle du projet",
+  "Piloter",
+  "Planifier",
+  "Sur le terrain",
+  "Rendre compte",
+  "Démarrer",
+  "Vos données",
+  "L’offre",
+  "Le fondateur",
+  "Prochaine étape",
 ] as const;

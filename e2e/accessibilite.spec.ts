@@ -32,10 +32,10 @@ for (const chemin of [
   });
 }
 
-test("deck : aucune violation sur les dix diapositives", async ({ page }) => {
+test("deck : aucune violation sur les douze diapositives", async ({ page }) => {
   await ouvrir(page, "/deck");
   const trouvees: string[] = [];
-  for (let n = 1; n <= 10; n++) {
+  for (let n = 1; n <= 12; n++) {
     await page.goto(`/deck#${n}`);
     await page.reload();
     await page.waitForSelector("html[data-hydrate]", { state: "attached" });

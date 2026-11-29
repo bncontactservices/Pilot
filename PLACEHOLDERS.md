@@ -6,9 +6,8 @@ Tout contenu manquant ou provisoire. Règle d’or 2 du brief : aucune preuve in
 
 | Fichier | Emplacement | Valeur provisoire | À faire |
 |---|---|---|---|
-| `src/lib/constants.ts` | `PRIX_MENSUEL_USD` | Starter 25 $, Pro 50 $ | Valider les prix avec vous |
-| `src/lib/constants.ts` | `TAUX_USD_XOF` | 565 | Confirmer le taux indicatif affiché |
-| `src/lib/constants.ts` | `REMISE_ANNUELLE` | 20 % | Valider la remise annuelle |
+| `src/lib/constants.ts` | `PRIX_MENSUEL_EUR`, `PRIX_ANNUEL_EUR` | Starter 25 € par mois ou 240 € par an, Pro 50 € par mois ou 540 € par an | Ceux des prix créés dans Stripe (mode test, `DECISIONS.md` §39) : à valider avec vous, et à garder identiques à Stripe si vous les changez |
+| `src/lib/constants.ts` | `TAUX_EUR_XOF` | 655,957 | Parité fixe officielle euro / franc CFA, pour l'équivalent indicatif affiché |
 | `src/lib/constants.ts` | `DUREE_ESSAI_JOURS` | 14 | Valider ; à garder égal à `private.duree_essai_jours()` dans la migration |
 
 ## Contact et identité (variables d'environnement, `.env.local` et Vercel)
@@ -55,21 +54,21 @@ Ces trois variables fournies doivent aussi être définies **dans Vercel** : ell
 | Sauvegardes quotidiennes (FAQ `securite`) | **Phrase retirée** : vraie seulement avec Supabase Pro. À remettre une fois activé |
 | Conformité à la loi sénégalaise n° 2008-12 (FAQ `securite`) | **Phrase retirée** : à faire valider par un juriste |
 | Chiffrement « au repos chez notre hébergeur, dans l'Union européenne (Irlande) » | Exact pour le projet actuel (eu-west-1). À revoir si la région change |
-| Prix (25 $ et 50 $), remise de 20 %, taux 565, essai de 14 jours | À valider (voir « Valeurs commerciales ») |
+| Prix (Starter 25 € et Pro 50 € par mois ; en annuel 240 € et 540 €, soit −20 % et −10 %), équivalent FCFA indicatif, essai de 14 jours | À valider (voir « Valeurs commerciales »). Les prix annuels sont ceux de Stripe (§39) |
 
-## Pitch deck (`src/components/deck/Diapos.tsx`)
+## Présentation client (`/deck`, `src/components/deck/Diapos.tsx`)
 
-Tout ce qui n'est pas établi y est marqué « à valider » (pastille orange) ou « à compléter » (cadre en tirets).
+Depuis le 28 novembre 2026, `/deck` n'est plus un pitch investisseur mais une **présentation pour les prospects** (12 diapositives, `DECISIONS.md` §38). Les diapositives investisseur (marché TAM/SAM, revenu récurrent, demande de financement) sont retirées, et avec elles leurs champs « à compléter ». `/deck?pour=Nom de l'organisation` ajoute « Préparé pour … » sur la première diapositive (et donc dans le PDF).
 
 | Diapositive | Élément | État |
 |---|---|---|
-| 4 Marché | Effectifs TAM et SAM | **Aucun chiffre** : « [chiffre sourcé — à compléter] » ; périmètres posés, à confirmer |
-| 6 Business model | Prix, durée d'essai, et revenu récurrent (10 organisations × 50 $ = 500 $ par mois) | Arithmétique sur des prix « à valider » ; « aucun client payant à ce jour » |
-| 7 Concurrence | Comparaison Excel, Power BI, outils existants | Seuls les constats du brief sont notés « Non » (positionnement « à valider ») ; le reste est « Non évalué » : à documenter |
-| 8 Go-to-market | Objectif de 20 premiers prospects ; taux de conversion | Objectif du brief ; aucun taux annoncé |
-| 9 Équipe | Photo, parcours S&E, parcours technique, avantage clé | **À compléter** : initiales « BP » (fournies : BPrestations) en attendant une photo |
-| 10 Demande | Montant recherché et usage des fonds | **À compléter** |
-| 2 Problème | « Scène type » du lundi 17 h | Illustration, étiquetée comme telle : pas un cas client |
+| 1 Titre, 12 Prochaine étape | Fondateur « Boubacar NDIR » | Repris de votre CV en ligne (fourni le 28 novembre 2026) |
+| 11 Le fondateur | Parcours (APROSI, Maarifa Consulting, Afrika Bank, UADB, certifications AFD, Save the Children, Power BI) | Repris de votre CV, sans rien ajouter. **À vérifier par vous** : que citer votre employeur actuel (APROSI) dans une présentation commerciale ne pose pas de difficulté. Les organisations citées sont dites « au titre du parcours du fondateur : ce ne sont pas des clients ». Pas de photo : vos initiales « BN » (une photo peut les remplacer) |
+| 2 Le constat | « Scène type » du lundi 17 h | Illustration, étiquetée comme telle : pas un cas client |
+| 4, 5, 7 | Indicateurs, Gantt, taux d'avancement | Projet exemple, étiqueté « Données de démonstration » ; mêmes composants et mêmes calculs que l'application (`src/lib/demo-deck.ts`) |
+| 8, 10, 12 | « Une démonstration de 30 minutes » et le **Démarrage accompagné** (une heure avec le fondateur : import du fichier Excel, cadre logique, objectif du premier rapport PDF en fin de séance ; inclus dans l'essai) | Offres de votre part, ajoutées le 29 novembre 2026 (approche Hormozi) : à tenir. La garantie de remboursement et la limite de cinq démarrages par mois ne figurent **pas** dans la présentation tant que vous ne les avez pas décidées |
+| 10 L'offre | Prix, FCFA, prix annuels | Les mêmes que la landing et que Stripe : Starter 25 € par mois ou 240 € par an (−20 %), Pro 50 € par mois ou 540 € par an (−10 %). Aligné le 29 novembre 2026 (`DECISIONS.md` §39) ; le PDF de `marketing/` a été régénéré |
+| 12 Prochaine étape | Adresse du site | Affichée seulement si `VITE_SITE_URL` est défini (c'est le cas sur Vercel ; le PDF de `marketing/` a été produit avec l'adresse de production) |
 
 ## Pages légales (`src/pages/legal/`)
 

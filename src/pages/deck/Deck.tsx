@@ -3,14 +3,16 @@ import { type PointerEvent as EvenementPointeur, useCallback, useEffect, useRef,
 import { DIAPOS, TITRES_DIAPOS } from "~/components/deck/Diapos";
 import { NOMBRE_DIAPOS } from "~/components/deck/Diapo";
 import { chargerGsap, mouvementAutorise } from "~/lib/animation";
+import { destinataire } from "~/lib/deck";
 import { cn } from "~/lib/utils";
 
 export const meta = () => [
-  { title: "Pilot M&E - Pitch deck" },
+  { title: "Pilot M&E - Présentation" },
   { name: "robots", content: "noindex, nofollow" },
   {
     name: "description",
-    content: "Pitch deck de Pilot M&E : le problème, la solution, le marché, le produit et ce que nous cherchons.",
+    content:
+      "Présentation de Pilot M&E : le suivi-évaluation de vos projets, du cadre logique au rapport du bailleur, comment démarrer et l'offre.",
   },
 ];
 
@@ -24,21 +26,12 @@ type Chronologie = ReturnType<Gsap["timeline"]>;
 
 /**
  * Animations d'une diapositive. Chaque diapositive reçoit sa chronologie à l'activation ; tout part de l'état visible
- * (`from`). Les éléments marqués `data-a` entrent en cascade ; les cercles du marché et l'entonnoir ont leur entrée propre.
+ * (`from`). Les éléments marqués `data-a` entrent en cascade ; la courbe se trace.
  */
 function construire(gsap: Gsap, diapo: HTMLElement): Chronologie {
   const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
   const cascade = diapo.querySelectorAll("[data-a]");
   if (cascade.length) tl.from(cascade, { y: 26, opacity: 0, duration: 0.7, stagger: 0.1 });
-  const cercles = diapo.querySelectorAll("[data-cercle]");
-  if (cercles.length)
-    tl.from(
-      cercles,
-      { scale: 0.55, opacity: 0, transformOrigin: "50% 100%", duration: 0.9, stagger: 0.18, ease: "back.out(1.4)" },
-      0.1,
-    );
-  const etapes = diapo.querySelectorAll("[data-etape]");
-  if (etapes.length) tl.from(etapes, { scaleX: 0.6, opacity: 0, duration: 0.6, stagger: 0.18 }, 0.15);
   const trace = diapo.querySelector("[data-trace]");
   if (trace) tl.from(trace, { strokeDashoffset: 1, duration: 1.4, ease: "power2.inOut" }, 0.3);
   return tl;
@@ -46,6 +39,7 @@ function construire(gsap: Gsap, diapo: HTMLElement): Chronologie {
 
 export default function Deck() {
   const [actif, setActif] = useState(depuisHash);
+  const [pour] = useState(() => destinataire(window.location.search));
   const scene = useRef<HTMLDivElement>(null);
   const chronologies = useRef(new Map<number, Chronologie>());
   const gsapRef = useRef<Gsap | null>(null);
@@ -164,10 +158,10 @@ export default function Deck() {
   return (
     <div className="deck bruit relative grid min-h-dvh place-items-center bg-[#050f1d] print:block print:min-h-0 print:bg-transparent">
       <header className="contents">
-        <h1 className="sr-only">Pilot M&amp;E - pitch deck</h1>
+        <h1 className="sr-only">Pilot M&amp;E - présentation</h1>
         <div
           role="progressbar"
-          aria-label="Progression du deck"
+          aria-label="Progression de la présentation"
           aria-valuemin={1}
           aria-valuemax={NOMBRE_DIAPOS}
           aria-valuenow={actif + 1}
@@ -188,12 +182,12 @@ export default function Deck() {
         style={{ touchAction: "pan-y" }}
       >
         {DIAPOS.map((Diapo, i) => (
-          <Diapo key={i} actif={i === actif} date={DATE} />
+          <Diapo key={i} actif={i === actif} date={DATE} pour={pour} />
         ))}
       </main>
 
       <nav
-        aria-label="Navigation du deck"
+        aria-label="Navigation de la présentation"
         className="fixed right-[1rem] bottom-[1rem] z-50 flex items-center gap-[0.4rem] rounded-full bg-black/55 p-[0.3rem] text-white backdrop-blur print:hidden"
       >
         <button

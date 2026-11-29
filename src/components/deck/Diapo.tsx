@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Logo } from "~/components/brand/Logo";
 import { cn } from "~/lib/utils";
 
-export const NOMBRE_DIAPOS = 10;
+export const NOMBRE_DIAPOS = 12;
 
 /**
  * Cadre commun d'une diapositive : 80 × 45 rem, soit 1280 × 720 px à la taille de référence (16:9). L'unité rem est

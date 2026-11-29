@@ -32,6 +32,28 @@ export function classeBarre(statut: StatutTravail, enRetard: boolean): string {
   }
 }
 
+/** Place pour le pourcentage d'une composante, à côté de sa barre (40 unités pour « 100 % »). */
+const PLACE_TAUX = 46;
+
+/**
+ * Où écrire le pourcentage d'une composante : à droite de sa barre, sinon à gauche, sinon (barre qui couvre tout l'axe)
+ * dans la barre, contre son extrémité droite, en clair sur les barres pleines et foncées.
+ */
+export function placementTaux(
+  gaucheBarre: number,
+  droiteBarre: number,
+  debutAxe: number,
+  statut: StatutTravail,
+  enRetard: boolean,
+): { x: number; textAnchor: "start" | "end"; className: string } {
+  if (droiteBarre + PLACE_TAUX <= LARGEUR)
+    return { x: droiteBarre + 6, textAnchor: "start", className: "fill-navy font-mono" };
+  if (gaucheBarre - PLACE_TAUX >= debutAxe)
+    return { x: gaucheBarre - 6, textAnchor: "end", className: "fill-navy font-mono" };
+  const fonce = enRetard || statut === "termine" || statut === "en_cours";
+  return { x: droiteBarre - 6, textAnchor: "end", className: fonce ? "fill-white font-mono" : "fill-navy font-mono" };
+}
+
 type Props = {
   planning: Planning;
   aujourdhui: string;
@@ -91,10 +113,8 @@ export function GanttComposantes({ planning, aujourdhui }: Props) {
         </rect>
         {taux && (
           <text
-            x={droite + 6 + 40 > LARGEUR ? x(g.barre.debut) - 6 : droite + 6}
-            textAnchor={droite + 6 + 40 > LARGEUR ? "end" : "start"}
+            {...placementTaux(x(g.barre.debut), droite, gauche, c.statut, g.enRetard)}
             y={yBarre + 12}
-            className="fill-navy font-mono"
             fontSize={11}
             fontWeight={600}
           >

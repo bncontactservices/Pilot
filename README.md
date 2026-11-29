@@ -100,7 +100,7 @@ Les e-mails d’authentification de Supabase (confirmation d’inscription, mot 
 | Import CSV/Excel avec mapping, erreurs ligne par ligne | **Vérifié** avec un CSV réel ; Excel testé en unitaire et dans le navigateur |
 | Landing : Lighthouse ≥ 90, 375 px, formulaire enregistré en base | 375 px et formulaire **vérifiés** ; Lighthouse **accessibilité, bonnes pratiques et SEO à 100, performance non atteinte** (médiane 80 sur un poste très chargé) |
 | Fonctions citées par la landing livrées ou « Bientôt » ; aucun chiffre non mesuré | **Vérifié** (affirmations à mesurer listées dans `PLACEHOLDERS.md`) |
-| Deck de 10 slides exportable en PDF propre | **Vérifié** (10 pages, fonds conservés, rien d'invisible) |
+| Deck de 10 slides exportable en PDF propre | **Vérifié** (10 pages, fonds conservés, rien d'invisible). Devenu le 28 novembre 2026 une présentation client de 12 diapositives, vérifiée de même (`DECISIONS.md` §38) |
 | Contrastes AA, mouvement réduit respecté | **Vérifié** sur la landing, l'authentification, les pages légales et le deck ; écrans de l'application non contrôlés par outil |
 | Aucun lorem ipsum, bouton mort, écran sans état vide, clé secrète dans le dépôt | **Vérifié** à la lecture des écrans et du dépôt (aucune clé secrète ; les clés publiques sont dans `.env.local`, ignoré) |
 
