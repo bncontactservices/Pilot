@@ -174,8 +174,11 @@ describe("Landing : tarifs", () => {
     const t = within(tarifs());
     expect(t.queryByText(/par an/)).not.toBeInTheDocument(); // en mensuel, aucun total annuel
     fireEvent.click(t.getByRole("button", { name: /Annuel/ }));
-    expect(t.getByText("soit 240 € par an")).toBeInTheDocument();
-    expect(t.getByText("soit 480 € par an")).toBeInTheDocument();
+    expect(t.getByText("soit 240 € par an (−20 %)")).toBeInTheDocument();
+    // Le Pro annuel est celui de Stripe : 540 € (45 € par mois), soit 10 % de moins que douze mois à 50 €.
+    expect(t.getByText("soit 540 € par an (−10 %)")).toBeInTheDocument();
+    expect(t.getByText("45 €")).toBeInTheDocument();
+    expect(t.getByRole("button", { name: /jusqu’à −20 %/ })).toBeInTheDocument();
     expect(t.getByRole("button", { name: /Annuel/ })).toHaveAttribute("aria-pressed", "true");
     fireEvent.click(t.getByRole("button", { name: "Mensuel" }));
     expect(t.queryByText(/soit 240 € par an/)).not.toBeInTheDocument();

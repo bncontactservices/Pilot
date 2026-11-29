@@ -4,7 +4,7 @@ import { abonnementEnCours, formaterPrix, montantMensuelDepuisAnnuel } from "./p
 describe("prix", () => {
   it("convertit les centimes de Stripe en montant lisible, dans la devise du prix", () => {
     expect(formaterPrix(2500, "EUR").replace(/\s/g, " ")).toBe("25,00 €");
-    expect(formaterPrix(48000, "EUR").replace(/\s/g, " ")).toBe("480,00 €");
+    expect(formaterPrix(54000, "EUR").replace(/\s/g, " ")).toBe("540,00 €");
     expect(formaterPrix(990, "USD").replace(/\s/g, " ")).toMatch(/^9,90 \$US$/);
   });
 

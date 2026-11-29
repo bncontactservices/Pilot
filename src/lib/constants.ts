@@ -23,14 +23,16 @@ export const SEUIL_VERT = 90;
 export const SEUIL_AMBRE = 60;
 
 /**
- * Prix mensuels en euros : la devise de Stripe (compte en France, DECISIONS.md section 25), donc celle de la landing, du
- * diaporama et des conditions. Les montants sont provisoires (PLACEHOLDERS.md) et doivent rester ceux des prix créés dans Stripe.
+ * Prix en euros : la devise de Stripe (compte en France, DECISIONS.md section 25), donc celle de la landing, du diaporama et
+ * des conditions. Ce sont **ceux des prix créés dans Stripe** (lus par la fonction stripe-checkout, DECISIONS.md section 27) :
+ * Starter 25 € par mois ou 240 € par an, Pro 50 € par mois ou 540 € par an. Le prix annuel n'est donc pas une remise uniforme
+ * (Starter −20 %, Pro −10 %) : il est saisi tel quel, et doit rester celui de Stripe (section 39).
  * Le franc CFA (XOF) est arrimé à l'euro par une parité fixe officielle : 1 € = 655,957 FCFA. Ce n'est pas un taux de change
  * à tenir à jour, seulement un équivalent indicatif affiché.
  */
 export const PRIX_MENSUEL_EUR = { starter: 25, pro: 50 } as const;
+export const PRIX_ANNUEL_EUR = { starter: 240, pro: 540 } as const;
 export const TAUX_EUR_XOF = 655.957;
-export const REMISE_ANNUELLE = 0.2;
 
 /** Durée d'une période de saisie, en jours, selon la fréquence d'un indicateur. */
 export const PERIODE_FREQUENCE_JOURS: Record<Enums<"frequence_kpi">, number> = {

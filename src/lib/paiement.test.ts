@@ -58,7 +58,7 @@ const PRIX_STRIPE = {
   "GET /prices/price_starterM": prixValide("month", 2500),
   "GET /prices/price_starterA": prixValide("year", 24000),
   "GET /prices/price_proM": prixValide("month", 5000),
-  "GET /prices/price_proA": prixValide("year", 48000),
+  "GET /prices/price_proA": prixValide("year", 54000),
 };
 
 function creerBase(surcharge: Partial<Base> = {}): Base & { lies: [string, string][]; appliques: unknown[] } {
@@ -200,7 +200,7 @@ describe("stripe-checkout : état du paiement en ligne", () => {
         { plan: "starter", periodicite: "mensuelle", montant: 2500, devise: "EUR" },
         { plan: "starter", periodicite: "annuelle", montant: 24000, devise: "EUR" },
         { plan: "pro", periodicite: "mensuelle", montant: 5000, devise: "EUR" },
-        { plan: "pro", periodicite: "annuelle", montant: 48000, devise: "EUR" },
+        { plan: "pro", periodicite: "annuelle", montant: 54000, devise: "EUR" },
       ],
     });
     expect(stripe.appels.every((a) => a.methode === "GET" && a.cle === CLE)).toBe(true);
@@ -211,7 +211,7 @@ describe("stripe-checkout : état du paiement en ligne", () => {
       "GET /prices/price_starterM": { ...prixValide("month"), active: false },
       "GET /prices/price_starterA": prixValide("month", 24000), // période annuelle attendue
       "GET /prices/price_proM": { ...prixValide("month"), unit_amount: 0 },
-      "GET /prices/price_proA": prixValide("year", 48000),
+      "GET /prices/price_proA": prixValide("year", 54000),
     });
     const r = await json(await traiterPaiement(requete({ action: "etat" }), deps(creerBase(), stripe)));
     expect(r).toMatchObject({ disponible: true, plans: [{ plan: "pro", periodicite: "annuelle" }] });

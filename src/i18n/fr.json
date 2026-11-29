@@ -1670,7 +1670,7 @@
       "periode": "Durée de facturation",
       "mensuel": "Mensuel",
       "annuel": "Annuel",
-      "remise": "−20 %",
+      "remise": "jusqu’à −{{pourcent}} %",
       "starter": {
         "nom": "Starter",
         "description": "Pour démarrer avec un projet."
@@ -1686,7 +1686,7 @@
         "prix": "Sur devis"
       },
       "par_mois": "/ mois",
-      "total_annuel": "soit {{total}} par an",
+      "total_annuel": "soit {{total}} par an (−{{remise}} %)",
       "equivalent": "≈ {{montant}} FCFA par mois (indicatif)",
       "inclusions": {
         "projets_one": "{{count}} projet",

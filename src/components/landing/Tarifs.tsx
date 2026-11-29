@@ -8,7 +8,7 @@ import { useAnimation } from "~/lib/animation";
 import { DUREE_ESSAI_JOURS, LIMITES_PLAN } from "~/lib/constants";
 import { lienWhatsAppEquipe } from "~/lib/contact";
 import { formaterNombre } from "~/lib/format";
-import { formaterEuros, type PlanPayant, prixAffiche } from "~/lib/tarifs";
+import { formaterEuros, type PlanPayant, prixAffiche, REMISE_ANNUELLE_MAX_POURCENT } from "~/lib/tarifs";
 import { cn } from "~/lib/utils";
 
 function Coche({ children, bientot }: { children: string; bientot?: string }) {
@@ -63,7 +63,10 @@ function CartePayante({ plan, annuel, vedette }: { plan: PlanPayant; annuel: boo
         </p>
         <p className={cn("min-h-5 text-sm", vedette ? "text-white/80" : "text-muted-foreground")}>
           {prix.totalAnnuelEur !== null &&
-            t("landing.tarifs.total_annuel", { total: formaterEuros(prix.totalAnnuelEur) })}
+            t("landing.tarifs.total_annuel", {
+              total: formaterEuros(prix.totalAnnuelEur),
+              remise: prix.remisePourcent,
+            })}
         </p>
         <p className={cn("text-xs", vedette ? "text-white/70" : "text-muted-foreground")}>
           {t("landing.tarifs.equivalent", { montant: formaterNombre(prix.mensuelFcfa) })}
@@ -142,7 +145,7 @@ export function Tarifs() {
               {valeur ? t("landing.tarifs.annuel") : t("landing.tarifs.mensuel")}
               {valeur && (
                 <span className={cn("ml-2 font-mono text-xs", annuel ? "text-accent" : "text-accent-ink")}>
-                  {t("landing.tarifs.remise")}
+                  {t("landing.tarifs.remise", { pourcent: REMISE_ANNUELLE_MAX_POURCENT })}
                 </span>
               )}
             </button>

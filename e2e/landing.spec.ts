@@ -92,7 +92,7 @@ test.describe("landing", () => {
   test("le bascule annuel des tarifs affiche le total annuel", async ({ page }) => {
     await ouvrir(page, "/");
     await page.getByRole("button", { name: /Annuel/ }).click();
-    await expect(page.getByText("soit 480 € par an")).toBeVisible();
+    await expect(page.getByText("soit 540 € par an (−10 %)")).toBeVisible();
   });
 
   test("la FAQ s'ouvre au clavier", async ({ page }) => {

@@ -18,7 +18,7 @@ const PLANS = [
   { plan: "starter", periodicite: "mensuelle", montant: 2500, devise: "EUR" },
   { plan: "starter", periodicite: "annuelle", montant: 24000, devise: "EUR" },
   { plan: "pro", periodicite: "mensuelle", montant: 5000, devise: "EUR" },
-  { plan: "pro", periodicite: "annuelle", montant: 48000, devise: "EUR" },
+  { plan: "pro", periodicite: "annuelle", montant: 54000, devise: "EUR" },
 ];
 const DISPONIBLE = { data: { disponible: true, mode: "test", plans: PLANS }, error: null };
 const NON_DISPONIBLE = { data: { disponible: false }, error: null };
@@ -113,8 +113,8 @@ describe("Abonnement en ligne : ce qui s'affiche", () => {
     monter();
     fireEvent.click(await screen.findByRole("radio", { name: "Annuel" }));
     const pro = screen.getByRole("heading", { name: "Pro" }).closest("li")!;
-    expect(within(pro).getByText(/480,00\s€ par an/)).toBeInTheDocument();
-    expect(within(pro).getByText(/soit 40,00\s€ par mois/)).toBeInTheDocument();
+    expect(within(pro).getByText(/540,00\s€ par an/)).toBeInTheDocument();
+    expect(within(pro).getByText(/soit 45,00\s€ par mois/)).toBeInTheDocument();
   });
 
   it("n'annonce pas le mode test quand la clé est une clé de production", async () => {

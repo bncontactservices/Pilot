@@ -1,18 +1,44 @@
 import { describe, expect, it } from "vitest";
-import { formaterEuros, prixAffiche } from "./tarifs";
+import { formaterEuros, prixAffiche, REMISE_ANNUELLE_MAX_POURCENT, remiseAnnuellePourcent } from "./tarifs";
 
 describe("prixAffiche", () => {
   it("mensuel : prix de base en euros et équivalent FCFA indicatif (1 € = 655,957 FCFA) arrondi à 50", () => {
-    expect(prixAffiche("starter", false)).toEqual({ mensuelEur: 25, totalAnnuelEur: null, mensuelFcfa: 16400 });
-    expect(prixAffiche("pro", false)).toEqual({ mensuelEur: 50, totalAnnuelEur: null, mensuelFcfa: 32800 });
+    expect(prixAffiche("starter", false)).toEqual({
+      mensuelEur: 25,
+      totalAnnuelEur: null,
+      mensuelFcfa: 16400,
+      remisePourcent: null,
+    });
+    expect(prixAffiche("pro", false)).toEqual({
+      mensuelEur: 50,
+      totalAnnuelEur: null,
+      mensuelFcfa: 32800,
+      remisePourcent: null,
+    });
   });
-  it("annuel : −20 %, prix mensuel équivalent et total annuel clairs", () => {
-    expect(prixAffiche("starter", true)).toEqual({ mensuelEur: 20, totalAnnuelEur: 240, mensuelFcfa: 13100 });
-    expect(prixAffiche("pro", true)).toEqual({ mensuelEur: 40, totalAnnuelEur: 480, mensuelFcfa: 26250 });
+  it("annuel : les prix annuels de Stripe (Starter 240 €, Pro 540 €), le prix mensuel équivalent et la remise de chaque plan", () => {
+    expect(prixAffiche("starter", true)).toEqual({
+      mensuelEur: 20,
+      totalAnnuelEur: 240,
+      mensuelFcfa: 13100,
+      remisePourcent: 20,
+    });
+    expect(prixAffiche("pro", true)).toEqual({
+      mensuelEur: 45,
+      totalAnnuelEur: 540,
+      mensuelFcfa: 29500,
+      remisePourcent: 10,
+    });
   });
-  it("le total annuel égale 12 mois au prix remisé, soit 20 % de moins qu'au tarif mensuel", () => {
-    const mensuel = prixAffiche("pro", false).mensuelEur;
-    expect(prixAffiche("pro", true).totalAnnuelEur).toBe(mensuel * 12 * 0.8);
+  it("en mensuel, aucun total ni remise annuels", () => {
+    expect(prixAffiche("pro", false).totalAnnuelEur).toBeNull();
+    expect(prixAffiche("pro", false).remisePourcent).toBeNull();
+  });
+  it("le total annuel est celui de Stripe, et la remise du Pro n'est pas celle du Starter", () => {
+    expect(prixAffiche("pro", true).totalAnnuelEur).toBe(540);
+    expect(remiseAnnuellePourcent("pro")).toBe(10);
+    expect(remiseAnnuellePourcent("starter")).toBe(20);
+    expect(REMISE_ANNUELLE_MAX_POURCENT).toBe(20);
   });
 });
 
