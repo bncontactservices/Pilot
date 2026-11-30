@@ -50,6 +50,27 @@ function quandInteraction(lancer: () => void): () => void {
 }
 
 /**
+ * Appelle `lancer` une fois quand `element` approche de l'écran (une marge d'un écran de chaque côté). Sans
+ * IntersectionObserver (anciens navigateurs, tests), `lancer` part tout de suite. Renvoie la fonction d'arrêt.
+ */
+function quandProche(element: HTMLElement, lancer: () => void): () => void {
+  if (typeof IntersectionObserver === "undefined") {
+    lancer();
+    return () => {};
+  }
+  const observateur = new IntersectionObserver(
+    (entrees) => {
+      if (!entrees.some((e) => e.isIntersecting)) return;
+      observateur.disconnect();
+      lancer();
+    },
+    { rootMargin: "100% 0px 100% 0px" },
+  );
+  observateur.observe(element);
+  return () => observateur.disconnect();
+}
+
+/**
  * Exécute `animer` quand la page est utilisée, dans un gsap.context() annulé au démontage, et seulement si le
  * mouvement est autorisé (gsap.matchMedia).
  */
@@ -59,18 +80,25 @@ export function useAnimation(racine: RefObject<HTMLElement | null>, animer: (out
     if (!element || !mouvementAutorise()) return;
     let annule = false;
     let contexte: { revert: () => void } | undefined;
+    let arreterProche: (() => void) | undefined;
     const arreter = quandInteraction(() => {
       void chargerGsap().then(({ gsap, ScrollTrigger }) => {
         if (annule) return;
-        contexte = gsap.context(() => {
-          const mm = gsap.matchMedia();
-          mm.add(MOUVEMENT_AUTORISE, () => animer({ gsap, ScrollTrigger, racine: element }));
-        }, element);
+        // Les animations de toutes les sections se montent au même instant sinon : un blocage du thread principal au premier
+        // défilement (mesuré autour des forfaits). Chaque section se monte quand elle approche de l'écran.
+        arreterProche = quandProche(element, () => {
+          if (annule) return;
+          contexte = gsap.context(() => {
+            const mm = gsap.matchMedia();
+            mm.add(MOUVEMENT_AUTORISE, () => animer({ gsap, ScrollTrigger, racine: element }));
+          }, element);
+        });
       });
     });
     return () => {
       annule = true;
       arreter();
+      arreterProche?.();
       contexte?.revert();
     };
     // `animer` est volontairement absent des dépendances : l'animation est montée une fois par affichage.

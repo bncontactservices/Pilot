@@ -196,7 +196,9 @@
    */
   .bruit::after {
     content: "";
-    position: fixed;
+    /* Absolu (et non fixe) : défile avec la page. Un calque fixe au-dessus du contenu était redessiné à chaque image du
+       défilement, ce qui ralentissait les sections à ombres portées (forfaits) : 67 ms par image contre 17 mesurées. */
+    position: absolute;
     inset: 0;
     z-index: 60;
     pointer-events: none;

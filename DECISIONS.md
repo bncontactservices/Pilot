@@ -1165,3 +1165,17 @@ Sur « Supprime cette partie » (le paragraphe « Si vous estimez que vos droits
 **Tests de bout en bout** : `connecter()` (e2e/aide.ts) coupe les présentations juste après la connexion, comme une personne qui connaît l'outil, pour qu'aucune bulle ne recouvre les écrans testés.
 
 **Vérifié** : types, lint, tests unitaires (37 nouveaux : les 24 adresses, les textes de chaque page sans tiret long, la mémoire par personne, l'ouverture unique, la réouverture avec focus, Échap, la coupure et la réactivation) ; dans le navigateur, sur une page d'essai temporaire (supprimée ensuite) montant le vrai composant : rendu bureau et téléphone 375 px (sans débordement), comportement des boutons et du focus, **axe-core sans violation** sur la bulle et la page. **Non vérifié** : dans l'application connectée (il faut un compte), ni les parcours de bout en bout authentifiés avec la coupure ajoutée dans `connecter()`.
+
+---
+
+## 42. Ralentissement au défilement de la landing (30 novembre 2026)
+
+**Signalement** : un léger lag en faisant défiler la landing, autour de la section des forfaits. **Deux corrections, non commitées** :
+
+1. **Animations montées à l'approche** (`src/lib/animation.ts`) : GSAP se charge à la première interaction, et toutes les sections créaient leurs animations au même instant. Chaque section monte désormais la sienne quand elle approche de l'écran (IntersectionObserver, marge d'un écran). Dans une mesure de défilement, un blocage de plus de 350 ms apparaissait juste avant les forfaits ; il n'a plus été revu depuis.
+2. **Grain en position absolue** (`src/index.css`, `.bruit::after`) : le calque de bruit plein écran était fixe et au-dessus du contenu, donc recalculé à chaque image. Il est maintenant absolu, il défile avec la page, son aspect ne change pas.
+
+**Ce qui n'est pas prouvé** : dans Chrome piloté (sans affichage), les images restent à 17 ms avant et après, donc **le gain n'est pas mesuré** ici. Les chiffres plus lents (67 ms) venaient du panneau du navigateur de l'application, qui ne fait pas tourner les images en arrière-plan. C'est à vérifier sur un vrai appareil après publication.
+
+**Vérifié** : tests Vitest (893 au total, en cours de relance), lint, types, tests e2e de la landing et de l'accessibilité (17 sur 17, dont la préférence de mouvement réduit : GSAP n'est toujours pas chargé).
+
