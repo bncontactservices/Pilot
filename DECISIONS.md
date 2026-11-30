@@ -1179,3 +1179,10 @@ Sur « Supprime cette partie » (le paragraphe « Si vous estimez que vos droits
 
 **Vérifié** : tests Vitest (893 au total, en cours de relance), lint, types, tests e2e de la landing et de l'accessibilité (17 sur 17, dont la préférence de mouvement réduit : GSAP n'est toujours pas chargé).
 
+## 43. Revérification de l'audit de sécurité (30 novembre 2026)
+
+**Vérifié sur le site en ligne et le projet Supabase réel** : `npm audit` sans vulnérabilité (dépendances de production) ; en-têtes HSTS, CSP, `X-Frame-Options: DENY`, `nosniff`, `Permissions-Policy`, `Referrer-Policy` présents ; `noindex` sur `/deck` et `/app/…` ; CORS refuse une origine étrangère (l'adresse du site est renvoyée, le navigateur bloque) ; formulaire de démo refuse une requête vide. Advisors Supabase : aucune alerte nouvelle ; les points restants sont ceux déjà acceptés en section 30.
+
+**Corrigé** : la racine `/app` n'avait pas l'en-tête `X-Robots-Tag: noindex, nofollow` (la règle `/app/(.*)` ne la couvre pas). Règle ajoutée dans `vercel.json`.
+
+**Reste ouvert, hors du code** : protection des mots de passe compromis (plan Pro de Supabase) ; longueur minimale de 10 caractères et URL de redirection à revérifier dans le tableau de bord Supabase ; `'unsafe-inline'` dans l'en-tête CSP (le filet réel reste la CSP par empreintes de chaque page).
