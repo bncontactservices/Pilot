@@ -6,6 +6,7 @@ import { env, supabaseConfigure } from "./env";
 import { analyserErreur } from "./errors";
 import { memoriserCache, restaurerCache, stockageIndexedDb } from "./hors-ligne/cache";
 import { cleSessionStockee, lireSessionStockee } from "./hors-ligne/session";
+import { marquerRecuperation, terminerRecuperation } from "./recuperation";
 import { getSupabase } from "./supabase";
 
 /** Attente maximale de la session de supabase-js à l'ouverture, quand une session est gardée sur l'appareil. */
@@ -93,9 +94,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { data } = supabase.auth.onAuthStateChange((evenement, session) => {
       // L'état initial est établi ci-dessus (avec la reprise hors ligne) : ne pas l'écraser par « anonyme ».
       if (evenement === "INITIAL_SESSION") return;
+      // Avant setEtat : la page de réinitialisation lit la marque au rendu que déclenche ce changement d'état.
+      if (evenement === "PASSWORD_RECOVERY") marquerRecuperation();
       setEtat(depuisSession(session));
       if (evenement === "PASSWORD_RECOVERY") navigateRef.current("/reinitialiser-mot-de-passe", { replace: true });
       if (evenement === "SIGNED_OUT") {
+        terminerRecuperation();
         arretCache?.();
         arretCache = undefined;
         utilisateurCache = null;

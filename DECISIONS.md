@@ -1186,3 +1186,13 @@ Sur « Supprime cette partie » (le paragraphe « Si vous estimez que vos droits
 **Corrigé** : la racine `/app` n'avait pas l'en-tête `X-Robots-Tag: noindex, nofollow` (la règle `/app/(.*)` ne la couvre pas). Règle ajoutée dans `vercel.json`.
 
 **Reste ouvert, hors du code** : protection des mots de passe compromis (plan Pro de Supabase) ; longueur minimale de 10 caractères et URL de redirection à revérifier dans le tableau de bord Supabase ; `'unsafe-inline'` dans l'en-tête CSP (le filet réel reste la CSP par empreintes de chaque page).
+
+## 44. Audit de sécurité complet (checklist en 8 sections) et correction du changement de mot de passe (30 novembre 2026)
+
+**Audit** : passé sur le code, tout l'historique git, la vraie base Supabase et le site en ligne. Posture **acceptable**, aucune faille critique, haute ni moyenne : RLS sur les 35 tables, 109 policies sans `user_metadata`, fonctions `SECURITY DEFINER` épinglées `search_path=''`, buckets privés, clé de service limitée aux fonctions, webhook Stripe signé, CORS limité, `npm audit` sans vulnérabilité, aucun secret dans l'historique.
+
+**Conclusion corrigée (BASSE, CWE-620)** : la page `/reinitialiser-mot-de-passe` proposait le formulaire à toute session connectée ; quelqu'un devant une session restée ouverte pouvait changer le mot de passe sans connaître l'ancien. Le formulaire n'est maintenant proposé qu'à l'onglet qui vient d'ouvrir un lien de récupération : l'événement `PASSWORD_RECOVERY` pose une marque dans `sessionStorage` (`src/lib/recuperation.ts`), retirée après le changement ou à la déconnexion. Une session ordinaire voit « Lien invalide ou expiré ». Pendant l'échange du code du lien, la page attend au lieu d'afficher ce message. `supabase/config.toml` : `secure_password_change = true` (projet local). Tests : `src/pages/auth/Reinitialiser.test.tsx` (4).
+
+**À faire par vous (tableau de bord Supabase)** : Authentication > Email, activer **Secure password change** ; vérifier la longueur minimale (10) et les limites de débit d'Auth ; activer Turnstile (clé de site dans Vercel, clé secrète dans Supabase) ; la protection contre les mots de passe compromis demande le plan Pro.
+
+**Points partiels laissés en l'état** : jetons de session dans `localStorage` (inévitable dans une application sans serveur, atténué par la CSP par empreintes) ; type des fichiers vérifié d'après l'en-tête annoncé, pas d'après le contenu (fichiers jamais exécutés, servis par liens signés d'un autre domaine) ; mises à jour de correctif disponibles sans CVE connue.

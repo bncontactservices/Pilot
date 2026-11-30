@@ -2,7 +2,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { Link, useNavigate } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 import { toast } from "sonner";
 import { z } from "zod";
 import { AuthShell } from "~/components/app/AuthShell";
@@ -13,6 +13,7 @@ import { Input } from "~/components/ui/input";
 import i18n from "~/i18n";
 import { useAuth } from "~/lib/auth";
 import { analyserErreur } from "~/lib/errors";
+import { recuperationEnCours, terminerRecuperation } from "~/lib/recuperation";
 import { getSupabase } from "~/lib/supabase";
 import { FormulaireEnChargement } from "./AuthLayout";
 
@@ -33,15 +34,22 @@ const schema = z
   });
 type Valeurs = z.infer<typeof schema>;
 
-/** Hors de AuthLayout : le lien de récupération ouvre une session qu'il ne faut pas rediriger. */
+/**
+ * Hors de AuthLayout : le lien de récupération ouvre une session qu'il ne faut pas rediriger. Le formulaire n'est proposé
+ * qu'après ce lien (marque posée par l'événement PASSWORD_RECOVERY) : une session ordinaire ne change pas le mot de passe
+ * sans connaître l'ancien. Tant que le code du lien est dans l'adresse, l'échange avec Supabase est en cours : on attend.
+ */
 export default function Reinitialiser() {
   const { t } = useTranslation();
   const { statut } = useAuth();
+  const { search } = useLocation();
+  const recuperation = recuperationEnCours();
+  const echangeEnCours = !recuperation && new URLSearchParams(search).has("code");
   return (
     <AuthShell>
-      {statut === "chargement" ? (
+      {statut === "chargement" || (statut === "connecte" && echangeEnCours) ? (
         <FormulaireEnChargement />
-      ) : statut === "connecte" ? (
+      ) : statut === "connecte" && recuperation ? (
         <FormulaireNouveauMotDePasse />
       ) : (
         <div className="grid grid-cols-1 gap-6">
@@ -71,6 +79,7 @@ function FormulaireNouveauMotDePasse() {
     try {
       const { error } = await getSupabase().auth.updateUser({ password: motDePasse });
       if (error) throw error;
+      terminerRecuperation();
       toast.success(t("auth.reinitialiser.succes"));
       navigate("/app", { replace: true });
     } catch (e) {
