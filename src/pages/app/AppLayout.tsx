@@ -7,11 +7,12 @@ import { EtatErreur } from "~/components/app/Etats";
 import { LimitePlanProvider } from "~/components/app/LimitePlan";
 import { BandeauReseau } from "~/components/app/hors-ligne/BandeauReseau";
 import { Navigation } from "~/components/app/Navigation";
+import { BoutonPresenterPage, BulleVisite, VisiteProvider } from "~/components/app/visite/VisiteGuidee";
 import { Logo } from "~/components/brand/Logo";
 import { Button } from "~/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "~/components/ui/sheet";
 import { Skeleton } from "~/components/ui/skeleton";
-import { ContexteOrgProvider, useRequeteContexteOrg } from "~/hooks/useContexteOrg";
+import { ContexteOrgProvider, useOrg, useRequeteContexteOrg } from "~/hooks/useContexteOrg";
 import { FileSaisiesProvider } from "~/hooks/useFileSaisies";
 import { useNettoyageFichiers } from "~/hooks/useNettoyageFichiers";
 import { useAuth } from "~/lib/auth";
@@ -52,6 +53,16 @@ function AppAvecOrganisation() {
 }
 
 function Coquille() {
+  const org = useOrg();
+  // Une visite guidée par personne : chaque page se présente à sa première ouverture.
+  return (
+    <VisiteProvider utilisateurId={org.profil.id}>
+      <CoquilleContenu />
+    </VisiteProvider>
+  );
+}
+
+function CoquilleContenu() {
   const { t } = useTranslation();
   const [menuOuvert, setMenuOuvert] = useState(false);
   useNettoyageFichiers();
@@ -73,24 +84,28 @@ function Coquille() {
       <div className="flex min-w-0 flex-col">
         <header className="sticky top-0 z-40 flex h-14 items-center justify-between bg-navy px-4 text-white lg:hidden">
           <Logo ton="sombre" />
-          <Sheet open={menuOuvert} onOpenChange={setMenuOuvert}>
-            <SheetTrigger asChild>
-              <Button
-                variante="fantome"
-                taille="icone"
-                className="text-white hover:bg-white/10"
-                aria-label={t("nav.ouvrir_menu")}
-              >
-                <Menu className="size-5" aria-hidden />
-              </Button>
-            </SheetTrigger>
-            <SheetContent>
-              <SheetTitle className="sr-only">{t("nav.principale")}</SheetTitle>
-              <SheetDescription className="sr-only">{t("nav.description_menu")}</SheetDescription>
-              <Navigation onNaviguer={() => setMenuOuvert(false)} />
-            </SheetContent>
-          </Sheet>
+          <div className="flex items-center gap-1">
+            <BoutonPresenterPage apparence="entete" />
+            <Sheet open={menuOuvert} onOpenChange={setMenuOuvert}>
+              <SheetTrigger asChild>
+                <Button
+                  variante="fantome"
+                  taille="icone"
+                  className="text-white hover:bg-white/10"
+                  aria-label={t("nav.ouvrir_menu")}
+                >
+                  <Menu className="size-5" aria-hidden />
+                </Button>
+              </SheetTrigger>
+              <SheetContent>
+                <SheetTitle className="sr-only">{t("nav.principale")}</SheetTitle>
+                <SheetDescription className="sr-only">{t("nav.description_menu")}</SheetDescription>
+                <Navigation onNaviguer={() => setMenuOuvert(false)} />
+              </SheetContent>
+            </Sheet>
+          </div>
         </header>
+        <BulleVisite />
         <main
           id="contenu"
           className="mx-auto grid w-full max-w-6xl content-start gap-6 px-4 py-6 sm:px-6 lg:px-10 lg:py-10"

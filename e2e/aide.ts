@@ -36,6 +36,12 @@ export async function connecter(page: Page, role: keyof typeof COMPTES) {
   await page.getByLabel("Mot de passe", { exact: true }).fill(COMPTES[role].mdp!);
   await page.getByRole("button", { name: "Se connecter" }).click();
   await expect(page).toHaveURL(/\/app/, { timeout: 30_000 });
+  // Navigateur vierge : la visite guidée présente la première page. Les parcours la coupent, comme le ferait une
+  // personne qui connaît déjà l'outil, pour qu'aucune bulle ne recouvre les écrans testés.
+  await page
+    .getByRole("button", { name: "Ne plus afficher les présentations" })
+    .click({ timeout: 10_000 })
+    .catch(() => {});
 }
 
 /** Une session indépendante (navigateur vierge) pour un rôle : utile pour voir la même donnée avec deux rôles. */

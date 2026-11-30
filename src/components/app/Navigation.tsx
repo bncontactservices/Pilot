@@ -2,6 +2,7 @@ import { ChevronsUpDown, FolderKanban, Handshake, Layers, LogOut, MapPin, Settin
 import { useTranslation } from "react-i18next";
 import { Link, NavLink, useLocation } from "react-router";
 import { Logo } from "~/components/brand/Logo";
+import { BoutonPresenterPage } from "~/components/app/visite/VisiteGuidee";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -62,6 +63,7 @@ export function Navigation({ onNaviguer }: { onNaviguer?: () => void }) {
         ))}
       </nav>
       <div className="mt-auto grid gap-3">
+        <BoutonPresenterPage apparence="menu" avant={onNaviguer} />
         <CarteOrganisation />
         <MenuUtilisateur />
       </div>

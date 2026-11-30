@@ -2416,5 +2416,180 @@
     "exemple": "Recevoir un exemple maintenant",
     "exemple_envoye": "Exemple envoyé à {{email}}. Pensez à regarder vos courriers indésirables.",
     "exemple_aide": "L’exemple ne change rien à vos envois programmés."
+  },
+  "visite": {
+    "surtitre": "Découvrir cette page",
+    "bouton": "Présenter cette page",
+    "fermer": "Fermer la présentation",
+    "compris": "Compris",
+    "couper": "Ne plus afficher les présentations",
+    "reactiver": "Réafficher à chaque nouvelle page",
+    "droits": "Qui peut modifier",
+    "rappel": "Pour la revoir : « Présenter cette page », dans le menu.",
+    "pages": {
+      "projets": {
+        "titre": "Vos projets",
+        "texte": "La liste des projets de l’organisation, avec leur statut et l’état de leurs indicateurs.",
+        "point1": "Créez un projet, ou chargez le projet exemple pour découvrir un tableau de bord déjà rempli.",
+        "point2": "La jauge de chaque projet compte un segment par indicateur, coloré selon son statut.",
+        "point3": "Ouvrez un projet : ses pages sont rangées en trois rubriques, Pilotage, Planification et Mise en œuvre.",
+        "droits": "Les éditeurs et les administrateurs créent les projets ; seul un administrateur en supprime. Un lecteur consulte et exporte."
+      },
+      "programmes": {
+        "titre": "Programmes",
+        "texte": "Un programme regroupe les projets d’un même bailleur ou d’une même stratégie, pour suivre leur avancement consolidé.",
+        "point1": "Créez un programme, puis rattachez-y vos projets depuis leur page.",
+        "point2": "Chaque programme affiche ses taux de résultats, physique et financier."
+      },
+      "programme": {
+        "titre": "Le programme",
+        "texte": "L’avancement consolidé des projets du programme, et le rapport qui le résume.",
+        "point1": "Les taux du programme sont la moyenne simple des taux de ses projets.",
+        "point2": "Voyez quels projets demandent de l’attention.",
+        "point3": "Téléchargez le rapport PDF consolidé du programme."
+      },
+      "acteurs": {
+        "titre": "Acteurs",
+        "texte": "L’annuaire des bailleurs, partenaires, prestataires et autorités locales avec lesquels vous travaillez.",
+        "point1": "Ajoutez un acteur une seule fois : il sert dans tous vos projets.",
+        "point2": "Son rôle se précise dans chaque projet, page Acteurs de la rubrique Planification.",
+        "droits": "Seul un administrateur supprime un acteur de l’annuaire."
+      },
+      "localites": {
+        "titre": "Localités",
+        "texte": "Les lieux où travaille votre organisation, que vous renseignez vous-même : régions, communes, villages, quartiers.",
+        "point1": "Créez-les du plus large au plus fin.",
+        "point2": "Avec des coordonnées, une localité apparaît sur la carte ; sans elles, elle reste utilisable.",
+        "point3": "Chaque projet y choisit ses zones d’intervention."
+      },
+      "equipe": {
+        "titre": "Équipe",
+        "texte": "Les membres de l’organisation et leur rôle : administrateur, éditeur ou lecteur.",
+        "point1": "Invitez une personne par e-mail, ou copiez le lien d’invitation pour le partager sur WhatsApp.",
+        "point2": "Une invitation est valable 7 jours et compte dans le quota d’utilisateurs.",
+        "point3": "Changez le rôle d’un membre, ou retirez-le de l’équipe.",
+        "droits": "Inviter, changer un rôle ou retirer un membre est réservé aux administrateurs."
+      },
+      "parametres": {
+        "titre": "Paramètres",
+        "texte": "Votre organisation, votre plan, vos réglages de suivi-évaluation et votre profil.",
+        "point1": "Le nom et le logo de l’organisation apparaissent sur les rapports PDF.",
+        "point2": "Les réglages de suivi-évaluation s’appliquent à tous les projets de l’organisation.",
+        "point3": "Votre nom apparaît dans l’équipe et dans l’historique des saisies.",
+        "droits": "L’organisation et ses réglages sont modifiés par un administrateur ; chacun modifie son propre profil."
+      },
+      "tableau": {
+        "titre": "Tableau de bord",
+        "texte": "Où en est le projet, indicateur par indicateur, mis à jour dès qu’une valeur est enregistrée.",
+        "point1": "Chaque indicateur est comparé à sa cible et à la trajectoire attendue à date : sur la trajectoire, vigilance ou en retard.",
+        "point2": "Sur un indicateur en vigilance ou en retard, créez une prochaine étape en un clic.",
+        "point3": "Exportez le rapport PDF du projet depuis cette page."
+      },
+      "indicateurs": {
+        "titre": "Indicateurs",
+        "texte": "Ce que le projet mesure : pour chaque indicateur, une cible, une unité, une fréquence de saisie et un mode de calcul.",
+        "point1": "Mode de calcul : cumul, dernière valeur ou moyenne ; sens croissant ou décroissant.",
+        "point2": "Épinglez les indicateurs à voir en premier sur le tableau de bord (4 au plus).",
+        "point3": "Reliez chaque indicateur à son niveau du cadre logique."
+      },
+      "saisie": {
+        "titre": "Saisir une valeur",
+        "texte": "Choisissez l’indicateur, la date et la valeur ; la touche Entrée enregistre.",
+        "point1": "Sans réseau, la saisie reste sur l’appareil et part dès que la connexion revient.",
+        "point2": "Une valeur très éloignée des précédentes demande une confirmation.",
+        "point3": "Ajoutez si besoin un commentaire et la localité concernée."
+      },
+      "import": {
+        "titre": "Importer des saisies",
+        "texte": "Chargez un fichier Excel ou CSV : chaque ligne est vérifiée avant d’être enregistrée.",
+        "point1": "Les colonnes Indicateur, Date, Valeur et Commentaire sont souvent reconnues seules ; vérifiez la correspondance proposée.",
+        "point2": "Les lignes en erreur sont listées avec leur raison, dans un rapport téléchargeable.",
+        "point3": "Vous choisissez quoi faire des dates déjà saisies."
+      },
+      "rapports": {
+        "titre": "Rapport PDF",
+        "texte": "Un rapport prêt à partager, en un clic : logo de l’organisation, période, indicateurs, graphiques et commentaires.",
+        "point1": "Choisissez la période couverte.",
+        "point2": "Le logo se règle dans les Paramètres de l’organisation."
+      },
+      "cadre": {
+        "titre": "Cadre logique",
+        "texte": "La logique d’intervention du projet, de l’objectif global aux activités.",
+        "point1": "Déclinez l’objectif global en objectifs spécifiques, résultats attendus et activités.",
+        "point2": "Pour chaque niveau : moyens de vérification et hypothèses.",
+        "point3": "Reliez-y vos indicateurs : chaque niveau montre ce qui le mesure."
+      },
+      "composantes": {
+        "titre": "Composantes et planning",
+        "texte": "Les axes du projet, leurs dates et leur avancement, avec les activités du plan de travail qui leur sont rattachées.",
+        "point1": "Le diagramme de Gantt montre chaque composante, ses activités et la date du jour.",
+        "point2": "L’avancement d’une composante est la moyenne de ses activités ; une composante en retard est signalée."
+      },
+      "pta": {
+        "titre": "Plan de travail annuel",
+        "texte": "Les activités planifiées de l’année : période, responsable, budget et avancement.",
+        "point1": "Planifiez par trimestre ou par dates.",
+        "point2": "Le taux physique du projet se calcule à partir de l’avancement de ces activités.",
+        "point3": "Le calendrier situe chaque activité sur l’année, avec la date du jour."
+      },
+      "phases": {
+        "titre": "Phases et étapes",
+        "texte": "Les grandes périodes du projet, avec leurs jalons et leurs livrables datés.",
+        "point1": "Une phase couvre une période : conception, démarrage, mise en œuvre…",
+        "point2": "Une étape est un jalon ou un livrable daté, rattaché à une phase.",
+        "point3": "La chronologie montre l’ensemble et la date du jour."
+      },
+      "acteurs_projet": {
+        "titre": "Acteurs du projet",
+        "texte": "Qui intervient dans ce projet, et à quel titre.",
+        "point1": "Rattachez un acteur de l’annuaire, ou créez-en un.",
+        "point2": "Précisez son rôle : bailleur, partenaire de mise en œuvre, prestataire, autorité locale."
+      },
+      "zones": {
+        "titre": "Zones d’intervention",
+        "texte": "Les localités où ce projet agit, sur une carte.",
+        "point1": "Choisissez-les parmi les localités de l’organisation (page Localités).",
+        "point2": "Celles qui ont des coordonnées s’affichent sur la carte.",
+        "point3": "Une saisie ou une réalisation peut préciser sa zone."
+      },
+      "realisations": {
+        "titre": "Réalisations",
+        "texte": "Ce qui a été fait sur le terrain : date, quantité, lieu et preuves.",
+        "point1": "Joignez une preuve : photo, liste de présence, procès-verbal.",
+        "point2": "Rattachez la réalisation à une activité du plan de travail ou à un niveau du cadre logique."
+      },
+      "prochaines": {
+        "titre": "Prochaines étapes",
+        "texte": "Les actions à mener à court terme, avec une personne responsable et une échéance.",
+        "point1": "Une alerte d’indicateur, sur le tableau de bord, peut en créer une, préremplie.",
+        "point2": "Une échéance dépassée est signalée."
+      },
+      "etats": {
+        "titre": "États d’avancement",
+        "texte": "Le récit périodique du projet : ce qui a avancé, ce qui bloque, ce qui menace.",
+        "point1": "Rédigez un état à chaque point d’étape : période, faits marquants, difficultés, risques.",
+        "point2": "Les taux d’avancement du jour y sont figés : d’un état à l’autre, on compare sans recalculer."
+      },
+      "documents": {
+        "titre": "Documents",
+        "texte": "Rapports, contrats et justificatifs du projet, dans un espace privé réservé à votre organisation.",
+        "point1": "Déposez des fichiers de 20 Mo au plus.",
+        "point2": "Chaque téléchargement passe par un lien temporaire.",
+        "point3": "Les preuves jointes aux réalisations s’y retrouvent aussi."
+      },
+      "finances": {
+        "titre": "Budget et dépenses",
+        "texte": "Le budget par poste et par année, les dépenses avec leur justificatif, et le taux d’exécution qui se calcule seul.",
+        "point1": "Une ligne de budget par poste et par année ; chaque dépense s’y rattache.",
+        "point2": "Un dépassement du budget est signalé en toutes lettres.",
+        "droits": "Les dépenses sont enregistrées par un administrateur ; le budget, par un éditeur ou un administrateur."
+      },
+      "beneficiaires": {
+        "titre": "Bénéficiaires",
+        "texte": "Les personnes atteintes par le projet, en nombres : par période, catégorie, sexe et tranche d’âge.",
+        "point1": "Aucune fiche nominative : seulement des effectifs.",
+        "point2": "La synthèse croise tranches d’âge et sexe, et totalise par catégorie."
+      }
+    }
   }
 }

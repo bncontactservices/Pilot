@@ -38,9 +38,6 @@ type Props = { actif: boolean; date: string; pour: string | null };
 
 const accent = "font-serif font-semibold text-accent italic";
 
-/** Le fondateur, d'après son CV public (fourni par lui le 28 novembre 2026). */
-const FONDATEUR = { nom: "Boubacar NDIR", initiales: "BN" };
-
 const fcfa = (n: number) => `${new Intl.NumberFormat("fr-FR").format(n)} FCFA`;
 
 /** Mention « Bientôt » : une fonction annoncée, pas encore livrée (même règle que la landing). */
@@ -80,7 +77,7 @@ function Titre({ actif, date, pour }: Props) {
             </p>
           )}
           <p data-a className="font-mono text-[0.95rem] text-white/80">
-            {FONDATEUR.nom}, fondateur · {date}
+            Présentation · {date}
           </p>
         </div>
         <div data-a className="origin-right scale-[0.84]">
@@ -690,41 +687,33 @@ function Fondateur({ actif }: Props) {
     {
       quand: "Depuis 2024",
       texte:
-        "Responsable suivi-évaluation à l’APROSI : dispositif de suivi-évaluation, indicateurs et tableaux de bord de la Direction générale.",
+        "Responsable suivi-évaluation dans une agence publique sénégalaise : dispositif de suivi-évaluation, indicateurs et tableaux de bord de la direction générale.",
     },
     {
       quand: "2023 - 2024",
       texte:
-        "Consultant statisticien et suivi-évaluation chez Maarifa Consulting : évaluations et enquêtes pour GIZ, USAID, Oxfam, Speak Up Africa, MEDA et Teranga Capital.",
+        "Consultant statisticien et suivi-évaluation dans un cabinet de conseil : évaluations et enquêtes pour des bailleurs comme la GIZ, l’USAID ou Oxfam.",
     },
     {
       quand: "2020 - 2022",
-      texte: "Risques, conformité et contrôle permanent chez Afrika Bank.",
+      texte: "Risques, conformité et contrôle permanent dans une banque de la zone UMOA.",
     },
     {
       quand: "Formation",
       texte:
-        "Master 2 en économétrie appliquée (UADB) ; certifications en suivi-évaluation (AFD), en MEAL d’urgence (Save the Children) et en Power BI.",
+        "Master 2 en économétrie appliquée ; certifications en suivi-évaluation (AFD), en MEAL d’urgence (Save the Children) et en Power BI.",
     },
   ];
   return (
-    <Diapo n={11} etiquette="Le fondateur" sombre actif={actif} titre={`Le fondateur : ${FONDATEUR.nom}`}>
-      <div className="grid flex-1 grid-cols-[15rem_1fr] items-center gap-[3.5rem]">
-        <div
-          data-a
-          className="grid size-[14rem] place-items-center rounded-full bg-white/10 ring-4 ring-accent/60"
-          role="img"
-          aria-label={`Initiales de ${FONDATEUR.nom}`}
-        >
-          <span className="text-[4.6rem] font-extrabold tracking-tight">{FONDATEUR.initiales}</span>
-        </div>
-        <div className="grid gap-[1.1rem]">
+    <Diapo n={11} etiquette="Le fondateur" sombre actif={actif} titre="Le fondateur, un praticien du suivi-évaluation">
+      <div className="grid flex-1 content-center">
+        <div className="grid max-w-[64rem] gap-[1.3rem]">
           <div>
             <h2 data-a className="text-[2.6rem] leading-[1.05] font-extrabold">
-              {FONDATEUR.nom}
+              Construit par un praticien du <em className={accent}>suivi-évaluation</em>.
             </h2>
-            <p data-a className="mt-[0.4rem] text-[1.15rem] text-white/85">
-              Fondateur de {NOM_PRODUIT}. Un praticien du suivi-évaluation et du pilotage par les données, qui construit
+            <p data-a className="mt-[0.6rem] text-[1.15rem] text-white/85">
+              Le fondateur de {NOM_PRODUIT} pilote le suivi-évaluation et les données au quotidien, et construit
               lui-même l’outil.
             </p>
           </div>
@@ -787,7 +776,6 @@ function ProchaineEtape({ actif }: Props) {
         className="mt-auto flex flex-wrap items-center gap-[2rem] border-t border-white/15 pt-[1.2rem] text-[1rem]"
       >
         <LogoMark className="size-[2.4rem]" />
-        <span className="font-semibold">{FONDATEUR.nom}</span>
         {env.contactEmail && (
           <span className="flex items-center gap-[0.5rem]">
             <Mail className="size-[1.1rem] text-accent" aria-hidden />
