@@ -395,6 +395,42 @@
     "conditions_description": "Pilot M&E general terms of use: account and access, free trial and plans, prices, termination, data and liability.",
     "conditions_titre": "General terms of use"
   },
+  "guides": {
+    "titre": "Monitoring and evaluation guides",
+    "meta": "Monitoring and evaluation guides - Pilot M&E",
+    "description": "Practical monitoring and evaluation guides for NGOs and projects: logical framework, SMART indicators and donor progress reports.",
+    "chapeau": "Three practical guides for project teams, from design to reporting: how to build a logical framework, define indicators that can really be tracked, and present progress to a donor.",
+    "pied": "Guides",
+    "tous": "All guides",
+    "fil": "Breadcrumb",
+    "accueil": "Home",
+    "lire": "Read the guide",
+    "lire_titre": "Read the guide: {{titre}}",
+    "autres": "Other guides",
+    "dans_pilot": "In Pilot M&E",
+    "exemple": "Fictional example",
+    "cta": {
+      "titre": "Track your indicators without spreadsheets",
+      "texte": "Pilot M&E brings together your projects’ logical framework, indicators, data entries and PDF reports. {{jours}}-day free trial, no bank card required.",
+      "essai": "Try it free",
+      "decouvrir": "Discover Pilot M&E"
+    },
+    "cadre_logique": {
+      "titre": "Building a logical framework",
+      "meta": "Logical framework: a practical guide - Pilot M&E",
+      "description": "Build a logical framework step by step: the four levels, the four columns, a complete example and the mistakes to avoid."
+    },
+    "indicateurs": {
+      "titre": "Defining SMART indicators",
+      "meta": "SMART indicators: define, measure, track - Pilot M&E",
+      "description": "Define SMART indicators: indicator reference sheet, baseline and target, calculation method, rewritten examples and common mistakes."
+    },
+    "rapport": {
+      "titre": "Writing a progress report for a donor",
+      "meta": "Donor reports: structure and method - Pilot M&E",
+      "description": "Write a progress report for a donor: expected sections, indicator table, explaining variances and a checklist before sending."
+    }
+  },
   "erreurs": {
     "reseau": "Unable to connect. Check your network, then try again.",
     "configuration": "The service is not configured on this machine (Supabase variables missing).",

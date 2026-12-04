@@ -395,6 +395,42 @@
     "conditions_description": "Conditions générales d’utilisation de Pilot M&E : compte et accès, essai gratuit et plans, prix, résiliation, données et responsabilités.",
     "conditions_titre": "Conditions générales d’utilisation"
   },
+  "guides": {
+    "titre": "Guides du suivi-évaluation",
+    "meta": "Guides du suivi-évaluation pour ONG et projets - Pilot M&E",
+    "description": "Guides pratiques de suivi-évaluation pour ONG et projets : cadre logique, indicateurs SMART et rapport d’avancement au bailleur.",
+    "chapeau": "Trois guides pratiques pour les équipes de projet, de la conception au rapport : comment construire un cadre logique, définir des indicateurs qui se suivent vraiment, et présenter l’avancement à un bailleur.",
+    "pied": "Guides",
+    "tous": "Tous les guides",
+    "fil": "Fil d’Ariane",
+    "accueil": "Accueil",
+    "lire": "Lire le guide",
+    "lire_titre": "Lire le guide : {{titre}}",
+    "autres": "Les autres guides",
+    "dans_pilot": "Dans Pilot M&E",
+    "exemple": "Exemple fictif",
+    "cta": {
+      "titre": "Suivez vos indicateurs sans tableur",
+      "texte": "Pilot M&E réunit le cadre logique, les indicateurs, les saisies et les rapports PDF de vos projets. Essai gratuit de {{jours}} jours, sans carte bancaire.",
+      "essai": "Essayer gratuitement",
+      "decouvrir": "Découvrir Pilot M&E"
+    },
+    "cadre_logique": {
+      "titre": "Construire un cadre logique",
+      "meta": "Cadre logique : guide pratique et exemple - Pilot M&E",
+      "description": "Construire un cadre logique pas à pas : les quatre niveaux, les quatre colonnes, un exemple complet et les erreurs à éviter."
+    },
+    "indicateurs": {
+      "titre": "Définir des indicateurs SMART",
+      "meta": "Indicateurs SMART : définir, mesurer, suivre - Pilot M&E",
+      "description": "Définir des indicateurs SMART : fiche indicateur, valeur de base et cible, mode de calcul, exemples réécrits et erreurs fréquentes."
+    },
+    "rapport": {
+      "titre": "Rédiger un rapport d’avancement pour un bailleur",
+      "meta": "Rapport au bailleur : structure et méthode - Pilot M&E",
+      "description": "Rédiger un rapport d’avancement pour un bailleur : rubriques attendues, tableau des indicateurs, explication des écarts et liste de contrôle."
+    }
+  },
   "erreurs": {
     "reseau": "Connexion impossible. Vérifiez votre réseau, puis réessayez.",
     "configuration": "Le service n’est pas configuré sur ce poste (variables Supabase manquantes).",

@@ -1,7 +1,11 @@
 import "@testing-library/jest-dom/vitest";
 import { cleanup, configure } from "@testing-library/react";
 import { afterEach } from "vitest";
-import "~/i18n";
+import { ajouterTraductions } from "~/i18n";
+import en from "~/i18n/en.json";
+
+// En production, les textes anglais sont téléchargés à la demande (~/i18n) ; les tests les ont d'emblée.
+ajouterTraductions("en", en);
 
 // jsdom n'a pas matchMedia : on simule un environnement sans préférence de mouvement réduit ni pointeur précis,
 // donc sans animation (les animations de la landing sont testées dans le navigateur).

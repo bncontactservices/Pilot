@@ -24,6 +24,11 @@ for (const chemin of [
   "/mentions-legales",
   "/confidentialite",
   "/conditions-utilisation",
+  "/guides",
+  "/guides/cadre-logique",
+  "/guides/indicateurs-smart",
+  "/guides/rapport-bailleur",
+  "/en/guides/logical-framework",
 ]) {
   test(`${chemin} : aucune violation`, async ({ page }) => {
     await ouvrir(page, chemin);

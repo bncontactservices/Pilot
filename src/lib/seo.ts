@@ -2,9 +2,9 @@ import type { MetaDescriptor } from "react-router";
 import i18n from "~/i18n";
 import { env } from "~/lib/env";
 import { LANGUES, type Langue } from "~/lib/langue";
-import { cheminPublic, pagePubliqueDe, type PagePublique } from "~/lib/pages-publiques";
+import { cheminPublic, GUIDES, pagePubliqueDe, type PagePublique } from "~/lib/pages-publiques";
 
-// Balises de référencement des pages publiques (DECISIONS.md, section 47) : titre, description, Open Graph, adresse
+// Balises de référencement des pages publiques (DECISIONS.md, sections 47 et 48) : titre, description, Open Graph, adresse
 // canonique, versions dans l'autre langue (hreflang) et, sur l'accueil, données structurées. Les textes sont pris dans la
 // langue de l'adresse, quelle que soit la langue affichée au moment de l'appel. Les adresses absolues (canonique,
 // hreflang, og:url, og:image, données structurées) exigent VITE_SITE_URL : sans elle, seules les balises relatives restent.
@@ -14,6 +14,10 @@ const TEXTES: Record<PagePublique, { titre: string; description: string }> = {
   mentions: { titre: "legal.mentions_meta", description: "legal.mentions_description" },
   confidentialite: { titre: "legal.confidentialite_meta", description: "legal.confidentialite_description" },
   conditions: { titre: "legal.conditions_meta", description: "legal.conditions_description" },
+  guides: { titre: "guides.meta", description: "guides.description" },
+  guideCadreLogique: { titre: "guides.cadre_logique.meta", description: "guides.cadre_logique.description" },
+  guideIndicateurs: { titre: "guides.indicateurs.meta", description: "guides.indicateurs.description" },
+  guideRapport: { titre: "guides.rapport.meta", description: "guides.rapport.description" },
 };
 
 const LOCALES: Record<Langue, string> = { fr: "fr_FR", en: "en_GB" };
@@ -31,7 +35,7 @@ export function metaPagePublique(page: PagePublique, chemin: string): MetaDescri
   const balises: MetaDescriptor[] = [
     { title: titre },
     { name: "description", content: description },
-    { property: "og:type", content: "website" },
+    { property: "og:type", content: (GUIDES as readonly PagePublique[]).includes(page) ? "article" : "website" },
     { property: "og:locale", content: LOCALES[langue] },
     { property: "og:locale:alternate", content: LOCALES[autre] },
     { property: "og:site_name", content: "Pilot M&E" },

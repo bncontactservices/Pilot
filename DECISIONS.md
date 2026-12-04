@@ -1275,8 +1275,70 @@ Nouveaux textes, au plus 60 caractères pour les titres et 160 pour les descript
   - aucune erreur dans la console.
 - Lighthouse mobile : SEO 100, accessibilité 100, bonnes pratiques 100 sur `/`, `/en` et `/en/privacy`. Performance de `/` : médiane 79 (passes 73, 86, 79) sur un poste très chargé, dans la plage déjà notée (section 12), sans écart attribuable à ce changement.
 
+**Vérifié en ligne** (commits 5440fd4 et 242b486) : huit pages en 200, `/en` en anglais avec canonique, `hreflang` et données structurées, sitemap à 8 adresses, `noindex` sur `/app` et les pages de mot de passe ; `/une-page-inexistante` affiche « Page introuvable » (balise `noindex`) sans erreur dans la console.
+
 **Non vérifié** :
-- en production, pour la correction des adresses inconnues (à faire après son déploiement ; le reste a été contrôlé en ligne après le commit 5440fd4 : huit pages en 200, `noindex` sur `/app` et les pages de mot de passe, sitemap en ligne) ;
 - la prise en compte par Google, qui demande la Search Console ;
 - Safari ;
 - les tests de bout en bout de l'application connectée (seuls ceux des pages publiques ont été relancés : `landing`, `accessibilite`, `deck`, 34 réussis, 16 ignorés par leur propre configuration, aucun échec).
+
+## 48. Performance (lot D) et guides de suivi-évaluation (lot C) (4 décembre 2026)
+
+**Demande** : « Vas-y », après la liste de ce qui restait du référencement : le lot D (performance), le lot C (pages de contenu) et la vraie réponse 404, soumise à part.
+
+### Lot D : performance
+
+**Mesure de départ.** Le quota anonyme de PageSpeed était épuisé : Lighthouse a été lancé depuis ce poste sur `www.pilotme.org`. Performance mobile de `/` : médiane 77 (passes 75, 88, 77). LCP entre 1,3 et 1,9 s. Temps de blocage (TBT) entre 460 et 2 230 ms, très variable sur ce poste chargé. Le temps se passe surtout à exécuter le JavaScript et à calculer les styles. La landing préchargeait 797 Ko de JavaScript (239 Ko compressés), dont un module partagé de 298 Ko qui contenait à la fois les textes français et les textes anglais.
+
+**Correction : les textes anglais sont chargés à la demande** (`src/i18n/index.ts`).
+- Le français, langue par défaut, reste dans le code principal. L'anglais devient un fichier à part (102 Ko, 31 Ko compressés), téléchargé seulement quand il sert.
+- Pré-rendu : `src/entry.server.tsx`, copie de l'entrée par défaut de React Router plus une ligne, charge l'anglais d'emblée.
+- Navigateur : `src/entry.client.tsx`, copie de l'entrée par défaut, attend l'anglais avant l'hydratation quand la page s'ouvre en anglais (`/en` et les autres pages publiques anglaises, pré-rendues en anglais : l'hydratation doit retrouver les mêmes textes). Ailleurs (application, connexion), le téléchargement de la langue choisie part tout de suite sans retarder l'hydratation, et la langue s'applique après, comme avant.
+- `changerLangue` charge les textes avant de basculer. S'ils ne viennent pas (réseau coupé avant qu'ils soient gardés hors ligne), la langue ne change pas et le choix vaut pour la prochaine ouverture.
+- Le service worker précharge ce fichier comme les autres fichiers de `/assets/` : l'application s'ouvre en anglais sans réseau.
+
+**Résultat** (build comparé à celui du commit 242b486) :
+- landing et pages légales françaises : 797 → 700 Ko de JavaScript préchargé (239 → 211 Ko compressés) ;
+- page de repli de l'application : 735 → 639 Ko (216 → 188 Ko compressés) ;
+- pages anglaises : le même total qu'avant, en une requête de plus.
+
+**Non fait, et pourquoi** :
+- **Découper les textes français** entre pages publiques et application (environ 100 Ko, 27 Ko compressés, sur les pages publiques) : chaque écran de l'application devrait attendre ses textes avant de s'afficher, avec le risque d'afficher des clés brutes. Gain jugé trop faible pour ce risque ; à reprendre si PageSpeed le désigne.
+- **CSS critique** : le LCP mesuré (1,3 à 1,9 s sur mobile) est déjà sous le seuil de 2,5 s, et le coût principal est l'exécution du JavaScript, pas le CSS.
+- **Score Lighthouse après correction** : pas mesuré. La charge de ce poste a dépassé 100 pendant la session, ce qui rend toute mesure sans valeur. À mesurer avec PageSpeed sur `www.pilotme.org` une fois le code en ligne.
+
+### Lot C : guides de suivi-évaluation
+
+**Pages** : un sommaire et trois guides, chacun en français et en anglais, pré-rendus. Le site passe de 8 à 16 pages pré-rendues, et le sitemap de 8 à 16 adresses.
+- `/guides` et `/en/guides` ;
+- `/guides/cadre-logique` et `/en/guides/logical-framework` ;
+- `/guides/indicateurs-smart` et `/en/guides/smart-indicators` ;
+- `/guides/rapport-bailleur` et `/en/guides/donor-report`.
+
+**Contenu** (`src/pages/guides/`) :
+- Méthode générale du suivi-évaluation : les quatre niveaux et les quatre colonnes du cadre logique, la logique « si… alors », les critères SMART, la fiche indicateur, les modes de calcul, les rubriques d'un rapport au bailleur, l'explication des écarts, une liste de contrôle.
+- Aucun chiffre réel, aucun bailleur nommé, aucune citation, aucun client. Les exemples (un projet d'eau fictif dans douze villages) sont présentés comme fictifs, dans le texte et dans la légende de chaque tableau (contrôlé par un test).
+- L'encadré « Dans Pilot M&E » de chaque guide ne décrit que des fonctions vérifiées dans le code : le cadre logique (quatre niveaux, arbre ou matrice, indicateurs reliés avec leur statut), les champs des indicateurs, le calcul du statut par rapport à la trajectoire et le badge de saisie en retard, le contenu du rapport PDF de projet et de programme. Les seuils de statut affichés sont lus dans le code (`SEUIL_VERT`, `SEUIL_AMBRE`), pas recopiés. Les rapports par e-mail programmés ne sont pas cités : la landing les annonce encore « Bientôt ».
+- Fin de chaque guide : les deux autres guides, et un appel à l'essai (14 jours, sans carte bancaire, comme le dit la FAQ).
+- Typographie : espaces insécables devant « : ; ? », dans les guillemets et devant « % » dans les guides. Le reste du site garde des espaces ordinaires, ce qui peut renvoyer un « ; » en début de ligne sur téléphone ; ce point n'est pas traité ici.
+
+**Balises** : titre (60 caractères au plus) et description (160 au plus), contrôlés par un test sur toutes les pages publiques ; `og:type` « article » ; adresse canonique et `hreflang`. Pas de données structurées sur les guides : il faudrait une date de publication, qui n'existe pas encore.
+
+**Liens** : nouvelle colonne « Guides » dans le pied de page de la landing ; fil d'Ariane sur chaque guide ; liens entre les guides.
+
+**Validation** : les guides sont rédigés à partir de la pratique courante du suivi-évaluation et ne s'appuient sur la documentation d'aucun bailleur en particulier. Vous avez relu et validé leurs textes le 4 décembre 2026 (« Textes validés »).
+
+### Vérifié
+- Vitest complet (84 fichiers, 977 tests), types, lint, Prettier, build.
+- Tests de bout en bout sur bureau (`accessibilite`, dont cinq pages de guides, et `landing`) : 20 réussis, 2 échecs sur un poste à plus de 100 de charge (délai dépassé sur le deck, bascule annuelle des tarifs). Relancés seuls, les deux passent (3 sur 3 et 1 sur 1).
+- Dans l'aperçu du build :
+  - `/` ne télécharge pas l'anglais ; `/en` le charge avant l'hydratation, en anglais, sans erreur ;
+  - `/connexion` avec le choix anglais mémorisé : anglais après l'hydratation, fichier demandé dès le départ ; passage FR → EN sur la connexion ;
+  - redirection de `/conditions-utilisation` vers `/en/terms` selon le choix ; adresse inconnue ;
+  - guides en français et en anglais, sélecteur de langue, fil d'Ariane, navigation entre guides, pied de page ; sur téléphone (375 px), le tableau défile seul, la page ne déborde pas ;
+  - aucune erreur dans la console.
+
+### Non vérifié
+- En ligne : rien n'est poussé.
+- Safari.
+- Le score Lighthouse après correction (voir plus haut).

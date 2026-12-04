@@ -33,17 +33,28 @@ describe("adresses des pages publiques", () => {
     expect(pagePubliqueDe("/en/")).toEqual({ page: "accueil", langue: "en" });
     expect(pagePubliqueDe("/confidentialite")).toEqual({ page: "confidentialite", langue: "fr" });
     expect(pagePubliqueDe("/en/terms")).toEqual({ page: "conditions", langue: "en" });
+    expect(pagePubliqueDe("/guides/cadre-logique/")).toEqual({ page: "guideCadreLogique", langue: "fr" });
+    expect(pagePubliqueDe("/en/guides/donor-report")).toEqual({ page: "guideRapport", langue: "en" });
     expect(cheminPublic("mentions", "en")).toBe("/en/legal-notice");
   });
 
   it("ignore les autres adresses", () => {
-    for (const chemin of ["/app", "/connexion", "/deck", "/english", "/en/autre", "/fr", "/mentions-legales/x"]) {
+    for (const chemin of [
+      "/app",
+      "/connexion",
+      "/deck",
+      "/english",
+      "/en/autre",
+      "/fr",
+      "/mentions-legales/x",
+      "/guides/x",
+    ]) {
       expect(pagePubliqueDe(chemin)).toBeNull();
     }
   });
 
-  it("pré-rend huit pages, toutes déclarées dans routes.ts", () => {
-    expect(CHEMINS_PRE_RENDUS).toHaveLength(8);
+  it("pré-rend seize pages (accueil, pages légales, guides), toutes déclarées dans routes.ts", () => {
+    expect(CHEMINS_PRE_RENDUS).toHaveLength(16);
     const declarees = adresses(routes as Entree[]);
     for (const chemin of CHEMINS_PRE_RENDUS) expect(declarees).toContain(chemin);
   });
@@ -55,7 +66,13 @@ describe("adresses des pages publiques", () => {
     expect(autres.length).toBeGreaterThan(20);
     for (const chemin of autres) expect(destination(chemin), chemin).toBe("/__spa-fallback.html");
     // Jamais l'accueil (index.html), que le préréglage React Router de Vercel servirait sinon aux adresses inconnues.
-    for (const chemin of ["/une-page-inexistante", "/en/inconnue", "/application", "/assets/absent.js"]) {
+    for (const chemin of [
+      "/une-page-inexistante",
+      "/en/inconnue",
+      "/application",
+      "/assets/absent.js",
+      "/guides/absent",
+    ]) {
       expect(destination(chemin), chemin).toBe("/404.html");
     }
   });
@@ -68,10 +85,11 @@ describe("sitemap", () => {
 
   it("annonce chaque version avec ses équivalents dans l'autre langue", () => {
     const xml: string = contenuSitemap("https://www.exemple.org", PAGES_PUBLIQUES);
-    expect(xml.match(/<url>/g)).toHaveLength(8);
+    expect(xml.match(/<url>/g)).toHaveLength(16);
     expect(xml).toContain("<loc>https://www.exemple.org/</loc>");
     expect(xml).toContain("<loc>https://www.exemple.org/en/privacy</loc>");
     expect(xml).toContain('<xhtml:link rel="alternate" hreflang="en" href="https://www.exemple.org/en/legal-notice"/>');
+    expect(xml).toContain("<loc>https://www.exemple.org/guides/indicateurs-smart</loc>");
     expect(xml).toContain('<xhtml:link rel="alternate" hreflang="x-default" href="https://www.exemple.org/"/>');
     expect(xml).toContain('xmlns:xhtml="http://www.w3.org/1999/xhtml"');
   });

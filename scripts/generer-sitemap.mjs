@@ -19,6 +19,10 @@ export const PAGES_PUBLIQUES = [
   { fr: "/mentions-legales", en: "/en/legal-notice" },
   { fr: "/confidentialite", en: "/en/privacy" },
   { fr: "/conditions-utilisation", en: "/en/terms" },
+  { fr: "/guides", en: "/en/guides" },
+  { fr: "/guides/cadre-logique", en: "/en/guides/logical-framework" },
+  { fr: "/guides/indicateurs-smart", en: "/en/guides/smart-indicators" },
+  { fr: "/guides/rapport-bailleur", en: "/en/guides/donor-report" },
 ];
 
 /** Contenu de sitemap.xml pour les pages données (adresses relatives), avec leurs versions dans chaque langue. */

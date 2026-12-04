@@ -11,6 +11,14 @@ export default [
   route("en/privacy", "pages/legal/Confidentialite.tsx", { id: "confidentialite-en" }),
   route("conditions-utilisation", "pages/legal/ConditionsUtilisation.tsx"),
   route("en/terms", "pages/legal/ConditionsUtilisation.tsx", { id: "conditions-en" }),
+  route("guides", "pages/guides/Guides.tsx"),
+  route("en/guides", "pages/guides/Guides.tsx", { id: "guides-en" }),
+  route("guides/cadre-logique", "pages/guides/GuideCadreLogique.tsx"),
+  route("en/guides/logical-framework", "pages/guides/GuideCadreLogique.tsx", { id: "guide-cadre-logique-en" }),
+  route("guides/indicateurs-smart", "pages/guides/GuideIndicateurs.tsx"),
+  route("en/guides/smart-indicators", "pages/guides/GuideIndicateurs.tsx", { id: "guide-indicateurs-en" }),
+  route("guides/rapport-bailleur", "pages/guides/GuideRapport.tsx"),
+  route("en/guides/donor-report", "pages/guides/GuideRapport.tsx", { id: "guide-rapport-en" }),
   route("deck", "pages/deck/Deck.tsx"),
 
   // Tout ce qui dépend de la session : Supabase et react-query ne sont chargés qu'ici.

@@ -1,4 +1,4 @@
-import i18n from "~/i18n";
+import i18n, { chargerTraductions } from "~/i18n";
 import { cheminPublic, pagePubliqueDe } from "~/lib/pages-publiques";
 
 // Langue de l'interface : français par défaut, anglais au choix (DECISIONS.md sections 45 et 47).
@@ -84,5 +84,13 @@ export function memoriserLangue(langue: Langue): void {
 
 export async function changerLangue(langue: Langue, { memoriser = true }: { memoriser?: boolean } = {}): Promise<void> {
   if (memoriser) memoriserLangue(langue);
-  if (langueCourante() !== langue) await i18n.changeLanguage(langue);
+  if (langueCourante() === langue) return;
+  // Les textes anglais sont téléchargés à la première bascule (~/i18n) ; s'ils ne viennent pas (réseau coupé avant
+  // qu'ils soient gardés hors ligne), la langue ne change pas et le choix servira à la prochaine ouverture.
+  try {
+    await chargerTraductions(langue);
+  } catch {
+    return;
+  }
+  await i18n.changeLanguage(langue);
 }

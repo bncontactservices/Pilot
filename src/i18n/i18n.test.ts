@@ -1,8 +1,10 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
+import { changerLangue } from "~/lib/langue";
 import en from "./en.json";
 import fr from "./fr.json";
+import i18n, { ajouterTraductions, chargerTraductions } from "./index";
 
 const RACINE = path.resolve(__dirname, "..");
 
@@ -113,5 +115,34 @@ describe("traductions anglaises", () => {
       return anglais.trim() === "" || variables(anglais).join() !== variables(texte).join();
     });
     expect(ecarts.map(([cle]) => cle)).toEqual([]);
+  });
+});
+
+describe("chargement des textes anglais", () => {
+  // La configuration des tests les charge d'emblée ; on les retire pour rejouer le premier téléchargement.
+  afterEach(async () => {
+    ajouterTraductions("en", en);
+    await i18n.changeLanguage("fr");
+  });
+
+  it("sont téléchargés à la demande, une seule fois", async () => {
+    i18n.removeResourceBundle("en", "translation");
+    expect(i18n.hasResourceBundle("en", "translation")).toBe(false);
+    await chargerTraductions("en");
+    expect(i18n.getFixedT("en")("auth.connexion.titre")).toBe(en.auth.connexion.titre);
+    await chargerTraductions("en");
+    expect(i18n.getResourceBundle("en", "translation")).toEqual(en);
+  });
+
+  it("le sont avant de basculer : jamais d'interface en anglais sans ses textes", async () => {
+    i18n.removeResourceBundle("en", "translation");
+    await changerLangue("en", { memoriser: false });
+    expect(i18n.language).toBe("en");
+    expect(i18n.t("auth.connexion.titre")).toBe(en.auth.connexion.titre);
+  });
+
+  it("le français ne se télécharge pas : il est toujours là", async () => {
+    await chargerTraductions("fr");
+    expect(i18n.getFixedT("fr")("auth.connexion.titre")).toBe(fr.auth.connexion.titre);
   });
 });

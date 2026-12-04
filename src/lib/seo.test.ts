@@ -2,6 +2,7 @@ import type { MetaDescriptor } from "react-router";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import i18n from "~/i18n";
 import { env } from "./env";
+import { CHEMINS_PUBLICS, type PagePublique } from "./pages-publiques";
 import { metaPagePublique } from "./seo";
 
 const SITE = "https://www.exemple.org";
@@ -69,6 +70,14 @@ describe("balises des pages publiques", () => {
     for (const absent of ["aggregateRating", "review", "offers", "price"]) expect(texte).not.toContain(absent);
   });
 
+  it("présente les guides comme des articles, dans la langue de leur adresse", () => {
+    const balises = metaPagePublique("guideIndicateurs", "/en/guides/smart-indicators");
+    expect(titre(balises)).toBe("SMART indicators: define, measure, track - Pilot M&E");
+    expect(valeur(balises, "property", "og:type")).toBe("article");
+    expect(liens(balises, "alternate")[0]).toMatchObject({ hrefLang: "fr", href: `${SITE}/guides/indicateurs-smart` });
+    expect(valeur(metaPagePublique("guides", "/guides"), "property", "og:type")).toBe("website");
+  });
+
   it("réserve les données structurées à l'accueil", () => {
     expect(metaPagePublique("conditions", "/conditions-utilisation").some((b) => "script:ld+json" in b)).toBe(false);
   });
@@ -83,14 +92,9 @@ describe("balises des pages publiques", () => {
     expect(valeur(balises, "name", "twitter:card")).toBe("summary");
   });
 
-  it("garde des titres et descriptions à la longueur qu'affichent les moteurs", () => {
-    for (const [page, chemins] of [
-      ["accueil", ["/", "/en"]],
-      ["mentions", ["/mentions-legales", "/en/legal-notice"]],
-      ["confidentialite", ["/confidentialite", "/en/privacy"]],
-      ["conditions", ["/conditions-utilisation", "/en/terms"]],
-    ] as const) {
-      for (const chemin of chemins) {
+  it("garde des titres et descriptions à la longueur qu'affichent les moteurs, sur chaque page publique", () => {
+    for (const [page, chemins] of Object.entries(CHEMINS_PUBLICS) as [PagePublique, Record<string, string>][]) {
+      for (const chemin of Object.values(chemins)) {
         const balises = metaPagePublique(page, chemin);
         expect(titre(balises).length, chemin).toBeLessThanOrEqual(60);
         expect(valeur(balises, "name", "description")!.length, chemin).toBeLessThanOrEqual(160);

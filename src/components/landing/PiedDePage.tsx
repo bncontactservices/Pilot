@@ -5,7 +5,7 @@ import { Logo } from "~/components/brand/Logo";
 import { SelecteurLangue } from "~/components/ui/SelecteurLangue";
 import { lienEmailEquipe, lienWhatsAppEquipe } from "~/lib/contact";
 import { langueCourante } from "~/lib/langue";
-import { cheminPublic } from "~/lib/pages-publiques";
+import { CLE_GUIDE, cheminPublic, GUIDES } from "~/lib/pages-publiques";
 import { env, supabaseConfigure } from "~/lib/env";
 import { cn } from "~/lib/utils";
 
@@ -42,7 +42,7 @@ export function PiedDePage() {
 
   return (
     <footer className="rounded-t-[4rem] bg-navy px-4 pt-16 pb-8 text-white sm:px-6">
-      <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 md:grid-cols-[1.4fr_1fr_1fr]">
+      <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 sm:grid-cols-2 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div className="grid content-start gap-4">
           <Logo ton="sombre" />
           <p className="max-w-xs text-sm text-white/80">{t("landing.pied.texte")}</p>
@@ -63,6 +63,17 @@ export function PiedDePage() {
           </Link>
           <Link to="/inscription" className={lien}>
             {t("landing.pied.creer")}
+          </Link>
+        </nav>
+        <nav aria-label={t("guides.pied")} className="grid content-start gap-2.5 text-sm">
+          <p className="font-bold">{t("guides.pied")}</p>
+          {GUIDES.map((guide) => (
+            <Link key={guide} to={cheminPublic(guide, langueCourante())} className={lien}>
+              {t(`${CLE_GUIDE[guide]}.titre`)}
+            </Link>
+          ))}
+          <Link to={cheminPublic("guides", langueCourante())} className={lien}>
+            {t("guides.tous")}
           </Link>
         </nav>
         <nav aria-label={t("landing.pied.legal")} className="grid content-start gap-2.5 text-sm">
