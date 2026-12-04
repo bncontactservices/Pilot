@@ -1338,7 +1338,47 @@ Nouveaux textes, au plus 60 caractères pour les titres et 160 pour les descript
   - guides en français et en anglais, sélecteur de langue, fil d'Ariane, navigation entre guides, pied de page ; sur téléphone (375 px), le tableau défile seul, la page ne déborde pas ;
   - aucune erreur dans la console.
 
+### Vérifié en ligne (commit 7540cb2)
+- Les 16 pages publiques répondent 200, chacune dans sa langue, avec son adresse canonique et ses liens `hreflang` ; `og:type` vaut « article » sur les trois guides. Le sitemap compte 16 adresses.
+- `/` ne télécharge pas les textes anglais. `/en/guides/donor-report` les charge avant l'hydratation et s'affiche en anglais, sans erreur dans la console. `/guides/absent` affiche « Page introuvable » avec `noindex`.
+- Performance mobile (PageSpeed encore refusé, quota du jour épuisé ; Lighthouse lancé depuis ce poste, redescendu à une charge normale) :
+  - `/` : 72, 76, 80, soit une médiane de 76, contre 77 avant la correction. Pas d'effet mesurable sur le score : les 97 Ko en moins ne touchent pas ce qui pèse. Le temps de blocage reste entre 780 et 1 490 ms. Il vient de l'exécution du JavaScript (environ 2,5 s de processeur simulé), du calcul des styles et de la mise en page (1,6 s) et de tâches longues non attribuées (jusqu'à 680 ms), soit l'hydratation et les animations de la landing, pas le poids des fichiers.
+  - `/guides/cadre-logique` : 96, 96, 97 (LCP 1,0 s, blocage 190 à 240 ms).
+
 ### Non vérifié
-- En ligne : rien n'est poussé.
 - Safari.
-- Le score Lighthouse après correction (voir plus haut).
+- La prise en compte par Google, qui demande la Search Console.
+
+## 49. Temps de blocage de la landing : le contenu pré-rendu reste à sa place (4 décembre 2026)
+
+Demande : « Oui, cherche » (trouver ce qui bloque le fil principal de la landing, dont la note Lighthouse mobile restait à 76 après le lot D).
+
+### Ce qui bloquait
+Trace du chargement, processeur ralenti 4 fois comme Lighthouse mobile :
+- **Cause principale : React cachait les sections du pré-rendu.** L'entrée serveur par défaut de React Router écrit une page pré-rendue au fil de l'eau (`onShellReady`), et React sort du flux tout bloc Suspense de plus de 12 800 octets. Dans `index.html`, seul le hero était à sa place. Les sept sections suivantes et le pied de page étaient dans des `<div hidden>` en fin de page, et des scripts de React (`$RC`, `$RV`) les déplaçaient après le premier affichage, par lots espacés de 300 ms. Chaque lot était une tâche longue (insertion d'environ 75 Ko de HTML, styles, mise en page) comptée dans le temps de blocage.
+- **Conséquence : sans JavaScript, ces sections restaient invisibles.** C'est vérifié sur le build du commit 7540cb2. La promesse « contenu complet et lisible sans JavaScript » (section 12) n'était donc plus tenue depuis le découpage des sections en `React.lazy`. Sur les autres pages, seuls les scripts de données de React Router étaient concernés, pas le contenu.
+- Évaluation des modules : le premier `Intl.NumberFormat` d'une page coûte de 105 à 160 ms à 4x (chargement des données ICU). Les formats de nombres et la courbe de démonstration étaient calculés pour les deux langues au chargement des modules.
+- Les sept sections s'hydrataient d'un seul bloc, dans une frontière Suspense commune.
+
+### Ce qui est fait
+1. `src/entry.server.tsx` : le pré-rendu attend tout le contenu (`onAllReady`) et `progressiveChunkSize` n'a plus de limite. Plus aucun bloc caché dans les 18 pages (il y en avait 11 sur `/` et 2 sur chacune des autres). Ce fichier ne sert qu'au build (`ssr: false`) : il n'y a pas de flux à préserver.
+2. `src/lib/format.ts` et `src/components/landing/CourbeDemo.tsx` : les formats de nombres et la courbe sont créés à la première demande, pour la seule langue affichée.
+3. `src/pages/landing/Landing.tsx` : une frontière Suspense par section. Chacune s'hydrate dès que son fichier arrive.
+4. `e2e/aide.ts` : `ouvrir` attend aussi que chaque section soit hydratée. Les sections sont désormais affichées dès le chargement, donc avant leur hydratation. Un clic ou une touche reçus dans cet intervalle (0 à 300 ms après l'hydratation de la page sur ce poste) sont ignorés par React. Le test « la FAQ s'ouvre au clavier » tombait dans cet intervalle.
+
+### Mesures
+Elles viennent de ce poste, avec une charge entre 4 et 15, et restent donc bruitées.
+- Trace à 4x : le temps de blocage après le premier affichage passe de 700-790 ms à 270-370 ms (deux traces de chaque côté). Le premier affichage ne bouge pas (environ 3,1 s dans la trace). Contrepartie : la première mise en page traite plus d'éléments, puisque toutes les sections sont là, mais elle ne retarde pas le premier affichage mesuré.
+- Lighthouse mobile local, en alternance avec le build du commit 7540cb2 (six passes chacun) : médiane 76,5 avant (73 à 82), 83 après (72 à 91). Le temps de blocage médian par série passe de 820-1 290 ms à 565-710 ms.
+- Une frontière par section, comparée au bloc unique (neuf passes chacun, en alternance) : médiane 82 contre 80, un écart qui reste dans le bruit. Elle est gardée pour l'interactivité section par section, sans régression mesurée.
+- Le seuil de 90 n'est toujours pas atteint sur ce poste. Ce qui reste : l'hydratation (tâches de 60 à 160 ms à 4x), une nouvelle mise en page à l'arrivée des polices et l'entrée animée du hero.
+
+### Vérifié
+- Vitest complet (84 fichiers, 977 tests), types, lint, Prettier, build.
+- Tests de bout en bout `landing` sur bureau et téléphone (375 px) : 18 sur 18. `accessibilite` et `deck` : 21 sur 21.
+- Dans l'aperçu du build : les neuf sections hydratées sans erreur dans la console, FAQ ouverte au clic, courbe de démonstration en français.
+- Sans JavaScript, `/` et `/en` affichent toutes leurs sections et le pied de page (avant : tous cachés).
+
+### Non vérifié
+- En ligne (rien n'est commité).
+- Safari.

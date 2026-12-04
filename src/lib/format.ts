@@ -1,6 +1,6 @@
 import { differenceInCalendarDays, format, parseISO } from "date-fns";
 import { enGB, fr } from "date-fns/locale";
-import { langueCourante } from "./langue";
+import { type Langue, langueCourante } from "./langue";
 
 // Dates et nombres suivent la langue affichée : « 4 déc. 2026 » et « 1 250,5 » en français, « 4 Dec 2026 » et « 1,250.5 »
 // en anglais (anglais britannique : le jour avant le mois, comme en français).
@@ -48,13 +48,14 @@ export function initiales(nom: string | null | undefined, email?: string | null)
   return ((mots[0]?.[0] ?? "?") + (mots[1]?.[0] ?? "")).toUpperCase();
 }
 
-const FORMAT_NOMBRE = {
-  fr: new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 }),
-  en: new Intl.NumberFormat("en-GB", { maximumFractionDigits: 2 }),
-} as const;
+// Formats créés à la première demande, pour la seule langue affichée : le premier Intl.NumberFormat d'une page coûte
+// cher (chargement des données ICU), mieux vaut ne pas le payer au chargement du module (DECISIONS.md, section 49).
+const FORMAT_NOMBRE: Partial<Record<Langue, Intl.NumberFormat>> = {};
 
 export function formaterNombre(valeur: number): string {
-  return FORMAT_NOMBRE[langueCourante()].format(valeur);
+  const langue = langueCourante();
+  FORMAT_NOMBRE[langue] ??= new Intl.NumberFormat(LOCALES_INTL[langue], { maximumFractionDigits: 2 });
+  return FORMAT_NOMBRE[langue].format(valeur);
 }
 
 /** Signe pourcentage : séparé du nombre en français (« 74 % »), collé en anglais (« 74% »). */
@@ -73,10 +74,7 @@ export function formaterEcart(valeur: number): string {
   return `${valeur > 0 ? "+" : valeur < 0 ? "−" : ""}${formaterNombre(Math.abs(valeur))}`;
 }
 
-const FORMAT_TAILLE = {
-  fr: new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 }),
-  en: new Intl.NumberFormat("en-GB", { maximumFractionDigits: 1 }),
-} as const;
+const FORMAT_TAILLE: Partial<Record<Langue, Intl.NumberFormat>> = {};
 const UNITES_TAILLE = { fr: ["o", "Ko", "Mo"], en: ["B", "KB", "MB"] } as const;
 
 /** Taille d'un fichier : « 850 o », « 12,4 Ko », « 3,2 Mo » (« 850 B », « 12.4 KB », « 3.2 MB » en anglais). */
@@ -84,6 +82,7 @@ export function formaterTaille(octets: number): string {
   const langue = langueCourante();
   const [o, ko, mo] = UNITES_TAILLE[langue];
   if (octets < 1024) return `${octets} ${o}`;
+  FORMAT_TAILLE[langue] ??= new Intl.NumberFormat(LOCALES_INTL[langue], { maximumFractionDigits: 1 });
   if (octets < 1024 * 1024) return `${FORMAT_TAILLE[langue].format(octets / 1024)} ${ko}`;
   return `${FORMAT_TAILLE[langue].format(octets / (1024 * 1024))} ${mo}`;
 }

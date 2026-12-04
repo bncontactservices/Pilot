@@ -7,11 +7,21 @@ import { Navbar } from "~/components/landing/Navbar";
 import { metaPagePublique } from "~/lib/seo";
 
 // Tout ce qui est sous le premier écran est découpé en fichiers à part et hydraté ensuite, section par section
-// (hydratation sélective de React) : le thread principal n'a pas à tout hydrater avant que la page réponde.
+// (hydratation sélective de React) : le thread principal n'a pas à tout hydrater avant que la page réponde. Chaque
+// section a sa propre frontière Suspense : React l'hydrate dès que son fichier arrive, en tâches courtes, au lieu
+// d'attendre les sept et de tout traiter d'un bloc (DECISIONS.md, section 49).
 // Le HTML pré-rendu est complet, dans la langue de l'adresse (/ ou /en) ; l'export nommé est converti en export par
 // défaut pour React.lazy.
-const section = <T extends string>(importer: () => Promise<Record<T, React.ComponentType>>, nom: T) =>
-  lazy(() => importer().then((module) => ({ default: module[nom] })));
+function section<T extends string>(importer: () => Promise<Record<T, React.ComponentType>>, nom: T) {
+  const Contenu = lazy<React.ComponentType>(() => importer().then((module) => ({ default: module[nom] })));
+  return function Section() {
+    return (
+      <Suspense fallback={null}>
+        <Contenu />
+      </Suspense>
+    );
+  };
+}
 const Probleme = section(() => import("~/components/landing/Probleme"), "Probleme");
 const Solution = section(() => import("~/components/landing/Solution"), "Solution");
 const Demo = section(() => import("~/components/landing/Demo"), "Demo");
@@ -40,19 +50,15 @@ export default function Landing() {
       <Navbar />
       <main id="contenu">
         <Hero />
-        <Suspense fallback={null}>
-          <Probleme />
-          <Solution />
-          <Demo />
-          <Pilotes />
-          <Tarifs />
-          <Faq />
-          <Contact />
-        </Suspense>
+        <Probleme />
+        <Solution />
+        <Demo />
+        <Pilotes />
+        <Tarifs />
+        <Faq />
+        <Contact />
       </main>
-      <Suspense fallback={null}>
-        <PiedDePage />
-      </Suspense>
+      <PiedDePage />
     </div>
   );
 }

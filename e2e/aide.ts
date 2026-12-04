@@ -27,6 +27,17 @@ export async function ouvrir(page: Page, chemin: string) {
   await page.waitForSelector("html[data-hydrate]", { state: "attached", timeout: 20_000 });
   // Les sections sous le premier écran de la landing sont hydratées ensuite (React.lazy) : on attend que leurs fichiers soient chargés.
   await page.waitForLoadState("networkidle", { timeout: 20_000 }).catch(() => {});
+  // Puis que chacune soit hydratée : leur HTML est affiché d'emblée, mais un clic ou une touche reçus avant
+  // l'hydratation de leur section sont ignorés par React. Un nœud hydraté porte les propriétés internes de React
+  // (__reactFiber…).
+  await page.waitForFunction(
+    () =>
+      [...document.querySelectorAll("main > section, body footer")].every((el) =>
+        Object.keys(el).some((cle) => cle.startsWith("__reactFiber")),
+      ),
+    undefined,
+    { timeout: 20_000 },
+  );
 }
 
 export async function connecter(page: Page, role: keyof typeof COMPTES) {
