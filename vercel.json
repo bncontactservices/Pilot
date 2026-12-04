@@ -17,7 +17,8 @@
     { "source": "/inscription", "destination": "/__spa-fallback.html" },
     { "source": "/mot-de-passe-oublie", "destination": "/__spa-fallback.html" },
     { "source": "/reinitialiser-mot-de-passe", "destination": "/__spa-fallback.html" },
-    { "source": "/deck", "destination": "/__spa-fallback.html" }
+    { "source": "/deck", "destination": "/__spa-fallback.html" },
+    { "source": "/(.*)", "destination": "/404.html" }
   ],
   "headers": [
     {

@@ -21,9 +21,10 @@ function adresses(entrees: Entree[], parent = ""): string[] {
 const vercel = JSON.parse(readFileSync(path.resolve(process.cwd(), "vercel.json"), "utf8")) as {
   rewrites: { source: string; destination: string }[];
 };
-// Même lecture des motifs que scripts/apercu-build.mjs : « /prefixe/(.*) » ou un chemin exact.
-const reecrite = (chemin: string) =>
-  vercel.rewrites.some((r) => new RegExp(`^${r.source.replace("(.*)", ".*")}$`).test(chemin));
+// Même lecture des motifs que scripts/apercu-build.mjs : « /prefixe/(.*) » ou un chemin exact ; la première qui
+// correspond l'emporte, comme chez Vercel.
+const destination = (chemin: string) =>
+  vercel.rewrites.find((r) => new RegExp(`^${r.source.replace("(.*)", ".*")}$`).test(chemin))?.destination;
 
 describe("adresses des pages publiques", () => {
   it("reconnaît chaque page et sa langue, barre finale comprise", () => {
@@ -47,14 +48,15 @@ describe("adresses des pages publiques", () => {
     for (const chemin of CHEMINS_PRE_RENDUS) expect(declarees).toContain(chemin);
   });
 
-  it("sert la page de repli à toute autre route de l'application, et la page 404 au reste", () => {
+  it("sert la page de repli à toute autre route de l'application, et la page introuvable au reste", () => {
     const autres = adresses(routes as Entree[])
       .filter((chemin) => chemin !== "/*" && !CHEMINS_PRE_RENDUS.includes(chemin))
       .map((chemin) => chemin.replace(/:[^/]+/g, "x"));
     expect(autres.length).toBeGreaterThan(20);
-    for (const chemin of autres) expect(reecrite(chemin), chemin).toBe(true);
-    for (const chemin of [...CHEMINS_PRE_RENDUS, "/une-page-inexistante", "/en/inconnue", "/application"]) {
-      expect(reecrite(chemin), chemin).toBe(false);
+    for (const chemin of autres) expect(destination(chemin), chemin).toBe("/__spa-fallback.html");
+    // Jamais l'accueil (index.html), que le préréglage React Router de Vercel servirait sinon aux adresses inconnues.
+    for (const chemin of ["/une-page-inexistante", "/en/inconnue", "/application", "/assets/absent.js"]) {
+      expect(destination(chemin), chemin).toBe("/404.html");
     }
   });
 });

@@ -1227,7 +1227,7 @@ Sur « Supprime cette partie » (le paragraphe « Si vous estimez que vos droits
 
 **Vérifié** (commit 47232c2, déployé) : `www.pilotme.org` répond normalement ; dans votre navigateur, `pilot-beige-omega.vercel.app/mentions-legales?test=1` arrive sur `https://www.pilotme.org/mentions-legales?test=1`. Depuis le déploiement, l'adresse vercel.app présente aux clients sans navigateur (curl, lecteurs web) le point de contrôle anti-robot de Vercel (403, `x-vercel-mitigated: challenge`), probablement déclenché par une boucle de vérification trop insistante ; il n'a pas été contourné. Les navigateurs le franchissent seuls et le domaine officiel n'est pas concerné.
 
-## 47. Référencement : pages anglaises indexables, vraie page 404, balises complètes (4 décembre 2026)
+## 47. Référencement : pages anglaises indexables et balises complètes (4 décembre 2026)
 
 **Demande** : « Est-ce possible d'intégrer l'optimisation SEO sur le Site ? », après l'audit et la proposition en quatre lots. Sont faits ici les lots A (fondations) et B (anglais indexable), ceux que je recommandais. Le lot C (pages de contenu) attend que vous validiez des textes, le lot D (performance) une mesure sur le vrai domaine.
 
@@ -1254,7 +1254,13 @@ Nouveaux textes, au plus 60 caractères pour les titres et 160 pour les descript
 - les pages légales reçoivent une description, qu'elles n'avaient pas ;
 - versions anglaises équivalentes.
 
-**Vraie page 404** : la réécriture de `vercel.json` ne vise plus toutes les adresses, seulement les routes de l'application (`/app`, `/connexion`, `/inscription`, `/mot-de-passe-oublie`, `/reinitialiser-mot-de-passe`, `/deck`). Toute autre adresse inconnue reçoit `404.html` avec le statut 404 : c'est une copie de la page de repli (`scripts/generer-404.mjs`), qui affiche ensuite la page « introuvable ». Un test vérifie que chaque route de `routes.ts` est soit pré-rendue, soit réécrite. `scripts/apercu-build.mjs` reproduit ce comportement en local. La page d'erreur suit désormais la langue choisie : son texte restait en français.
+**Adresses inconnues** : une vraie réponse 404 était prévue (lot A). Elle n'est pas obtenue sur Vercel.
+- Première version (commit 5440fd4) : la réécriture de `vercel.json` ne visait plus que les routes de l'application, avec une page `404.html` générée au build (`scripts/generer-404.mjs`, copie de la page de repli).
+- Constaté en production juste après : le préréglage React Router de Vercel ajoute son propre renvoi de toute adresse inconnue vers `index.html`. Les adresses inconnues recevaient donc la page d'accueil (statut 200), que React Router hydratait ensuite en page « introuvable » (erreur React n° 418 dans la console). Selon la documentation de Vercel, `404.html` n'est servie avec le statut 404 que pour un projet sans framework.
+- Correction : une dernière réécriture envoie toute autre adresse vers `404.html`. On revient au comportement d'avant : page « introuvable » avec balise `noindex`, statut 200, sans erreur.
+- Un test vérifie que chaque route de `routes.ts` est pré-rendue ou réécrite vers la page de repli, et que les adresses inconnues ne reçoivent jamais l'accueil. `scripts/apercu-build.mjs` reproduit ce comportement en local.
+- Pour obtenir le vrai statut 404, il faudrait déclarer le projet « sans framework » chez Vercel (`"framework": null` dans `vercel.json`, ou réglage du projet), puis retirer cette dernière réécriture. Ce changement touche la façon dont Vercel construit et sert le site : à décider par vous, et à vérifier aussitôt en ligne.
+- Au passage : la page d'erreur suit désormais la langue choisie (son texte restait en français).
 
 **Autres** :
 - `noindex` sur les pages de mot de passe (balise et en-tête `X-Robots-Tag`) ;
@@ -1264,13 +1270,13 @@ Nouveaux textes, au plus 60 caractères pour les titres et 160 pour les descript
 - Vitest complet (83 fichiers, 967 tests), types, lint, Prettier, build avec `VITE_SITE_URL=https://www.pilotme.org`.
 - HTML des huit pages contrôlé.
 - Dans l'aperçu du build :
-  - statuts : 200 pour les pages et routes, 404 pour `/une-page-inexistante` et `/en/inconnue`, `noindex` aux bons endroits ;
-  - langue : passage FR → EN par le sélecteur ; redirection selon le choix mémorisé (`/mentions-legales?x=1#haut` vers `/en/legal-notice?x=1#haut`) ; retour au français ; connexion en anglais avec liens vers les pages légales anglaises ; page 404 en anglais ;
-  - aucune erreur dans la console hormis le statut 404 attendu.
+  - statuts : 200 pour les pages et routes, `noindex` aux bons endroits ; adresses inconnues : voir ci-dessus ;
+  - langue : passage FR → EN par le sélecteur ; redirection selon le choix mémorisé (`/mentions-legales?x=1#haut` vers `/en/legal-notice?x=1#haut`) ; retour au français ; connexion en anglais avec liens vers les pages légales anglaises ; page « introuvable » en anglais ;
+  - aucune erreur dans la console.
 - Lighthouse mobile : SEO 100, accessibilité 100, bonnes pratiques 100 sur `/`, `/en` et `/en/privacy`. Performance de `/` : médiane 79 (passes 73, 86, 79) sur un poste très chargé, dans la plage déjà notée (section 12), sans écart attribuable à ce changement.
 
 **Non vérifié** :
-- en production (à faire après le déploiement) ;
+- en production, pour la correction des adresses inconnues (à faire après son déploiement ; le reste a été contrôlé en ligne après le commit 5440fd4 : huit pages en 200, `noindex` sur `/app` et les pages de mot de passe, sitemap en ligne) ;
 - la prise en compte par Google, qui demande la Search Console ;
 - Safari ;
 - les tests de bout en bout de l'application connectée (seuls ceux des pages publiques ont été relancés : `landing`, `accessibilite`, `deck`, 34 réussis, 16 ignorés par leur propre configuration, aucun échec).
