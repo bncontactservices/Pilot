@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Sert build/client comme Vercel le ferait, avec les en-têtes et la réécriture de vercel.json
+// Sert build/client comme Vercel le ferait, avec les en-têtes, les réécritures et la page 404 de vercel.json
 // (npm run apercu), avec compression. Sert à vérifier en local la politique de sécurité (CSP), les tests de bout en bout
 // (Playwright) et Lighthouse sur le vrai build.
 // Usage : npm run build && npm run apercu [-- port]
@@ -20,7 +20,19 @@ const RACINE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DOSSIER = path.join(RACINE, "build", "client");
 const PORT = Number(process.argv[2] ?? 4173);
 const config = JSON.parse(readFileSync(path.join(RACINE, "vercel.json"), "utf8"));
-const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".woff": "font/woff", ".woff2": "font/woff2", ".json": "application/json", ".webmanifest": "application/manifest+json", ".xml": "application/xml", ".txt": "text/plain" };
+const TYPES = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "text/javascript",
+  ".css": "text/css",
+  ".svg": "image/svg+xml",
+  ".png": "image/png",
+  ".woff": "font/woff",
+  ".woff2": "font/woff2",
+  ".json": "application/json",
+  ".webmanifest": "application/manifest+json",
+  ".xml": "application/xml",
+  ".txt": "text/plain",
+};
 
 // Les motifs de vercel.json sont de la forme « /prefixe/(.*) » ou un chemin exact.
 const correspond = (source, chemin) => new RegExp(`^${source.replace("(.*)", ".*")}$`).test(chemin);
@@ -60,7 +72,18 @@ function relayer(requete, reponse) {
 createServer((requete, reponse) => {
   if (AMONT && requete.url?.startsWith("/supabase/")) return relayer(requete, reponse);
   const chemin = new URL(requete.url, "http://localhost").pathname;
-  const fichier = fichierPour(chemin) ?? path.join(DOSSIER, "__spa-fallback.html");
+  // Comme Vercel : un fichier (ou une page pré-rendue), sinon une réécriture de vercel.json (routes de l'application, page
+  // de repli), sinon 404.html avec le statut 404.
+  let fichier = fichierPour(chemin);
+  let statut = 200;
+  if (!fichier) {
+    const reecriture = config.rewrites.find((regle) => correspond(regle.source, chemin));
+    if (reecriture) fichier = path.join(DOSSIER, reecriture.destination);
+    else {
+      statut = 404;
+      fichier = fichierPour("/404.html") ?? path.join(DOSSIER, "__spa-fallback.html");
+    }
+  }
   const entetes = { "Content-Type": TYPES[path.extname(fichier)] ?? "application/octet-stream" };
   for (const regle of config.headers) {
     if (correspond(regle.source, chemin)) for (const { key, value } of regle.headers) entetes[key] = value;
@@ -68,22 +91,27 @@ createServer((requete, reponse) => {
   // Safari applique « upgrade-insecure-requests » même à http://localhost et ne charge alors aucun module : pour un test local
   // dans Safari (APERCU_SANS_UPGRADE=1), on retire cette seule directive. En production (https) elle reste en place.
   if (process.env.APERCU_SANS_UPGRADE && entetes["Content-Security-Policy"]) {
-    entetes["Content-Security-Policy"] = entetes["Content-Security-Policy"].replace(/;?\s*upgrade-insecure-requests/, "");
+    entetes["Content-Security-Policy"] = entetes["Content-Security-Policy"].replace(
+      /;?\s*upgrade-insecure-requests/,
+      "",
+    );
   }
   // Comme Vercel : les fichiers texte sont servis compressés (Brotli ou gzip) quand le navigateur l'accepte.
-  const compressible = /^(text\/|image\/svg|application\/(json|xml)|font\/(woff|ttf)$)/.test(entetes["Content-Type"]) && !/woff2?$/.test(path.extname(fichier).slice(1));
+  const compressible =
+    /^(text\/|image\/svg|application\/(json|xml)|font\/(woff|ttf)$)/.test(entetes["Content-Type"]) &&
+    !/woff2?$/.test(path.extname(fichier).slice(1));
   const accepte = String(requete.headers["accept-encoding"] ?? "");
   const flux = createReadStream(fichier);
   if (compressible && /\bbr\b/.test(accepte)) {
     entetes["Content-Encoding"] = "br";
-    reponse.writeHead(200, entetes);
+    reponse.writeHead(statut, entetes);
     flux.pipe(createBrotliCompress()).pipe(reponse);
   } else if (compressible && /\bgzip\b/.test(accepte)) {
     entetes["Content-Encoding"] = "gzip";
-    reponse.writeHead(200, entetes);
+    reponse.writeHead(statut, entetes);
     flux.pipe(createGzip()).pipe(reponse);
   } else {
-    reponse.writeHead(200, entetes);
+    reponse.writeHead(statut, entetes);
     flux.pipe(reponse);
   }
 }).listen(PORT, () => console.log(`Aperçu du build avec les en-têtes de vercel.json : http://localhost:${PORT}`));

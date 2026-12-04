@@ -1,10 +1,16 @@
 import { index, layout, prefix, route, type RouteConfig } from "@react-router/dev/routes";
 
 export default [
+  // Pages publiques : une adresse par langue, même module (la langue vient de l'adresse, voir ~/lib/pages-publiques).
+  // Les adresses anglaises doivent rester celles de CHEMINS_PUBLICS (contrôlé par src/lib/pages-publiques.test.ts).
   index("pages/landing/Landing.tsx"),
+  route("en", "pages/landing/Landing.tsx", { id: "accueil-en" }),
   route("mentions-legales", "pages/legal/MentionsLegales.tsx"),
+  route("en/legal-notice", "pages/legal/MentionsLegales.tsx", { id: "mentions-en" }),
   route("confidentialite", "pages/legal/Confidentialite.tsx"),
+  route("en/privacy", "pages/legal/Confidentialite.tsx", { id: "confidentialite-en" }),
   route("conditions-utilisation", "pages/legal/ConditionsUtilisation.tsx"),
+  route("en/terms", "pages/legal/ConditionsUtilisation.tsx", { id: "conditions-en" }),
   route("deck", "pages/deck/Deck.tsx"),
 
   // Tout ce qui dépend de la session : Supabase et react-query ne sont chargés qu'ici.

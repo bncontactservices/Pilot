@@ -1,12 +1,14 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router";
-import i18n from "~/i18n";
+import { Link, type MetaFunction } from "react-router";
 import { env } from "~/lib/env";
 import { langueCourante } from "~/lib/langue";
+import { CHEMINS_PUBLICS } from "~/lib/pages-publiques";
+import { metaPagePublique } from "~/lib/seo";
 import { ACompleter, NoteTraduction, PageLegale } from "./PageLegale";
 
-export const meta = () => [{ title: i18n.t("legal.mentions_meta") }];
+// Même module pour l'adresse française et l'adresse anglaise (routes.ts) : la langue des balises vient de l'adresse.
+export const meta: MetaFunction = ({ location }) => metaPagePublique("mentions", location.pathname);
 
 // Cette page ne reprend que les rubriques des mentions légales de Farata.net (https://farata.net/mentions-legales), sur
 // demande du 27 novembre 2026 : éditeur, hébergement, propriété intellectuelle, protection des données, conditions
@@ -169,7 +171,7 @@ function ContenuEn({ contact }: { contact: ReactNode }) {
         </p>
         <p>
           For more details on how your personal data is collected and processed, see the{" "}
-          <Link to="/confidentialite">privacy policy</Link>.
+          <Link to={CHEMINS_PUBLICS.confidentialite.en}>privacy policy</Link>.
         </p>
       </section>
       <section>
@@ -188,7 +190,7 @@ function ContenuEn({ contact }: { contact: ReactNode }) {
           </li>
         </ul>
         <p>
-          <Link to="/conditions-utilisation">See the full general terms of use</Link>
+          <Link to={CHEMINS_PUBLICS.conditions.en}>See the full general terms of use</Link>
         </p>
       </section>
       <section>

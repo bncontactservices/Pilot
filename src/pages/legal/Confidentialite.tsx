@@ -1,12 +1,14 @@
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router";
-import i18n from "~/i18n";
+import { Link, type MetaFunction } from "react-router";
 import { env } from "~/lib/env";
 import { langueCourante } from "~/lib/langue";
+import { CHEMINS_PUBLICS } from "~/lib/pages-publiques";
+import { metaPagePublique } from "~/lib/seo";
 import { CONSERVATION_DEMANDES_MOIS, DELAI_SUPPRESSION_JOURS } from "~/lib/legal";
 import { ACompleter, NoteTraduction, PageLegale } from "./PageLegale";
 
-export const meta = () => [{ title: i18n.t("legal.confidentialite_meta") }];
+// Même module pour l'adresse française et l'adresse anglaise (routes.ts) : la langue des balises vient de l'adresse.
+export const meta: MetaFunction = ({ location }) => metaPagePublique("confidentialite", location.pathname);
 
 function Contact() {
   return env.contactEmail ? (
@@ -251,14 +253,14 @@ function ContenuEn() {
         <h2>Who is responsible for your data?</h2>
         <p>
           {env.editeur ?? <ACompleter>company name</ACompleter>}, publisher of Pilot M&amp;E (see the{" "}
-          <Link to="/mentions-legales">legal notice</Link>), is the controller of the account and contact data described
-          below. Contact for any question: <Contact />.
+          <Link to={CHEMINS_PUBLICS.mentions.en}>legal notice</Link>), is the controller of the account and contact data
+          described below. Contact for any question: <Contact />.
         </p>
         <p>
           For the personal data your organisation enters in its projects (for example the name of a manager, a partner
           or a beneficiary), the organisation is the data controller. Pilot M&amp;E processes it on the organisation’s
           behalf, as a processor, under the conditions described in the{" "}
-          <Link to="/conditions-utilisation">general terms of use</Link>.
+          <Link to={CHEMINS_PUBLICS.conditions.en}>general terms of use</Link>.
         </p>
       </section>
       <section>

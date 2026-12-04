@@ -5,6 +5,8 @@ import { Logo } from "~/components/brand/Logo";
 import { Bandeau } from "~/components/ui/banner";
 import { SelecteurLangue } from "~/components/ui/SelecteurLangue";
 import { supabaseConfigure } from "~/lib/env";
+import { langueCourante } from "~/lib/langue";
+import { cheminPublic } from "~/lib/pages-publiques";
 
 /** Écran partagé des pages d'authentification : formulaire à gauche, marque à droite. */
 export function AuthShell({ children }: { children: ReactNode }) {
@@ -13,7 +15,11 @@ export function AuthShell({ children }: { children: ReactNode }) {
     <div className="grid min-h-dvh lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
       <div className="flex flex-col px-4 py-6 sm:px-10 lg:px-16">
         <header className="flex items-center justify-between gap-4">
-          <Link to="/" className="lift inline-flex rounded-lg" aria-label={t("commun.accueil_logo")}>
+          <Link
+            to={cheminPublic("accueil", langueCourante())}
+            className="lift inline-flex rounded-lg"
+            aria-label={t("commun.accueil_logo")}
+          >
             <Logo />
           </Link>
           <SelecteurLangue />
@@ -29,13 +35,13 @@ export function AuthShell({ children }: { children: ReactNode }) {
           </div>
         </main>
         <footer className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted-foreground">
-          <Link to="/confidentialite" className="lift hover:text-foreground">
+          <Link to={cheminPublic("confidentialite", langueCourante())} className="lift hover:text-foreground">
             {t("legal.confidentialite")}
           </Link>
-          <Link to="/conditions-utilisation" className="lift hover:text-foreground">
+          <Link to={cheminPublic("conditions", langueCourante())} className="lift hover:text-foreground">
             {t("legal.conditions")}
           </Link>
-          <Link to="/mentions-legales" className="lift hover:text-foreground">
+          <Link to={cheminPublic("mentions", langueCourante())} className="lift hover:text-foreground">
             {t("legal.mentions")}
           </Link>
         </footer>

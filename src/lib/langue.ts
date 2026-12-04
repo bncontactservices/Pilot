@@ -1,8 +1,10 @@
 import i18n from "~/i18n";
+import { cheminPublic, pagePubliqueDe } from "~/lib/pages-publiques";
 
-// Langue de l'interface : français par défaut, anglais au choix (DECISIONS.md section 45).
-// Les pages pré-rendues (accueil, pages légales, présentation) sont produites en français : la langue choisie n'est
-// appliquée qu'après l'hydratation, pour que React retrouve exactement le HTML servi.
+// Langue de l'interface : français par défaut, anglais au choix (DECISIONS.md sections 45 et 47).
+// Pages publiques (accueil, pages légales) : une adresse par langue, pré-rendue dans cette langue ; c'est l'adresse qui
+// fixe la langue (~/lib/pages-publiques). Ailleurs (application, connexion, présentation, servies par la page de repli),
+// la langue choisie n'est appliquée qu'après l'hydratation, pour que React retrouve exactement le HTML servi.
 
 export const LANGUES = ["fr", "en"] as const;
 export type Langue = (typeof LANGUES)[number];
@@ -47,38 +49,40 @@ export function langueInitiale(): Langue {
   return langueMemorisee() ?? langueNavigateur();
 }
 
-const retenues = new Set<Promise<unknown>>();
-const DELAI_MAX_RETENUE_MS = 4000;
-
 /**
- * Une page dont des parties s'hydratent après le reste (sections chargées à part) retient le passage à la langue
- * initiale jusqu'à ce qu'elles le soient : changée avant, la langue les ferait hydrater dans une autre langue que le HTML
- * pré-rendu (erreur d'hydratation de React). Au-delà de quatre secondes, la langue s'applique quand même.
+ * Page publique ouverte dans une autre langue que celle choisie sur cet appareil : adresse de la même page dans la langue
+ * choisie (paramètres et ancre gardés), sinon null. Seul un choix fait sur le sélecteur compte, jamais la langue du
+ * navigateur : le robot de Google, qui ne garde aucun choix, voit toujours chaque page dans la langue de son adresse.
  */
-export function retenirLangueInitiale(hydratation: Promise<unknown>): void {
-  retenues.add(hydratation);
+export function adresseSelonChoix(
+  lieu: Pick<Location, "pathname" | "search" | "hash">,
+  choix: Langue | null = langueMemorisee(),
+): string | null {
+  const publique = pagePubliqueDe(lieu.pathname);
+  if (!publique || !choix || choix === publique.langue) return null;
+  return cheminPublic(publique.page, choix) + lieu.search + lieu.hash;
 }
 
-/** Applique, une fois la page hydratée, la langue choisie sur cet appareil ou celle du navigateur, sans la mémoriser. */
-export async function appliquerLangueInitiale(): Promise<void> {
+/**
+ * Applique, une fois la page hydratée, la langue choisie sur cet appareil ou celle du navigateur, sans la mémoriser.
+ * Sans effet sur une page publique : la langue de son adresse fait foi.
+ */
+export async function appliquerLangueInitiale(chemin: string = window.location.pathname): Promise<void> {
+  if (pagePubliqueDe(chemin)) return;
   if (langueInitiale() === langueCourante()) return;
-  if (retenues.size > 0) {
-    await Promise.race([
-      Promise.allSettled([...retenues]),
-      new Promise((resoudre) => setTimeout(resoudre, DELAI_MAX_RETENUE_MS)),
-    ]);
-  }
-  // Relue après l'attente : un choix fait entre-temps sur le sélecteur l'emporte.
   await changerLangue(langueInitiale(), { memoriser: false });
 }
 
-export async function changerLangue(langue: Langue, { memoriser = true }: { memoriser?: boolean } = {}): Promise<void> {
-  if (memoriser) {
-    try {
-      window.localStorage.setItem(CLE, langue);
-    } catch {
-      // Stockage refusé : la langue vaut pour cette visite seulement.
-    }
+/** Mémorise le choix fait sur cet appareil (sans changer la langue affichée). */
+export function memoriserLangue(langue: Langue): void {
+  try {
+    window.localStorage.setItem(CLE, langue);
+  } catch {
+    // Stockage refusé : la langue vaut pour cette visite seulement.
   }
+}
+
+export async function changerLangue(langue: Langue, { memoriser = true }: { memoriser?: boolean } = {}): Promise<void> {
+  if (memoriser) memoriserLangue(langue);
   if (langueCourante() !== langue) await i18n.changeLanguage(langue);
 }

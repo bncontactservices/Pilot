@@ -10,7 +10,15 @@
       "permanent": true
     }
   ],
-  "rewrites": [{ "source": "/(.*)", "destination": "/__spa-fallback.html" }],
+  "rewrites": [
+    { "source": "/app", "destination": "/__spa-fallback.html" },
+    { "source": "/app/(.*)", "destination": "/__spa-fallback.html" },
+    { "source": "/connexion", "destination": "/__spa-fallback.html" },
+    { "source": "/inscription", "destination": "/__spa-fallback.html" },
+    { "source": "/mot-de-passe-oublie", "destination": "/__spa-fallback.html" },
+    { "source": "/reinitialiser-mot-de-passe", "destination": "/__spa-fallback.html" },
+    { "source": "/deck", "destination": "/__spa-fallback.html" }
+  ],
   "headers": [
     {
       "source": "/(.*)",
@@ -52,6 +60,14 @@
     {
       "source": "/deck",
       "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+    },
+    {
+      "source": "/mot-de-passe-oublie",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }]
+    },
+    {
+      "source": "/reinitialiser-mot-de-passe",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }]
     }
   ]
 }

@@ -13,7 +13,8 @@ import i18n from "~/i18n";
 import { analyserErreur } from "~/lib/errors";
 import { getSupabase } from "~/lib/supabase";
 
-export const meta = () => [{ title: i18n.t("auth.oubli.meta") }];
+// Page sans intérêt pour la recherche : exclue de l'index (comme par l’en-tête X-Robots-Tag de vercel.json).
+export const meta = () => [{ title: i18n.t("auth.oubli.meta") }, { name: "robots", content: "noindex" }];
 
 const schema = z.object({ email: z.email({ error: "auth.validation.email" }) });
 type Valeurs = z.infer<typeof schema>;

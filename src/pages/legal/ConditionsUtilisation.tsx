@@ -1,14 +1,16 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router";
-import i18n from "~/i18n";
+import { Link, type MetaFunction } from "react-router";
 import { DUREE_ESSAI_JOURS } from "~/lib/constants";
 import { env } from "~/lib/env";
 import { langueCourante } from "~/lib/langue";
+import { CHEMINS_PUBLICS } from "~/lib/pages-publiques";
+import { metaPagePublique } from "~/lib/seo";
 import { DELAI_EXPORT_JOURS, DELAI_SUPPRESSION_JOURS, PREAVIS_MODIFICATION_JOURS } from "~/lib/legal";
 import { ACompleter, NoteTraduction, PageLegale } from "./PageLegale";
 
-export const meta = () => [{ title: i18n.t("legal.conditions_meta") }];
+// Même module pour l'adresse française et l'adresse anglaise (routes.ts) : la langue des balises vient de l'adresse.
+export const meta: MetaFunction = ({ location }) => metaPagePublique("conditions", location.pathname);
 
 function Contact() {
   return env.contactEmail ? (
@@ -371,7 +373,7 @@ function ContenuEn({ editeur }: { editeur: ReactNode }) {
         <h2>1. Purpose and scope</h2>
         <p>
           These terms govern access to and use of Pilot M&amp;E, an online project monitoring and evaluation software,
-          published by {editeur} (“the Publisher”, see the <Link to="/mentions-legales">legal notice</Link>).
+          published by {editeur} (“the Publisher”, see the <Link to={CHEMINS_PUBLICS.mentions.en}>legal notice</Link>).
         </p>
         <p>
           The service is intended for <strong>professionals</strong>: non-governmental organisations, companies,
@@ -381,8 +383,9 @@ function ContenuEn({ editeur }: { editeur: ReactNode }) {
         <p>
           The contract is concluded between the Publisher and the client organisation. Each person invited to join an
           organisation undertakes, personally, to comply with these terms. Together with the{" "}
-          <Link to="/confidentialite">privacy policy</Link> and the chosen offer (Pricing page), they form the entire
-          agreement; in the event of a conflict, these terms prevail over the offer, unless expressly stated otherwise.
+          <Link to={CHEMINS_PUBLICS.confidentialite.en}>privacy policy</Link> and the chosen offer (Pricing page), they
+          form the entire agreement; in the event of a conflict, these terms prevail over the offer, unless expressly
+          stated otherwise.
         </p>
       </section>
 
@@ -534,10 +537,10 @@ function ContenuEn({ editeur }: { editeur: ReactNode }) {
         <h2>9. Personal data</h2>
         <p>
           For the data of its own Users (account, login), the Publisher is the data controller: see the{" "}
-          <Link to="/confidentialite">privacy policy</Link>. For the personal data that the Organisation enters in its
-          projects (for example the names of managers, partners or beneficiaries), the Organisation is the data
-          controller and the Publisher acts as its <strong>processor</strong>, within the meaning of Senegalese Law No.
-          2008-12. As such:
+          <Link to={CHEMINS_PUBLICS.confidentialite.en}>privacy policy</Link>. For the personal data that the
+          Organisation enters in its projects (for example the names of managers, partners or beneficiaries), the
+          Organisation is the data controller and the Publisher acts as its <strong>processor</strong>, within the
+          meaning of Senegalese Law No. 2008-12. As such:
         </p>
         <ul>
           <li>

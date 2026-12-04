@@ -17,7 +17,8 @@ import { recuperationEnCours, terminerRecuperation } from "~/lib/recuperation";
 import { getSupabase } from "~/lib/supabase";
 import { FormulaireEnChargement } from "./AuthLayout";
 
-export const meta = () => [{ title: i18n.t("auth.reinitialiser.meta") }];
+// Page sans intérêt pour la recherche : exclue de l'index (comme par l’en-tête X-Robots-Tag de vercel.json).
+export const meta = () => [{ title: i18n.t("auth.reinitialiser.meta") }, { name: "robots", content: "noindex" }];
 
 const schema = z
   .object({

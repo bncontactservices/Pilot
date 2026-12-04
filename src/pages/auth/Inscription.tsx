@@ -14,6 +14,8 @@ import { Skeleton } from "~/components/ui/skeleton";
 import i18n from "~/i18n";
 import { DUREE_ESSAI_JOURS } from "~/lib/constants";
 import { supabaseConfigure } from "~/lib/env";
+import { langueCourante } from "~/lib/langue";
+import { cheminPublic } from "~/lib/pages-publiques";
 import { VERSION_CONDITIONS } from "~/lib/legal";
 import { evenement } from "~/lib/analytics";
 import { analyserErreur } from "~/lib/errors";
@@ -181,7 +183,7 @@ export default function Inscription() {
             <span>
               {t("auth.inscription.acceptation_debut")}{" "}
               <Link
-                to="/conditions-utilisation"
+                to={cheminPublic("conditions", langueCourante())}
                 target="_blank"
                 rel="noreferrer"
                 className="font-semibold text-accent-ink underline-offset-2 hover:underline"
@@ -190,7 +192,7 @@ export default function Inscription() {
               </Link>{" "}
               {t("auth.inscription.acceptation_et")}{" "}
               <Link
-                to="/confidentialite"
+                to={cheminPublic("confidentialite", langueCourante())}
                 target="_blank"
                 rel="noreferrer"
                 className="font-semibold text-accent-ink underline-offset-2 hover:underline"

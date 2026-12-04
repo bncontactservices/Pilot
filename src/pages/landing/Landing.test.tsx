@@ -242,10 +242,22 @@ describe("Landing : navigation", () => {
       within(menu)
         .getAllByRole("link")
         .map((l) => l.textContent),
-    ).toEqual(["Problème", "Solution", "Démo", "Tarifs", "FAQ", "Se connecter"]);
+    ).toEqual(["Problème", "Solution", "Démo", "Tarifs", "FAQ", "Se connecter", "FRFrançais", "ENEnglish"]);
     fireEvent.keyDown(document, { key: "Escape" });
     expect(document.getElementById("menu-mobile")).toBeNull();
     expect(bouton).toHaveFocus();
+  });
+
+  it("le sélecteur de langue est un lien vers la version anglaise, que les moteurs peuvent suivre", async () => {
+    await monter();
+    const groupe = screen.getAllByRole("group", { name: "Langue" })[0]!;
+    const francais = within(groupe).getByRole("link", { name: "Français" });
+    const anglais = within(groupe).getByRole("link", { name: "English" });
+    expect(francais).toHaveAttribute("aria-current", "true");
+    expect(francais).toHaveAttribute("href", "/");
+    expect(anglais).toHaveAttribute("href", "/en");
+    expect(anglais).toHaveAttribute("hreflang", "en");
+    expect(anglais).not.toHaveAttribute("aria-current");
   });
 
   it("un lien d'évitement mène au contenu principal", async () => {

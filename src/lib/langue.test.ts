@@ -9,12 +9,12 @@ import {
   formaterValeur,
 } from "./format";
 import {
+  adresseSelonChoix,
   appliquerLangueInitiale,
   changerLangue,
   langueInitiale,
   langueMemorisee,
   langueNavigateur,
-  retenirLangueInitiale,
 } from "./langue";
 import { formaterEuros } from "./tarifs";
 
@@ -46,23 +46,47 @@ describe("langue du navigateur", () => {
 });
 
 describe("langue initiale après l'hydratation", () => {
-  it("attend que les parties hydratées plus tard le soient, puis applique la langue choisie sans la mémoriser", async () => {
+  it("applique hors des pages publiques la langue choisie, sans la mémoriser à nouveau", async () => {
     window.localStorage.setItem("pilot.langue", "en");
-    let finir = () => {};
-    retenirLangueInitiale(new Promise<void>((resoudre) => (finir = resoudre)));
-    const application = appliquerLangueInitiale();
-    await new Promise((resoudre) => setTimeout(resoudre, 20));
-    expect(i18n.language).toBe("fr");
-    finir();
-    await application;
+    await appliquerLangueInitiale("/connexion");
     expect(i18n.language).toBe("en");
     expect(window.localStorage.getItem("pilot.langue")).toBe("en");
   });
 
+  it("laisse une page publique dans la langue de son adresse", async () => {
+    window.localStorage.setItem("pilot.langue", "en");
+    await appliquerLangueInitiale("/");
+    await appliquerLangueInitiale("/mentions-legales");
+    expect(i18n.language).toBe("fr");
+  });
+
   it("ne fait rien quand la langue voulue est déjà affichée", async () => {
     window.localStorage.setItem("pilot.langue", "fr");
-    await appliquerLangueInitiale();
+    await appliquerLangueInitiale("/app");
     expect(i18n.language).toBe("fr");
+  });
+});
+
+describe("page publique ouverte dans l'autre langue", () => {
+  const lieu = (pathname: string, search = "", hash = "") => ({ pathname, search, hash });
+
+  it("renvoie vers la même page dans la langue choisie, paramètres et ancre gardés", () => {
+    expect(adresseSelonChoix(lieu("/", "?utm_source=x", "#tarifs"), "en")).toBe("/en?utm_source=x#tarifs");
+    expect(adresseSelonChoix(lieu("/en/privacy"), "fr")).toBe("/confidentialite");
+    expect(adresseSelonChoix(lieu("/conditions-utilisation/"), "en")).toBe("/en/terms");
+  });
+
+  it("ne bouge pas sans choix mémorisé, avec le même choix, ni hors des pages publiques", () => {
+    expect(adresseSelonChoix(lieu("/"), null)).toBeNull();
+    expect(adresseSelonChoix(lieu("/en"), "en")).toBeNull();
+    expect(adresseSelonChoix(lieu("/connexion"), "en")).toBeNull();
+    expect(adresseSelonChoix(lieu("/app/projets"), "fr")).toBeNull();
+  });
+
+  it("lit le choix mémorisé sur l'appareil, jamais la langue du navigateur", () => {
+    expect(adresseSelonChoix(lieu("/"))).toBeNull();
+    window.localStorage.setItem("pilot.langue", "en");
+    expect(adresseSelonChoix(lieu("/mentions-legales"))).toBe("/en/legal-notice");
   });
 });
 

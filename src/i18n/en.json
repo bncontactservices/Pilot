@@ -386,10 +386,13 @@
   "legal": {
     "mentions": "Legal notice",
     "mentions_meta": "Legal notice - Pilot M&E",
+    "mentions_description": "Pilot M&E legal notice: site publisher, hosting, intellectual property, data protection and applicable law.",
     "confidentialite": "Privacy policy",
     "confidentialite_meta": "Privacy policy - Pilot M&E",
+    "confidentialite_description": "Pilot M&E privacy policy: data collected and why, recipients, hosting, security, retention periods and your rights.",
     "conditions": "Terms of use",
     "conditions_meta": "General terms of use - Pilot M&E",
+    "conditions_description": "Pilot M&E general terms of use: account and access, free trial and plans, prices, termination, data and liability.",
     "conditions_titre": "General terms of use"
   },
   "erreurs": {
@@ -1518,8 +1521,8 @@
   },
   "landing": {
     "meta": {
-      "titre": "Pilot M&E - Monitoring and evaluation for NGOs, SMEs and donor-funded projects",
-      "description": "Pilot M&E makes monitoring and evaluation simple: real-time dashboards, indicators, Excel and CSV import, PDF reports in one click. 14-day free trial, no card required."
+      "titre": "Pilot M&E - Monitoring and evaluation software for NGOs",
+      "description": "Monitoring and evaluation software for NGOs, SMEs and donor-funded projects in West Africa: indicators, dashboards, PDF reports. 14-day free trial."
     },
     "aller_contenu": "Skip to content",
     "nav": {

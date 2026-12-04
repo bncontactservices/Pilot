@@ -14,14 +14,22 @@ import i18n from "./i18n";
 import jakarta800 from "@fontsource/plus-jakarta-sans/files/plus-jakarta-sans-latin-800-normal.woff2?url";
 import { type ReactNode, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { isRouteErrorResponse, Links, Meta, Outlet, Scripts, ScrollRestoration } from "react-router";
+import { isRouteErrorResponse, Links, Meta, Outlet, Scripts, ScrollRestoration, useLocation } from "react-router";
 import { PageErreur } from "~/components/app/PageErreur";
 import { LogoMark } from "~/components/brand/Logo";
 import { Toaster } from "~/components/ui/toaster";
 import { env } from "~/lib/env";
-import { appliquerLangueInitiale, langueCourante } from "~/lib/langue";
+import { adresseSelonChoix, appliquerLangueInitiale, changerLangue, langueCourante } from "~/lib/langue";
+import { pagePubliqueDe } from "~/lib/pages-publiques";
 import { SCRIPT_FILE_ATTENTE, URL_SCRIPT_PLAUSIBLE } from "~/lib/analytics";
 import type { Route } from "./+types/root";
+
+// Page publique ouverte dans l'autre langue que celle choisie sur cet appareil : la même page dans la langue choisie, avant
+// même l'hydratation (DECISIONS.md, section 47).
+if (typeof window !== "undefined") {
+  const adresse = adresseSelonChoix(window.location);
+  if (adresse) window.location.replace(adresse);
+}
 
 export const links: Route.LinksFunction = () => [
   { rel: "preload", href: jakarta800, as: "font", type: "font/woff2", crossOrigin: "anonymous" },
@@ -38,6 +46,13 @@ export const meta: Route.MetaFunction = () => [
 export function Layout({ children }: { children: ReactNode }) {
   // Abonné aux changements de langue : <html lang> et les balises <title>/<meta> (évaluées au rendu de <Meta />) suivent.
   useTranslation();
+  const { pathname } = useLocation();
+  // Pré-rendu : chaque page publique est produite dans la langue de son adresse, toute autre page en français. Côté
+  // navigateur, i18n démarre déjà dans cette langue (~/i18n) ; les navigations suivantes passent par App.
+  if (typeof window === "undefined") {
+    const langue = pagePubliqueDe(pathname)?.langue ?? "fr";
+    if (langueCourante() !== langue) void i18n.changeLanguage(langue);
+  }
   return (
     <html lang={langueCourante()}>
       <head>
@@ -64,12 +79,20 @@ export function Layout({ children }: { children: ReactNode }) {
 }
 
 export default function App() {
+  const { pathname } = useLocation();
   // Repère pour les tests de bout en bout : l'application est hydratée, les boutons et formulaires sont actifs.
   useEffect(() => {
     document.documentElement.dataset.hydrate = "";
-    // Le HTML pré-rendu est en français : la langue choisie (ou celle du navigateur) s'applique une fois React hydraté.
+    // Hors des pages publiques, le HTML servi est en français : la langue choisie (ou celle du navigateur) s'applique une
+    // fois React hydraté. Sur une page publique, la langue de l'adresse fait foi (sans effet ici).
     void appliquerLangueInitiale();
   }, []);
+  // Navigation dans l'application vers une page publique d'une autre langue (lien resté vers l'autre version) : la page
+  // suit son adresse.
+  useEffect(() => {
+    const publique = pagePubliqueDe(pathname);
+    if (publique && publique.langue !== langueCourante()) void changerLangue(publique.langue, { memoriser: false });
+  }, [pathname]);
   return (
     <>
       <Outlet />

@@ -3,13 +3,19 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { Logo } from "~/components/brand/Logo";
 import { SelecteurLangue } from "~/components/ui/SelecteurLangue";
+import { langueCourante } from "~/lib/langue";
+import { cheminPublic } from "~/lib/pages-publiques";
 
 export function PageLegale({ titre, children }: { titre: string; children: ReactNode }) {
   const { t } = useTranslation();
   return (
     <div className="min-h-dvh">
       <header className="mx-auto flex max-w-3xl items-center justify-between px-4 py-6 sm:px-6">
-        <Link to="/" className="lift rounded-lg" aria-label={t("commun.accueil_logo")}>
+        <Link
+          to={cheminPublic("accueil", langueCourante())}
+          className="lift rounded-lg"
+          aria-label={t("commun.accueil_logo")}
+        >
           <Logo />
         </Link>
         <SelecteurLangue />

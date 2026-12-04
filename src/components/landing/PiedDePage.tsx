@@ -4,6 +4,8 @@ import { Link } from "react-router";
 import { Logo } from "~/components/brand/Logo";
 import { SelecteurLangue } from "~/components/ui/SelecteurLangue";
 import { lienEmailEquipe, lienWhatsAppEquipe } from "~/lib/contact";
+import { langueCourante } from "~/lib/langue";
+import { cheminPublic } from "~/lib/pages-publiques";
 import { env, supabaseConfigure } from "~/lib/env";
 import { cn } from "~/lib/utils";
 
@@ -65,13 +67,13 @@ export function PiedDePage() {
         </nav>
         <nav aria-label={t("landing.pied.legal")} className="grid content-start gap-2.5 text-sm">
           <p className="font-bold">{t("landing.pied.legal")}</p>
-          <Link to="/mentions-legales" className={lien}>
+          <Link to={cheminPublic("mentions", langueCourante())} className={lien}>
             {t("legal.mentions")}
           </Link>
-          <Link to="/confidentialite" className={lien}>
+          <Link to={cheminPublic("confidentialite", langueCourante())} className={lien}>
             {t("legal.confidentialite")}
           </Link>
-          <Link to="/conditions-utilisation" className={lien}>
+          <Link to={cheminPublic("conditions", langueCourante())} className={lien}>
             {t("legal.conditions")}
           </Link>
           {email && (

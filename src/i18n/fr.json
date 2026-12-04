@@ -386,10 +386,13 @@
   "legal": {
     "mentions": "Mentions légales",
     "mentions_meta": "Mentions légales - Pilot M&E",
+    "mentions_description": "Mentions légales de Pilot M&E : éditeur du site, hébergement, propriété intellectuelle, protection des données et droit applicable.",
     "confidentialite": "Politique de confidentialité",
     "confidentialite_meta": "Politique de confidentialité - Pilot M&E",
+    "confidentialite_description": "Politique de confidentialité de Pilot M&E : données collectées et finalités, destinataires, hébergement, sécurité, conservation et vos droits.",
     "conditions": "Conditions d’utilisation",
     "conditions_meta": "Conditions générales d’utilisation - Pilot M&E",
+    "conditions_description": "Conditions générales d’utilisation de Pilot M&E : compte et accès, essai gratuit et plans, prix, résiliation, données et responsabilités.",
     "conditions_titre": "Conditions générales d’utilisation"
   },
   "erreurs": {
@@ -1518,8 +1521,8 @@
   },
   "landing": {
     "meta": {
-      "titre": "Pilot M&E - Suivi-évaluation pour les ONG, PME et projets bailleurs",
-      "description": "Pilot M&E simplifie le suivi-évaluation : tableaux de bord en temps réel, indicateurs, import Excel et CSV, rapports PDF en un clic. Essai gratuit de 14 jours, sans carte."
+      "titre": "Pilot M&E - Logiciel de suivi-évaluation pour ONG et projets",
+      "description": "Suivi-évaluation pour ONG, PME et projets de bailleurs en Afrique de l’Ouest : indicateurs, tableaux de bord, rapports PDF. Essai gratuit de 14 jours."
     },
     "aller_contenu": "Aller au contenu",
     "nav": {

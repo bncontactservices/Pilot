@@ -1224,3 +1224,53 @@ Sur « Supprime cette partie » (le paragraphe « Si vous estimez que vos droits
 **Correction** : redirection permanente (308) de `pilot-beige-omega.vercel.app/:chemin` vers `https://www.pilotme.org/:chemin` dans `vercel.json` (règle conditionnée à l'hôte, modèle de la documentation Vercel ; les paramètres d'adresse sont conservés). Les autres adresses vercel.app (déploiements de prévisualisation, alias de branche protégé) ne sont pas touchées.
 
 **Conséquences connues** : une session ouverte sur l'adresse vercel.app ne suit pas (elle est rangée par origine dans le navigateur) : il faut se reconnecter une fois sur `www.pilotme.org`. Le service worker charge les pages de l'application réseau d'abord : il suit la redirection dès la première visite en ligne ; hors ligne, une installation faite sur l'adresse vercel.app garde son enveloppe en cache, qui fonctionne toujours puisque cette origine reste admise par les fonctions. Auth Supabase (capture d'écran fournie par vous) : « Site URL » = `https://www.pilotme.org`, adresses de retour admises `https://www.pilotme.org/**` et `https://pilot-beige-omega.vercel.app/**`, plus aucune adresse `localhost`. L'application demande toujours un retour vers sa propre origine (`window.location.origin`) : une fois la redirection active, c'est `www.pilotme.org`. L'entrée vercel.app peut être retirée après vérification de la redirection en ligne ; un lien qui la viserait encore arrive sur le domaine avec son fragment et ses paramètres. **À garder** : `pilot-beige-omega.vercel.app` dans `ALLOWED_ORIGINS` tant que des installations hors ligne peuvent exister.
+
+**Vérifié** (commit 47232c2, déployé) : `www.pilotme.org` répond normalement ; dans votre navigateur, `pilot-beige-omega.vercel.app/mentions-legales?test=1` arrive sur `https://www.pilotme.org/mentions-legales?test=1`. Depuis le déploiement, l'adresse vercel.app présente aux clients sans navigateur (curl, lecteurs web) le point de contrôle anti-robot de Vercel (403, `x-vercel-mitigated: challenge`), probablement déclenché par une boucle de vérification trop insistante ; il n'a pas été contourné. Les navigateurs le franchissent seuls et le domaine officiel n'est pas concerné.
+
+## 47. Référencement : pages anglaises indexables, vraie page 404, balises complètes (4 décembre 2026)
+
+**Demande** : « Est-ce possible d'intégrer l'optimisation SEO sur le Site ? », après l'audit et la proposition en quatre lots. Sont faits ici les lots A (fondations) et B (anglais indexable), ceux que je recommandais. Le lot C (pages de contenu) attend que vous validiez des textes, le lot D (performance) une mesure sur le vrai domaine.
+
+**Une adresse par langue pour les pages publiques** (`src/lib/pages-publiques.ts`) : `/` et `/en`, `/mentions-legales` et `/en/legal-notice`, `/confidentialite` et `/en/privacy`, `/conditions-utilisation` et `/en/terms`. Les huit adresses sont pré-rendues, chacune dans sa langue (`<html lang>`, textes, balises). Avant, seul le français était pré-rendu et l'anglais n'apparaissait qu'après le chargement du JavaScript : les moteurs ne voyaient pas l'anglais. Autre défaut corrigé au passage : la landing passait à l'anglais quand le navigateur était réglé en anglais, réglage qui est, à ma connaissance, celui du robot de rendu de Google ; il pouvait donc voir la page française en anglais.
+
+**Règle de langue** :
+- Sur une page publique, l'adresse fait foi.
+- Le sélecteur FR / EN y est un vrai lien vers la même page dans l'autre langue : les moteurs le suivent, et la page s'ouvre telle qu'elle a été pré-rendue, sans erreur d'hydratation. Le choix est mémorisé sur l'appareil.
+- Un visiteur qui a déjà choisi une langue et ouvre une page publique dans l'autre est renvoyé vers sa langue avant l'hydratation, paramètres et ancre gardés. Seul un choix fait sur le sélecteur compte, jamais la langue du navigateur : un robot, qui ne garde aucun choix, voit toujours chaque page dans la langue de son adresse.
+- Un premier visiteur anglophone qui tape `pilotme.org` voit donc le français, avec le sélecteur en haut de page (les résultats de recherche en anglais mènent, eux, à `/en`).
+- Hors des pages publiques (application, connexion, présentation), rien ne change : choix mémorisé, sinon langue du navigateur, appliqués après l'hydratation.
+- Les liens vers les pages légales et l'accueil (pied de page, connexion, inscription, page d'erreur) visent la version de la langue affichée.
+- Le mécanisme qui retenait le changement de langue jusqu'à l'hydratation des sections de la landing (section 45) est retiré : il n'a plus d'objet.
+
+**Balises** (`src/lib/seo.ts`), sur les huit pages :
+- titre, description, Open Graph (dont `og:locale` et `og:locale:alternate`) ;
+- adresse canonique ;
+- liens `hreflang` fr, en et `x-default` (le français) ;
+- sur l'accueil, des données structurées schema.org (`Organization`, `WebSite`, `SoftwareApplication`), sans note, avis ni prix. Les prix changeraient sans que ces données suivent.
+
+Nouveaux textes, au plus 60 caractères pour les titres et 160 pour les descriptions (contrôlé par un test) :
+- accueil : « Pilot M&E - Logiciel de suivi-évaluation pour ONG et projets » ;
+- description de l'accueil : « Suivi-évaluation pour ONG, PME et projets de bailleurs en Afrique de l'Ouest : indicateurs, tableaux de bord, rapports PDF. Essai gratuit de 14 jours. » ;
+- les pages légales reçoivent une description, qu'elles n'avaient pas ;
+- versions anglaises équivalentes.
+
+**Vraie page 404** : la réécriture de `vercel.json` ne vise plus toutes les adresses, seulement les routes de l'application (`/app`, `/connexion`, `/inscription`, `/mot-de-passe-oublie`, `/reinitialiser-mot-de-passe`, `/deck`). Toute autre adresse inconnue reçoit `404.html` avec le statut 404 : c'est une copie de la page de repli (`scripts/generer-404.mjs`), qui affiche ensuite la page « introuvable ». Un test vérifie que chaque route de `routes.ts` est soit pré-rendue, soit réécrite. `scripts/apercu-build.mjs` reproduit ce comportement en local. La page d'erreur suit désormais la langue choisie : son texte restait en français.
+
+**Autres** :
+- `noindex` sur les pages de mot de passe (balise et en-tête `X-Robots-Tag`) ;
+- sitemap à 8 adresses, chacune avec ses équivalents `hreflang`. Sa liste est recopiée dans le script, et un test vérifie qu'elle reste identique à celle de l'application.
+
+**Vérifié** :
+- Vitest complet (83 fichiers, 967 tests), types, lint, Prettier, build avec `VITE_SITE_URL=https://www.pilotme.org`.
+- HTML des huit pages contrôlé.
+- Dans l'aperçu du build :
+  - statuts : 200 pour les pages et routes, 404 pour `/une-page-inexistante` et `/en/inconnue`, `noindex` aux bons endroits ;
+  - langue : passage FR → EN par le sélecteur ; redirection selon le choix mémorisé (`/mentions-legales?x=1#haut` vers `/en/legal-notice?x=1#haut`) ; retour au français ; connexion en anglais avec liens vers les pages légales anglaises ; page 404 en anglais ;
+  - aucune erreur dans la console hormis le statut 404 attendu.
+- Lighthouse mobile : SEO 100, accessibilité 100, bonnes pratiques 100 sur `/`, `/en` et `/en/privacy`. Performance de `/` : médiane 79 (passes 73, 86, 79) sur un poste très chargé, dans la plage déjà notée (section 12), sans écart attribuable à ce changement.
+
+**Non vérifié** :
+- en production (à faire après le déploiement) ;
+- la prise en compte par Google, qui demande la Search Console ;
+- Safari ;
+- les tests de bout en bout de l'application connectée (seuls ceux des pages publiques ont été relancés : `landing`, `accessibilite`, `deck`, 34 réussis, 16 ignorés par leur propre configuration, aucun échec).
