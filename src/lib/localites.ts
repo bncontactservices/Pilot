@@ -3,6 +3,7 @@
 // liste : on les distingue par `estReferentiel`.
 
 import type { Enums } from "./database.types";
+import { langueCourante } from "./langue";
 
 export type NiveauLocalite = Enums<"niveau_localite">;
 
@@ -127,10 +128,12 @@ export function lireDegres(texte: string, min: number, max: number): Degres {
 export const lireLatitude = (texte: string) => lireDegres(texte, -90, 90);
 export const lireLongitude = (texte: string) => lireDegres(texte, -180, 180);
 
-/** « 14,760358 N, 17,468149 O » : lisible, sans dépendre d'un format de carte. */
+/** « 14,760358 N, 17,468149 O » (« 14.760358 N, 17.468149 W » en anglais) : lisible, sans dépendre d'un format de carte. */
 export function formaterCoordonnees(latitude: number, longitude: number): string {
-  const f = (v: number) => Math.abs(v).toLocaleString("fr-FR", { minimumFractionDigits: 4, maximumFractionDigits: 6 });
-  return `${f(latitude)} ${latitude >= 0 ? "N" : "S"}, ${f(longitude)} ${longitude >= 0 ? "E" : "O"}`;
+  const anglais = langueCourante() === "en";
+  const f = (v: number) =>
+    Math.abs(v).toLocaleString(anglais ? "en-GB" : "fr-FR", { minimumFractionDigits: 4, maximumFractionDigits: 6 });
+  return `${f(latitude)} ${latitude >= 0 ? "N" : "S"}, ${f(longitude)} ${longitude >= 0 ? "E" : anglais ? "W" : "O"}`;
 }
 
 // Carte ---------------------------------------------------------------------------------------------------------

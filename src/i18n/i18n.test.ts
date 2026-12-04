@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import en from "./en.json";
 import fr from "./fr.json";
 
 const RACINE = path.resolve(__dirname, "..");
@@ -82,5 +83,35 @@ describe("traductions françaises", () => {
     codes.delete("NON_AUTHENTIFIE");
     const manquants = [...codes].filter((code) => !existe(`erreurs.${code}`));
     expect(manquants).toEqual([]);
+  });
+});
+
+// Anglais (DECISIONS.md section 45) : chaque texte français a sa traduction, avec les mêmes variables.
+function aplatir(noeud: unknown, prefixe = ""): Map<string, string> {
+  const resultat = new Map<string, string>();
+  for (const [cle, valeur] of Object.entries(noeud as Record<string, unknown>)) {
+    const chemin = prefixe ? `${prefixe}.${cle}` : cle;
+    if (typeof valeur === "string") resultat.set(chemin, valeur);
+    else for (const [c, v] of aplatir(valeur, chemin)) resultat.set(c, v);
+  }
+  return resultat;
+}
+const variables = (texte: string) => [...texte.matchAll(/\{\{\s*(\w+)\s*\}\}/g)].map((m) => m[1]).sort();
+
+describe("traductions anglaises", () => {
+  const textesFr = aplatir(fr);
+  const textesEn = aplatir(en);
+
+  it("ont exactement les mêmes clés que le français", () => {
+    expect([...textesFr.keys()].filter((cle) => !textesEn.has(cle))).toEqual([]);
+    expect([...textesEn.keys()].filter((cle) => !textesFr.has(cle))).toEqual([]);
+  });
+
+  it("gardent les variables de chaque texte et ne sont jamais vides", () => {
+    const ecarts = [...textesFr].filter(([cle, texte]) => {
+      const anglais = textesEn.get(cle) ?? "";
+      return anglais.trim() === "" || variables(anglais).join() !== variables(texte).join();
+    });
+    expect(ecarts.map(([cle]) => cle)).toEqual([]);
   });
 });

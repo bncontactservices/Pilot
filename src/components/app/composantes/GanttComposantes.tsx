@@ -1,9 +1,8 @@
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import type { StatutTravail } from "~/lib/avancement";
-import { arrondirTaux } from "~/lib/avancement";
 import type { BarrePlan, Planning } from "~/lib/composantes";
-import { formaterDate } from "~/lib/format";
+import { formaterDate, formaterPourcentage } from "~/lib/format";
 import { graduations, positionJour, tronquer } from "~/lib/gantt";
 import { numeroJour } from "~/lib/kpi";
 import { cn } from "~/lib/utils";
@@ -92,7 +91,7 @@ export function GanttComposantes({ planning, aujourdhui }: Props) {
     const yBarre = y + 9;
     const classe = classeBarre(c.statut, g.enRetard);
     const droite = x(g.barre.fin + 1);
-    const taux = g.taux === null ? null : `${arrondirTaux(g.taux)} %`;
+    const taux = g.taux === null ? null : `${formaterPourcentage(g.taux)}`;
     lignes.push(
       <g key={c.id}>
         <text x={MARGE} y={y + 21} className="fill-navy" fontSize={13} fontWeight={700}>

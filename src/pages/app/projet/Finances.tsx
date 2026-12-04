@@ -34,7 +34,6 @@ import { NativeSelect } from "~/components/ui/input";
 import { Skeleton } from "~/components/ui/skeleton";
 import { useOrg } from "~/hooks/useContexteOrg";
 import i18n from "~/i18n";
-import { arrondirTaux } from "~/lib/avancement";
 import {
   clesSe,
   type DepenseProjet,
@@ -45,7 +44,7 @@ import {
   useDocuments,
 } from "~/lib/donnees-se";
 import { ecartBudgetProjet, syntheseBudget, type SyntheseLigne } from "~/lib/finances";
-import { formaterDate, formaterMontant, formaterMontantExact } from "~/lib/format";
+import { formaterDate, formaterMontant, formaterMontantExact, formaterPourcentage } from "~/lib/format";
 import { getSupabase } from "~/lib/supabase";
 import { cn } from "~/lib/utils";
 import { useContexteProjet } from "../ProjetLayout";
@@ -198,7 +197,7 @@ export default function Finances() {
               )}
               <Chiffre
                 libelle={t("finances.synthese.taux")}
-                valeur={synthese.taux === null ? "-" : `${arrondirTaux(synthese.taux)} %`}
+                valeur={synthese.taux === null ? "-" : `${formaterPourcentage(synthese.taux)}`}
                 alerte={synthese.taux !== null && synthese.taux > 100}
               />
             </dl>
@@ -503,7 +502,7 @@ function LigneTableau({
       </td>
       <td className="px-3 py-2.5 text-right align-top">
         <span className="inline-flex flex-wrap items-center justify-end gap-x-2 gap-y-1">
-          <span className="font-mono tabular">{ligne.taux === null ? "-" : `${arrondirTaux(ligne.taux)} %`}</span>
+          <span className="font-mono tabular">{ligne.taux === null ? "-" : `${formaterPourcentage(ligne.taux)}`}</span>
           {ligne.depassement && (
             <Badge variante="alerte">
               <TriangleAlert aria-hidden />

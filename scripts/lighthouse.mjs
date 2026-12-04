@@ -19,7 +19,9 @@ const CHROME = ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", 
 
 const serveur = spawn(process.execPath, [path.join(RACINE, "scripts", "apercu-build.mjs"), String(PORT)], { stdio: "ignore" });
 await new Promise((resolve) => setTimeout(resolve, 1200));
-const chrome = await chromeLauncher.launch({ chromePath: CHROME, chromeFlags: ["--headless=new", "--no-sandbox", ...(process.env.LH_MOUVEMENT_REDUIT ? ["--force-prefers-reduced-motion"] : [])] });
+// Chrome en français : la page mesurée est celle que voient les visiteurs francophones (un navigateur en anglais bascule
+// la landing vers l'anglais après l'hydratation, DECISIONS.md section 45).
+const chrome = await chromeLauncher.launch({ chromePath: CHROME, chromeFlags: ["--headless=new", "--no-sandbox", "--lang=fr-FR", ...(process.env.LH_MOUVEMENT_REDUIT ? ["--force-prefers-reduced-motion"] : [])] });
 
 let code = 0;
 try {

@@ -1,4 +1,6 @@
+import { useTranslation } from "react-i18next";
 import { courbeDemo, HAUTEUR_COURBE, LARGEUR_COURBE } from "~/lib/demo-landing";
+import { langueCourante } from "~/lib/langue";
 import { cn } from "~/lib/utils";
 
 // Les attributs SVG ne résolvent pas var(--…) : couleurs du preset en clair, comme le graphique de l'application.
@@ -8,10 +10,12 @@ const TRAJECTOIRE = "#8A929B";
 const BORD = "#E4E0D7";
 const TEXTE = "#55606B";
 
-const courbe = courbeDemo();
+const COURBES = { fr: courbeDemo("fr-FR"), en: courbeDemo("en-GB") } as const;
 
 /** Courbe d'évolution en SVG maison, tracée par la géométrie partagée avec le rapport PDF (chart-geometry.ts). */
 export function CourbeDemo({ description, className }: { description: string; className?: string }) {
+  useTranslation(); // nouveau rendu au changement de langue : les mois suivent
+  const courbe = COURBES[langueCourante()];
   const { zone } = courbe;
   return (
     <svg

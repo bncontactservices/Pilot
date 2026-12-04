@@ -1,4 +1,4 @@
-// Les douze diapositives de la présentation client. Le texte est écrit en français ici (comme les pages légales) : une
+// Les douze diapositives de la présentation client. Leurs textes, en français et en anglais, sont dans textes.ts : une
 // présentation est un document éditorial, pas une interface. Elle s'adresse à une directrice de programme d'ONG, une
 // unité de gestion de projet, un cabinet de suivi-évaluation ou une fondation : ce qui fonctionne aujourd'hui, comment
 // démarrer, ce que ça coûte. Aucune fonction n'y figure si elle n'est pas livrée (sinon : « Bientôt »), aucune donnée
@@ -22,15 +22,17 @@ import { CarteKpi } from "~/components/app/kpi/CarteKpi";
 import { TauxAvancement } from "~/components/app/TauxAvancement";
 import { Logo, LogoMark } from "~/components/brand/Logo";
 import { Diapo } from "~/components/deck/Diapo";
+import { textesDeck } from "~/components/deck/textes";
 import { CadreNavigateur } from "~/components/landing/CadreNavigateur";
 import { FenetreHero } from "~/components/landing/FenetreHero";
 import { VisuelDispersion, VisuelFlou, VisuelRapports } from "~/components/landing/Probleme";
 import { VisuelRapport } from "~/components/landing/VisuelsSolution";
 import { Badge } from "~/components/ui/badge";
-import { BASELINE, DUREE_ESSAI_JOURS, LIMITES_PLAN, NOM_PRODUIT } from "~/lib/constants";
-import { DATE_DEMO, INDICATEURS_DEMO } from "~/lib/demo-landing";
-import { PLANNING_DEMO, TAUX_DEMO } from "~/lib/demo-deck";
+import { DUREE_ESSAI_JOURS, LIMITES_PLAN, NOM_PRODUIT } from "~/lib/constants";
+import { DATE_DEMO, indicateursDemo } from "~/lib/demo-landing";
+import { planningDemo, TAUX_DEMO } from "~/lib/demo-deck";
 import { env } from "~/lib/env";
+import { localeIntl } from "~/lib/format";
 import { formaterEuros, prixAffiche } from "~/lib/tarifs";
 import { cn } from "~/lib/utils";
 
@@ -38,7 +40,7 @@ type Props = { actif: boolean; date: string; pour: string | null };
 
 const accent = "font-serif font-semibold text-accent italic";
 
-const fcfa = (n: number) => `${new Intl.NumberFormat("fr-FR").format(n)} FCFA`;
+const fcfa = (n: number) => textesDeck().offre.fcfa(new Intl.NumberFormat(localeIntl()).format(n));
 
 /** Mention « Bientôt » : une fonction annoncée, pas encore livrée (même règle que la landing). */
 function Bientot({ surSombre = false }: { surSombre?: boolean }) {
@@ -49,35 +51,37 @@ function Bientot({ surSombre = false }: { surSombre?: boolean }) {
         surSombre ? "bg-white/15 text-white" : "bg-subtle text-navy ring-1 ring-border",
       )}
     >
-      Bientôt
+      {textesDeck().bientot}
     </span>
   );
 }
 
 /** 1. Titre */
 function Titre({ actif, date, pour }: Props) {
+  const x = textesDeck().titre;
   return (
-    <Diapo n={1} etiquette="Présentation" sombre actif={actif} titre={`${NOM_PRODUIT}, ${BASELINE}`}>
+    <Diapo n={1} etiquette={x.etiquette} sombre actif={actif} titre={`${NOM_PRODUIT}, ${x.baseline}`}>
       <div className="grid flex-1 grid-cols-[1.05fr_1fr] items-center gap-[3rem]">
         <div className="grid gap-[1.5rem]">
           <div data-a>
             <Logo ton="sombre" className="origin-left scale-[1.5]" />
           </div>
           <h2 data-a className="text-[3.3rem] leading-[1.04] font-extrabold">
-            Pilotez vos projets avec des données <em className={accent + " text-[1.12em]"}>fiables</em>, en temps réel.
+            {x.debut}
+            <em className={accent + " text-[1.12em]"}>{x.mot}</em>
+            {x.fin}
           </h2>
           <p data-a className="max-w-[31rem] text-[1.15rem] text-white/80">
-            Tout le suivi-évaluation d’un projet, du cadre logique au rapport du bailleur, dans une application simple,
-            pensée pour les équipes d’Afrique de l’Ouest.
+            {x.sousTitre}
           </p>
           {pour && (
             <p data-a className="flex flex-wrap items-baseline gap-[0.6rem] text-[1.05rem]">
-              <span className="font-mono text-[0.75rem] tracking-wider text-accent uppercase">Préparé pour</span>
+              <span className="font-mono text-[0.75rem] tracking-wider text-accent uppercase">{x.preparePour}</span>
               <span className="font-bold">{pour}</span>
             </p>
           )}
           <p data-a className="font-mono text-[0.95rem] text-white/80">
-            Présentation · {date}
+            {x.presentation} · {date}
           </p>
         </div>
         <div data-a className="origin-right scale-[0.84]">
@@ -90,27 +94,13 @@ function Titre({ actif, date, pour }: Props) {
 
 /** 2. Le constat */
 function Constat({ actif }: Props) {
-  const cartes = [
-    {
-      Visuel: VisuelDispersion,
-      titre: "Des données dispersées",
-      texte: "Excel sur un poste, WhatsApp sur un autre, des e-mails égarés : personne n’a la version à jour.",
-    },
-    {
-      Visuel: VisuelRapports,
-      titre: "Des rapports qui prennent des heures",
-      texte: "Chaque rapport de bailleur se reconstruit à la main, chiffre par chiffre.",
-    },
-    {
-      Visuel: VisuelFlou,
-      titre: "Des décisions à l’aveugle",
-      texte: "Sans vue claire de l’avancement, les retards se découvrent trop tard.",
-    },
-  ];
+  const x = textesDeck().constat;
+  const visuels = [VisuelDispersion, VisuelRapports, VisuelFlou];
+  const cartes = x.cartes.map((carte, i) => ({ ...carte, Visuel: visuels[i]! }));
   return (
-    <Diapo n={2} etiquette="Le constat" actif={actif} titre="Données dispersées, rapports longs, décisions aveugles">
+    <Diapo n={2} etiquette={x.etiquette} actif={actif} titre={x.titreLu}>
       <h2 data-a className="max-w-[62rem] font-serif text-[2.6rem] leading-[1.1] font-semibold text-navy italic">
-        Vos données sont dispersées. Vos rapports prennent des heures. Vos décisions manquent de visibilité.
+        {x.titre}
       </h2>
       <ul className="mt-[1.8rem] grid grid-cols-3 gap-[1.4rem]">
         {cartes.map(({ Visuel, titre, texte }) => (
@@ -127,10 +117,9 @@ function Constat({ actif }: Props) {
       </ul>
       <p data-a className="mt-auto rounded-[1.2rem] bg-navy px-[1.4rem] py-[1rem] text-[0.95rem] text-white/90">
         <span className="mr-[0.6rem] font-mono text-[0.7rem] tracking-wider text-accent uppercase">
-          Scène type, à titre d’illustration
+          {x.sceneEtiquette}
         </span>
-        Lundi, 17 h. Le rapport du bailleur est attendu demain matin. Les chiffres sont dans trois fichiers Excel, un
-        groupe WhatsApp et la boîte mail de l’équipe terrain : il faut tout recompter.
+        {x.scene}
       </p>
     </Diapo>
   );
@@ -138,55 +127,24 @@ function Constat({ actif }: Props) {
 
 /** 3. Le cycle complet */
 function Cycle({ actif }: Props) {
-  const etapes: { verbe: string; elements: ReactNode[] }[] = [
-    {
-      verbe: "Planifier",
-      elements: [
-        "Cadre logique : objectifs, résultats, activités",
-        "Plan de travail annuel",
-        "Phases, étapes et jalons",
-        "Composantes en diagramme de Gantt",
-        "Zones d’intervention et carte",
-      ],
-    },
-    {
-      verbe: "Mettre en œuvre",
-      elements: [
-        "Saisie des indicateurs, même hors ligne",
-        "Import de vos fichiers Excel et CSV",
-        "Réalisations avec preuves jointes",
-        "Budget et dépenses",
-        "Acteurs et bénéficiaires",
-      ],
-    },
-    {
-      verbe: "Piloter",
-      elements: [
-        "Tableau de bord en temps réel",
-        "Chaque indicateur face à sa trajectoire",
-        "Prochaines étapes créées depuis une alerte",
-        "Taux de résultats, physique et financier",
-        "Programmes de plusieurs projets",
-      ],
-    },
-    {
-      verbe: "Rendre compte",
-      elements: [
-        "Rapport PDF du projet",
-        "Rapport PDF consolidé d’un programme",
-        "États d’avancement figés à une date",
-        "Documents du projet au même endroit",
-        <>
-          Rapport de suivi par e-mail
-          <Bientot />
-        </>,
-      ],
-    },
-  ];
+  const x = textesDeck().cycle;
+  const etapes: { verbe: string; elements: ReactNode[] }[] = x.etapes.map((e, i) => ({
+    verbe: e.verbe,
+    elements:
+      i === x.etapes.length - 1
+        ? [
+            ...e.elements,
+            <>
+              {x.rapportEmail}
+              <Bientot />
+            </>,
+          ]
+        : e.elements,
+  }));
   return (
-    <Diapo n={3} etiquette="Le cycle complet" actif={actif} titre="Tout le cycle du projet, au même endroit">
+    <Diapo n={3} etiquette={x.etiquette} actif={actif} titre={x.titreLu}>
       <h2 data-a className="max-w-[60rem] text-[2.4rem] leading-[1.08] font-extrabold text-navy">
-        Tout le cycle du projet, au même endroit, pour toute l’équipe.
+        {x.titre}
       </h2>
       <ol className="mt-[2rem] grid flex-1 grid-cols-4 content-start divide-x divide-border">
         {etapes.map((e, i) => (
@@ -212,7 +170,7 @@ function Cycle({ actif }: Props) {
         ))}
       </ol>
       <p data-a className="mt-auto text-[0.88rem] text-muted-foreground">
-        Tout ce qui figure ici fonctionne aujourd’hui dans l’application, sauf la mention « Bientôt ».
+        {x.note}
       </p>
     </Diapo>
   );
@@ -220,26 +178,14 @@ function Cycle({ actif }: Props) {
 
 /** 4. Piloter */
 function Piloter({ actif }: Props) {
-  const points = [
-    [
-      "Un tableau de bord en temps réel",
-      "Dès qu’une valeur est enregistrée, l’évolution face à la cible se met à jour sur les écrans de toute l’équipe.",
-    ],
-    [
-      "Chaque indicateur dit où il en est",
-      "Valeur, cible, écart à la trajectoire attendue, et un statut : sur la trajectoire, vigilance ou en retard.",
-    ],
-    [
-      "Une alerte devient une action",
-      "Sur un indicateur en vigilance ou en retard, une prochaine étape se crée en un clic, avec un responsable et une échéance.",
-    ],
-  ];
+  const x = textesDeck().piloter;
+  const points = x.points;
   return (
-    <Diapo n={4} etiquette="Piloter" actif={actif} titre="Piloter : savoir à tout moment où en est chaque indicateur">
+    <Diapo n={4} etiquette={x.etiquette} actif={actif} titre={x.titreLu}>
       <div className="grid flex-1 grid-cols-[0.9fr_1.1fr] items-center gap-[3rem]">
         <div className="grid gap-[1.4rem]">
           <h2 data-a className="text-[2.4rem] leading-[1.08] font-extrabold text-navy">
-            Savoir à tout moment où en est chaque indicateur.
+            {x.titre}
           </h2>
           <ol className="grid gap-[1rem]">
             {points.map(([titre, texte], i) => (
@@ -257,14 +203,16 @@ function Piloter({ actif }: Props) {
         </div>
         <div data-a>
           <CadreNavigateur
-            titre="Pilot M&E - Tableau de bord"
-            etiquette="Données de démonstration"
+            titre={x.fenetre}
+            etiquette={textesDeck().donneesDemo}
             className="shadow-card-hover ring-border"
           >
             <div className="grid grid-cols-2 gap-[0.9rem]">
-              {INDICATEURS_DEMO.slice(0, 2).map(({ kpi, evaluation, serie }) => (
-                <CarteKpi key={kpi.id} kpi={kpi} evaluation={evaluation} serie={serie} peutSaisir={false} />
-              ))}
+              {indicateursDemo()
+                .slice(0, 2)
+                .map(({ kpi, evaluation, serie }) => (
+                  <CarteKpi key={kpi.id} kpi={kpi} evaluation={evaluation} serie={serie} peutSaisir={false} />
+                ))}
             </div>
           </CadreNavigateur>
         </div>
@@ -275,20 +223,16 @@ function Piloter({ actif }: Props) {
 
 /** 5. Planifier */
 function Planifier({ actif }: Props) {
-  const cadre = [
-    { type: "Objectif global", texte: "Améliorer la santé des populations rurales par l’accès à l’eau et à l’hygiène" },
-    { type: "Objectif spécifique", texte: "Améliorer l’accès durable à l’eau potable des ménages" },
-    { type: "Résultat", texte: "Les points d’eau existants sont réhabilités et fonctionnent durablement" },
-    { type: "Activité", texte: "Réhabilitation des forages - lot 2", indicateur: "Forages réhabilités" },
-  ];
+  const x = textesDeck().planifier;
+  const cadre = x.cadre;
   return (
-    <Diapo n={5} etiquette="Planifier" actif={actif} titre="Planifier : du cadre logique au planning de l’équipe">
+    <Diapo n={5} etiquette={x.etiquette} actif={actif} titre={x.titreLu}>
       <div className="grid flex-1 grid-cols-[20rem_1fr] gap-[2.5rem]">
         <div className="grid content-start gap-[1.2rem]">
           <h2 data-a className="text-[2.2rem] leading-[1.08] font-extrabold text-navy">
-            Du cadre logique au planning de l’équipe.
+            {x.titre}
           </h2>
-          <ol data-a className="grid gap-[0.55rem]" aria-label="Exemple de cadre logique">
+          <ol data-a className="grid gap-[0.55rem]" aria-label={x.exempleCadre}>
             {cadre.map((n, i) => (
               <li
                 key={n.type}
@@ -299,23 +243,22 @@ function Planifier({ actif }: Props) {
                 <span className="text-[0.86rem] leading-snug font-semibold text-navy">{n.texte}</span>
                 {n.indicateur && (
                   <span className="mt-[0.2rem] w-fit rounded-full bg-navy px-[0.6rem] py-[0.1rem] text-[0.72rem] font-semibold text-white">
-                    Indicateur : {n.indicateur}
+                    {x.indicateur} : {n.indicateur}
                   </span>
                 )}
               </li>
             ))}
           </ol>
           <p data-a className="text-[0.86rem] text-muted-foreground">
-            Chaque indicateur se rattache à son niveau du cadre logique. Plan de travail annuel, phases et jalons, zones
-            d’intervention sur carte complètent la planification.
+            {x.complement}
           </p>
         </div>
         <figure data-a className="grid content-center gap-[0.6rem] [&_svg]:!min-w-0">
           <figcaption className="flex items-center justify-between gap-[1rem]">
-            <span className="font-bold text-navy">Composantes et activités, en diagramme de Gantt</span>
-            <Badge variante="exemple">Données de démonstration</Badge>
+            <span className="font-bold text-navy">{x.gantt}</span>
+            <Badge variante="exemple">{textesDeck().donneesDemo}</Badge>
           </figcaption>
-          <GanttComposantes planning={PLANNING_DEMO} aujourdhui={DATE_DEMO} />
+          <GanttComposantes planning={planningDemo()} aujourdhui={DATE_DEMO} />
         </figure>
       </div>
     </Diapo>
@@ -324,40 +267,16 @@ function Planifier({ actif }: Props) {
 
 /** 6. Sur le terrain */
 function Terrain({ actif }: Props) {
-  const points = [
-    {
-      Icone: Smartphone,
-      titre: "Saisie sur téléphone",
-      texte: "Un indicateur, une date, une valeur, un commentaire. Une valeur inhabituelle demande confirmation.",
-    },
-    {
-      Icone: WifiOff,
-      titre: "Même sans réseau",
-      texte: "Les saisies restent sur l’appareil et partent dès que la connexion revient.",
-    },
-    {
-      Icone: FileSpreadsheet,
-      titre: "Vos fichiers Excel et CSV",
-      texte: "Colonnes associées, aperçu, chaque ligne vérifiée avant l’import, rapport des erreurs.",
-    },
-    {
-      Icone: Paperclip,
-      titre: "Réalisations et preuves",
-      texte: "Quantité, lieu, date, et les pièces qui le prouvent : photos, procès-verbaux, listes de présence.",
-    },
-    {
-      Icone: UsersRound,
-      titre: "Bénéficiaires",
-      texte: "Effectifs par sexe et par tranche d’âge, sans aucune fiche nominative.",
-    },
-  ];
+  const x = textesDeck().terrain;
+  const icones = [Smartphone, WifiOff, FileSpreadsheet, Paperclip, UsersRound];
+  const points = x.points.map((point, i) => ({ ...point, Icone: icones[i]! }));
   return (
-    <Diapo n={6} etiquette="Sur le terrain" actif={actif} titre="Sur le terrain : saisir, même sans réseau">
+    <Diapo n={6} etiquette={x.etiquette} actif={actif} titre={x.titreLu}>
       <div className="grid flex-1 grid-cols-[19rem_1fr] items-center gap-[3.5rem]">
         <TelephoneSaisie />
         <div className="grid content-center gap-[1.3rem]">
           <h2 data-a className="text-[2.4rem] leading-[1.08] font-extrabold text-navy">
-            Sur le terrain : saisir, même sans réseau.
+            {x.titre}
           </h2>
           <ul className="grid grid-cols-2 gap-x-[2rem] gap-y-[1.1rem]">
             {points.map(({ Icone, titre, texte }) => (
@@ -380,6 +299,7 @@ function Terrain({ actif }: Props) {
 
 /** Téléphone : l'écran de saisie hors ligne, reconstitué avec les libellés de l'application. Décoratif (le texte voisin dit la même chose). */
 function TelephoneSaisie() {
+  const x = textesDeck().terrain.telephone;
   const champ = (libelle: string, valeur: string, mono = false) => (
     <div className="grid gap-[0.2rem]">
       <span className="text-[0.62rem] font-semibold text-muted-foreground">{libelle}</span>
@@ -399,17 +319,17 @@ function TelephoneSaisie() {
         <div className="rounded-[0.8rem] bg-status-warn/15 px-[0.7rem] py-[0.5rem] text-[0.66rem] leading-snug text-status-warn-ink">
           <p className="flex items-center gap-[0.4rem] font-bold">
             <WifiOff className="size-[0.8rem]" />
-            Vous êtes hors ligne.
+            {x.horsLigne}
           </p>
-          <p>2 saisies attendent d’être envoyées.</p>
+          <p>{x.attente}</p>
         </div>
-        <p className="text-[0.95rem] font-extrabold text-navy">Nouvelle saisie</p>
-        {champ("Indicateur", "Forages réhabilités")}
-        {champ("Date", "02/07/2026", true)}
-        {champ("Valeur", "14", true)}
-        {champ("Commentaire", "Forage réceptionné, PV joint")}
+        <p className="text-[0.95rem] font-extrabold text-navy">{x.nouvelle}</p>
+        {champ(x.indicateur, x.indicateurValeur)}
+        {champ(x.date, x.dateValeur, true)}
+        {champ(x.valeur, "14", true)}
+        {champ(x.commentaire, x.commentaireValeur)}
         <span className="mt-[0.2rem] rounded-[0.7rem] bg-navy py-[0.55rem] text-center text-[0.78rem] font-bold text-white">
-          Enregistrer
+          {x.enregistrer}
         </span>
       </div>
     </div>
@@ -418,39 +338,25 @@ function TelephoneSaisie() {
 
 /** 7. Rendre compte */
 function RendreCompte({ actif }: Props) {
+  const x = textesDeck().rendreCompte;
   const points: { titre: ReactNode; texte: string }[] = [
-    {
-      titre: "Rapport PDF du projet",
-      texte: "Logo de l’organisation, période, indicateurs, graphiques et commentaires.",
-    },
-    {
-      titre: "Rapport consolidé d’un programme",
-      texte: "Plusieurs projets, leurs taux d’avancement et leurs points d’attention, dans un seul PDF.",
-    },
-    {
-      titre: "États d’avancement figés",
-      texte: "Les taux d’une date sont gardés tels quels : d’un rapport à l’autre, on compare sans recalculer.",
-    },
-    {
-      titre: "Budget et dépenses",
-      texte: "Par poste et par année, avec le taux financier ; un dépassement est signalé en toutes lettres.",
-    },
+    ...x.points,
     {
       titre: (
         <>
-          Rapport de suivi par e-mail, programmé
+          {x.rapportEmail}
           <Bientot />
         </>
       ),
-      texte: "Chaque membre choisit de recevoir le point sur ses projets.",
+      texte: x.rapportEmailTexte,
     },
   ];
   return (
-    <Diapo n={7} etiquette="Rendre compte" actif={actif} titre="Rendre compte : le rapport du bailleur en un clic">
+    <Diapo n={7} etiquette={x.etiquette} actif={actif} titre={x.titreLu}>
       <div className="grid flex-1 grid-cols-[1.1fr_0.9fr] items-center gap-[3rem]">
         <div className="grid content-center gap-[1.2rem]">
           <h2 data-a className="text-[2.4rem] leading-[1.08] font-extrabold text-navy">
-            Le rapport du bailleur, en un clic.
+            {x.titre}
           </h2>
           <ul className="grid gap-[0.85rem]">
             {points.map((p, i) => (
@@ -467,10 +373,10 @@ function RendreCompte({ actif }: Props) {
         <div className="grid gap-[1.2rem]">
           <div data-a className="rounded-[1.4rem] bg-card p-[1.3rem] shadow-card">
             <div className="flex flex-wrap items-center justify-between gap-[0.6rem]">
-              <p className="text-[0.95rem] font-extrabold text-navy">Projet exemple - Eau, hygiène et assainissement</p>
-              <Badge variante="exemple">Données de démonstration</Badge>
+              <p className="text-[0.95rem] font-extrabold text-navy">{x.projet}</p>
+              <Badge variante="exemple">{textesDeck().donneesDemo}</Badge>
             </div>
-            <p className="mt-[0.2rem] mb-[0.9rem] text-[0.8rem] text-muted-foreground">Avancement au 2 juillet 2026</p>
+            <p className="mt-[0.2rem] mb-[0.9rem] text-[0.8rem] text-muted-foreground">{x.avancementAu}</p>
             <TauxAvancement
               resultats={TAUX_DEMO.resultats}
               physique={TAUX_DEMO.physique}
@@ -489,30 +395,15 @@ function RendreCompte({ actif }: Props) {
 
 /** 8. Démarrer */
 function Demarrer({ actif }: Props) {
-  const etapes = [
-    { titre: "Une démonstration", texte: "30 minutes, sur vos propres indicateurs et votre cadre logique." },
-    {
-      titre: "Le Démarrage accompagné",
-      texte:
-        "Une heure avec le fondateur : votre fichier Excel importé, vos indicateurs reliés au cadre logique. Objectif : votre premier rapport PDF à la fin de la séance.",
-    },
-    {
-      titre: "Votre équipe",
-      texte: "Formée en 30 minutes, chacun avec son rôle : administrateur, éditeur ou lecteur.",
-    },
-    {
-      titre: "Un plan, quand vous êtes prêts",
-      texte: "Facture et virement. Vos données et vos réglages restent en place.",
-    },
-  ];
+  const x = textesDeck().demarrer;
+  const etapes = x.etapes;
   return (
-    <Diapo n={8} etiquette="Démarrer" actif={actif} titre="Démarrer en quatre étapes, sans projet informatique">
+    <Diapo n={8} etiquette={x.etiquette} actif={actif} titre={x.titreLu}>
       <h2 data-a className="max-w-[60rem] text-[2.4rem] leading-[1.08] font-extrabold text-navy">
-        Démarrer en quatre étapes, sans projet informatique.
+        {x.titre}
       </h2>
       <p data-a className="mt-[0.8rem] text-[1.1rem] text-muted-foreground">
-        Essai gratuit de {DUREE_ESSAI_JOURS} jours, sans carte bancaire. Aucune installation : un navigateur suffit, sur
-        ordinateur comme sur téléphone.
+        {x.essai(DUREE_ESSAI_JOURS)}
       </p>
       <ol className="relative mt-[3rem] grid grid-cols-4 gap-[1.8rem]">
         <span aria-hidden className="absolute top-[1.6rem] right-[6%] left-[6%] h-[2px] bg-navy/20" />
@@ -533,10 +424,9 @@ function Demarrer({ actif }: Props) {
       </ol>
       <p data-a className="mt-auto rounded-[1.2rem] bg-navy px-[1.4rem] py-[1rem] text-[1rem] text-white/90">
         <span className="mr-[0.6rem] font-mono text-[0.72rem] tracking-wider text-accent uppercase">
-          Rien n’est perdu
+          {x.rienPerduEtiquette}
         </span>
-        À la fin de l’essai, vos données restent consultables et exportables en PDF ; la saisie reprend dès l’activation
-        d’un plan.
+        {x.rienPerdu}
       </p>
     </Diapo>
   );
@@ -544,33 +434,23 @@ function Demarrer({ actif }: Props) {
 
 /** 9. Vos données */
 function Donnees({ actif }: Props) {
-  const garanties = [
-    ["Rôles", "Administrateur, éditeur, lecteur ; les dépenses sont réservées aux administrateurs."],
-    ["Documents privés", "Les pièces jointes sont stockées dans un espace privé et ouvertes par un lien temporaire."],
-    ["Aucune fiche nominative", "Les bénéficiaires sont comptés par effectifs, jamais personne par personne."],
-    ["Réversibilité", "À la fin de l’essai, vos données restent consultables et exportables en PDF."],
-  ];
+  const x = textesDeck().donnees;
+  const garanties = x.garanties;
   return (
-    <Diapo n={9} etiquette="Vos données" actif={actif} titre="Vos données restent les vôtres, et restent protégées">
+    <Diapo n={9} etiquette={x.etiquette} actif={actif} titre={x.titreLu}>
       <h2 data-a className="max-w-[60rem] text-[2.4rem] leading-[1.08] font-extrabold text-navy">
-        Vos données restent les vôtres, et restent protégées.
+        {x.titre}
       </h2>
       <div className="mt-[2.2rem] grid grid-cols-[1fr_1.2fr] items-start gap-[2.6rem]">
         <div data-a className="grid content-start gap-[1.5rem] rounded-[1.8rem] bg-navy p-[2rem] text-white">
           <div>
-            <p className="font-mono text-[0.75rem] tracking-wider text-accent uppercase">Cloisonnement</p>
-            <p className="mt-[0.5rem] text-[1.5rem] leading-snug font-bold">
-              Chaque organisation ne voit que ses propres données.
-            </p>
-            <p className="mt-[0.5rem] text-[1rem] text-white/80">
-              La séparation est appliquée par la base de données elle-même, pas seulement par l’application.
-            </p>
+            <p className="font-mono text-[0.75rem] tracking-wider text-accent uppercase">{x.cloisonnementEtiquette}</p>
+            <p className="mt-[0.5rem] text-[1.5rem] leading-snug font-bold">{x.cloisonnement}</p>
+            <p className="mt-[0.5rem] text-[1rem] text-white/80">{x.cloisonnementTexte}</p>
           </div>
           <div className="border-t border-white/15 pt-[1.3rem]">
-            <p className="font-mono text-[0.75rem] tracking-wider text-accent uppercase">Chiffrement et hébergement</p>
-            <p className="mt-[0.5rem] text-[1rem] text-white/85">
-              Échanges chiffrés (HTTPS). Données chiffrées au repos, hébergées dans l’Union européenne (Irlande).
-            </p>
+            <p className="font-mono text-[0.75rem] tracking-wider text-accent uppercase">{x.chiffrementEtiquette}</p>
+            <p className="mt-[0.5rem] text-[1rem] text-white/85">{x.chiffrement}</p>
           </div>
         </div>
         <ul className="grid content-start gap-[1.5rem] pt-[0.4rem]">
@@ -591,23 +471,19 @@ function Donnees({ actif }: Props) {
 
 /** 10. L'offre */
 function Offre({ actif }: Props) {
+  const x = textesDeck().offre;
   const plans = [
-    { cle: "starter" as const, nom: "Starter", texte: "Pour démarrer avec un projet." },
-    { cle: "pro" as const, nom: "Pro", texte: "Pour piloter plusieurs projets en équipe.", vedette: true },
+    { cle: "starter" as const, nom: "Starter", texte: x.starter },
+    { cle: "pro" as const, nom: "Pro", texte: x.pro, vedette: true },
   ];
   const limites = (cle: "starter" | "pro") => {
     const l = LIMITES_PLAN[cle];
-    return [
-      `${l.projects} projet${l.projects! > 1 ? "s" : ""}`,
-      `${l.kpis} KPI par projet`,
-      `${l.users} utilisateur${l.users! > 1 ? "s" : ""}`,
-      ...(cle === "pro" ? ["Invitations et rôles"] : []),
-    ];
+    return [x.projets(l.projects!), x.kpis(l.kpis!), x.utilisateurs(l.users!), ...(cle === "pro" ? [x.roles] : [])];
   };
   return (
-    <Diapo n={10} etiquette="L’offre" actif={actif} titre="Une offre simple : Starter, Pro et Enterprise">
+    <Diapo n={10} etiquette={x.etiquette} actif={actif} titre={x.titreLu}>
       <h2 data-a className="text-[2.4rem] leading-[1.08] font-extrabold text-navy">
-        Une offre simple.
+        {x.titre}
       </h2>
       <div className="mt-[1.6rem] grid grid-cols-3 items-stretch gap-[1.3rem]">
         {plans.map((p) => {
@@ -632,12 +508,15 @@ function Offre({ actif }: Props) {
                     p.vedette ? "text-white/70" : "text-muted-foreground",
                   )}
                 >
-                  / mois
+                  {x.parMois}
                 </span>
               </p>
               <p className={cn("text-[0.8rem]", p.vedette ? "text-white/75" : "text-muted-foreground")}>
-                ≈ {fcfa(mensuel.mensuelFcfa)} par mois (indicatif). En annuel : {formaterEuros(annuel.mensuelEur)} /
-                mois, soit {formaterEuros(annuel.totalAnnuelEur ?? 0)} par an.
+                {x.equivalent(
+                  fcfa(mensuel.mensuelFcfa),
+                  formaterEuros(annuel.mensuelEur),
+                  formaterEuros(annuel.totalAnnuelEur ?? 0),
+                )}
               </p>
               <ul className="grid gap-[0.35rem] pt-[0.3rem]">
                 {limites(p.cle).map((l) => (
@@ -655,10 +534,10 @@ function Offre({ actif }: Props) {
         })}
         <div data-a className="grid content-start gap-[0.7rem] rounded-[1.6rem] bg-card p-[1.5rem] shadow-card">
           <p className="text-[1.3rem] font-extrabold text-navy">Enterprise</p>
-          <p className="text-[0.88rem] text-muted-foreground">Pour les grandes organisations et les programmes.</p>
-          <p className="font-mono text-[1.8rem] leading-none font-semibold text-navy">Sur devis</p>
+          <p className="text-[0.88rem] text-muted-foreground">{x.enterprise}</p>
+          <p className="font-mono text-[1.8rem] leading-none font-semibold text-navy">{x.surDevis}</p>
           <ul className="grid gap-[0.35rem] pt-[0.3rem]">
-            {["Projets, KPI et utilisateurs sur mesure", "Échange direct avec l’équipe"].map((l) => (
+            {x.enterpriseInclus.map((l) => (
               <li key={l} className="flex items-center gap-[0.5rem] text-[0.9rem]">
                 <Check className="size-[0.95rem] text-status-ok-ink" aria-hidden />
                 {l}
@@ -669,13 +548,12 @@ function Offre({ actif }: Props) {
       </div>
       <div data-a className="mt-auto grid gap-[0.4rem] text-[0.92rem]">
         <p>
-          <b className="text-navy">Essai de {DUREE_ESSAI_JOURS} jours</b> avec toutes les fonctions Pro, sans carte
-          bancaire, <b className="text-navy">Démarrage accompagné inclus</b> : une heure avec le fondateur pour importer
-          vos données. Facturation par virement, activée par notre équipe.
+          <b className="text-navy">{x.essai(DUREE_ESSAI_JOURS)}</b>
+          {x.essaiSuite}
+          <b className="text-navy">{x.accompagne}</b>
+          {x.accompagneSuite}
         </p>
-        <p className="text-muted-foreground">
-          Inclus dans tous les plans : export PDF en un clic, import Excel et CSV, tableau de bord en temps réel.
-        </p>
+        <p className="text-muted-foreground">{x.inclus}</p>
       </div>
     </Diapo>
   );
@@ -683,38 +561,20 @@ function Offre({ actif }: Props) {
 
 /** 11. Le fondateur */
 function Fondateur({ actif }: Props) {
-  const parcours = [
-    {
-      quand: "Depuis 2024",
-      texte:
-        "Responsable suivi-évaluation dans une agence publique sénégalaise : dispositif de suivi-évaluation, indicateurs et tableaux de bord de la direction générale.",
-    },
-    {
-      quand: "2023 - 2024",
-      texte:
-        "Consultant statisticien et suivi-évaluation dans un cabinet de conseil : évaluations et enquêtes pour des bailleurs comme la GIZ, l’USAID ou Oxfam.",
-    },
-    {
-      quand: "2020 - 2022",
-      texte: "Risques, conformité et contrôle permanent dans une banque de la zone UMOA.",
-    },
-    {
-      quand: "Formation",
-      texte:
-        "Master 2 en économétrie appliquée ; certifications en suivi-évaluation (AFD), en MEAL d’urgence (Save the Children) et en Power BI.",
-    },
-  ];
+  const x = textesDeck().fondateur;
+  const parcours = x.parcours;
   return (
-    <Diapo n={11} etiquette="Le fondateur" sombre actif={actif} titre="Le fondateur, un praticien du suivi-évaluation">
+    <Diapo n={11} etiquette={x.etiquette} sombre actif={actif} titre={x.titreLu}>
       <div className="grid flex-1 content-center">
         <div className="grid max-w-[64rem] gap-[1.3rem]">
           <div>
             <h2 data-a className="text-[2.6rem] leading-[1.05] font-extrabold">
-              Construit par un praticien du <em className={accent}>suivi-évaluation</em>.
+              {x.debut}
+              <em className={accent}>{x.mot}</em>
+              {x.fin}
             </h2>
             <p data-a className="mt-[0.6rem] text-[1.15rem] text-white/85">
-              Le fondateur de {NOM_PRODUIT} pilote le suivi-évaluation et les données au quotidien, et construit
-              lui-même l’outil.
+              {x.texte(NOM_PRODUIT)}
             </p>
           </div>
           <dl className="grid gap-[0.7rem]">
@@ -726,7 +586,7 @@ function Fondateur({ actif }: Props) {
             ))}
           </dl>
           <p data-a className="border-t border-white/15 pt-[0.8rem] text-[0.78rem] text-white/65">
-            Organisations citées au titre du parcours du fondateur : ce ne sont pas des clients de {NOM_PRODUIT}.
+            {x.mention(NOM_PRODUIT)}
           </p>
         </div>
       </div>
@@ -736,27 +596,22 @@ function Fondateur({ actif }: Props) {
 
 /** 12. Prochaine étape */
 function ProchaineEtape({ actif }: Props) {
+  const x = textesDeck().prochaine;
   const site = env.siteUrl?.replace(/^https?:\/\//, "");
   const offres = [
-    { titre: "Une démonstration de 30 minutes", texte: "Sur vos propres indicateurs, au moment qui vous convient." },
-    {
-      titre: "Le Démarrage accompagné",
-      texte: site
-        ? `Une heure pour repartir avec votre premier rapport PDF, inclus dans l’essai gratuit de ${DUREE_ESSAI_JOURS} jours : ${site}/inscription`
-        : `Une heure pour repartir avec votre premier rapport PDF, inclus dans l’essai gratuit de ${DUREE_ESSAI_JOURS} jours.`,
-    },
-    {
-      titre: "Le programme pilote",
-      texte: "Vos retours orientent la suite du produit ; votre témoignage, seulement avec votre accord.",
-    },
+    x.demo,
+    { titre: x.accompagne, texte: x.accompagneTexte(DUREE_ESSAI_JOURS, site ? `${site}/inscription` : null) },
+    x.pilote,
   ];
   return (
-    <Diapo n={12} etiquette="Prochaine étape" sombre actif={actif} titre="Essayons Pilot M&E sur l’un de vos projets">
+    <Diapo n={12} etiquette={x.etiquette} sombre actif={actif} titre={x.titreLu}>
       <h2 data-a className="max-w-[56rem] text-[2.7rem] leading-[1.06] font-extrabold">
-        Essayons {NOM_PRODUIT} sur l’un de <em className={accent}>vos</em> projets.
+        {x.debut(NOM_PRODUIT)}
+        <em className={accent}>{x.mot}</em>
+        {x.fin}
       </h2>
       <p data-a className="mt-[0.9rem] max-w-[52rem] text-[1.15rem] text-white/80">
-        Envoyez-nous votre fichier Excel de suivi, tel qu’il est : la démonstration se fait avec lui.
+        {x.texte}
       </p>
       <div className="mt-[2.2rem] grid grid-cols-3 gap-[1.4rem]">
         {offres.map((o, i) => (
@@ -785,7 +640,7 @@ function ProchaineEtape({ actif }: Props) {
         {env.whatsappNumber && (
           <span className="flex items-center gap-[0.5rem]">
             <MessageCircle className="size-[1.1rem] text-accent" aria-hidden />
-            WhatsApp : +{env.whatsappNumber}
+            {x.whatsapp} +{env.whatsappNumber}
           </span>
         )}
         {site && (
@@ -813,17 +668,5 @@ export const DIAPOS = [
   Fondateur,
   ProchaineEtape,
 ] as const;
-export const TITRES_DIAPOS = [
-  "Titre",
-  "Le constat",
-  "Tout le cycle du projet",
-  "Piloter",
-  "Planifier",
-  "Sur le terrain",
-  "Rendre compte",
-  "Démarrer",
-  "Vos données",
-  "L’offre",
-  "Le fondateur",
-  "Prochaine étape",
-] as const;
+/** Titres courts des diapositives, annoncés aux lecteurs d'écran, dans la langue affichée. */
+export const titresDiapos = (): readonly string[] => textesDeck().titres;

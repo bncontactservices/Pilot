@@ -22,7 +22,7 @@ import {
 import { Skeleton } from "~/components/ui/skeleton";
 import { useOrg } from "~/hooks/useContexteOrg";
 import i18n from "~/i18n";
-import { arrondirTaux, tauxPhysique } from "~/lib/avancement";
+import { tauxPhysique } from "~/lib/avancement";
 import { construirePlanning, type ComposantePlan } from "~/lib/composantes";
 import {
   type ActivitePta,
@@ -32,7 +32,7 @@ import {
   useNomsMembres,
   usePta,
 } from "~/lib/donnees-se";
-import { formaterDate } from "~/lib/format";
+import { formaterDate, formaterPourcentage } from "~/lib/format";
 import { aujourdhuiIso } from "~/lib/kpi";
 import { getSupabase } from "~/lib/supabase";
 import { cn } from "~/lib/utils";
@@ -234,7 +234,7 @@ export default function Composantes() {
                               <span className="sr-only">{t("composantes.aucune_activite")}</span>
                             </span>
                           ) : (
-                            `${arrondirTaux(taux)} %`
+                            `${formaterPourcentage(taux)}`
                           )}
                         </p>
                         {peutModifier && (
@@ -290,7 +290,9 @@ export default function Composantes() {
                               </span>
                               <span className="inline-flex items-center gap-2">
                                 <BadgeStatutTravail statut={a.statut} />
-                                <span className="font-mono text-xs tabular">{arrondirTaux(a.pct_realisation)} %</span>
+                                <span className="font-mono text-xs tabular">
+                                  {formaterPourcentage(a.pct_realisation)}
+                                </span>
                               </span>
                             </li>
                           ))}

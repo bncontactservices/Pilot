@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { Logo } from "~/components/brand/Logo";
 import { Bandeau } from "~/components/ui/banner";
+import { SelecteurLangue } from "~/components/ui/SelecteurLangue";
 import { supabaseConfigure } from "~/lib/env";
 
 /** Écran partagé des pages d'authentification : formulaire à gauche, marque à droite. */
@@ -11,10 +12,11 @@ export function AuthShell({ children }: { children: ReactNode }) {
   return (
     <div className="grid min-h-dvh lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
       <div className="flex flex-col px-4 py-6 sm:px-10 lg:px-16">
-        <header>
+        <header className="flex items-center justify-between gap-4">
           <Link to="/" className="lift inline-flex rounded-lg" aria-label={t("commun.accueil_logo")}>
             <Logo />
           </Link>
+          <SelecteurLangue />
         </header>
         <main id="contenu" className="flex flex-1 items-center py-10">
           <div className="mx-auto w-full max-w-md">

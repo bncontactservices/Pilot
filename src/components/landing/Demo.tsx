@@ -5,7 +5,7 @@ import { CarteKpi } from "~/components/app/kpi/CarteKpi";
 import { CadreNavigateur } from "~/components/landing/CadreNavigateur";
 import { CourbeDemo } from "~/components/landing/CourbeDemo";
 import { useAnimation } from "~/lib/animation";
-import { INDICATEURS_DEMO } from "~/lib/demo-landing";
+import { indicateursDemo } from "~/lib/demo-landing";
 import { cn } from "~/lib/utils";
 
 const REPERES = [1, 2, 3, 4] as const;
@@ -131,7 +131,7 @@ export function Demo() {
           >
             <div className="grid grid-cols-1 gap-6 p-1 sm:p-3">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="min-w-0 text-lg font-extrabold text-navy">Accès à l’eau potable</p>
+                <p className="min-w-0 text-lg font-extrabold text-navy">{t("landing.demo.projet")}</p>
                 <Zone n={4} actif={actif}>
                   <span className="inline-flex h-10 items-center gap-2 rounded-xl border border-input bg-card px-4 text-sm font-semibold text-foreground">
                     <FileDown className="size-4" aria-hidden />
@@ -147,7 +147,7 @@ export function Demo() {
                   data-statut={actif === 3}
                   className="grid grid-cols-1 gap-4 data-[statut=true]:[&_header>span]:ring-4 data-[statut=true]:[&_header>span]:ring-accent/70 data-[statut=true]:[&_header>span]:ring-offset-2 sm:grid-cols-2 xl:grid-cols-4"
                 >
-                  {INDICATEURS_DEMO.map(({ kpi, evaluation, serie }, i) => (
+                  {indicateursDemo().map(({ kpi, evaluation, serie }, i) => (
                     <li key={kpi.id} data-carte-demo className="relative">
                       <CarteKpi kpi={kpi} evaluation={evaluation} serie={serie} peutSaisir={false} />
                       {i === 0 && (

@@ -197,7 +197,7 @@ function FormulaireSuiviEvaluation({
           optionnel
           erreur={erreur(errors.unites?.message)}
         >
-          {(a) => <Input {...a} placeholder="forages, comités, ménages" {...register("unites")} />}
+          {(a) => <Input {...a} placeholder={t("parametres.se.unites_exemple")} {...register("unites")} />}
         </Champ>
       </fieldset>
       <p className="text-xs text-muted-foreground">{t("parametres.se.devise_note")}</p>

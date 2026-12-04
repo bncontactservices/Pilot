@@ -32,10 +32,9 @@ import { Skeleton } from "~/components/ui/skeleton";
 import { useOrg } from "~/hooks/useContexteOrg";
 import i18n from "~/i18n";
 import { type Avancement, useAvancements, useEvaluationsProjets } from "~/lib/donnees";
-import { arrondirTaux } from "~/lib/avancement";
 import { retirerFichiersOrphelins } from "~/lib/documents";
 import { useEtiquettesOrg } from "~/lib/donnees-se";
-import { formaterPeriode } from "~/lib/format";
+import { formaterPeriode, formaterPourcentage } from "~/lib/format";
 import type { EvaluationProjet } from "~/lib/kpi";
 import { getSupabase } from "~/lib/supabase";
 
@@ -291,7 +290,7 @@ function CarteProjet({
               <span className="font-mono tabular">
                 {evaluation.progression === null
                   ? t("projet.progression_aucune")
-                  : `${Math.round(evaluation.progression)} %`}
+                  : `${formaterPourcentage(evaluation.progression)}`}
               </span>
             </p>
           </>
@@ -321,7 +320,7 @@ function CarteProjet({
           >
             {avancement?.taux_physique == null
               ? t("avancement.aucune_activite")
-              : `${arrondirTaux(avancement.taux_physique)} %`}
+              : `${formaterPourcentage(avancement.taux_physique)}`}
           </dd>
         </div>
         <div className="flex justify-between gap-3">

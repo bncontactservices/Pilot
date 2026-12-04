@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { Logo } from "~/components/brand/Logo";
+import { SelecteurLangue } from "~/components/ui/SelecteurLangue";
 import { lienEmailEquipe, lienWhatsAppEquipe } from "~/lib/contact";
 import { env, supabaseConfigure } from "~/lib/env";
 import { cn } from "~/lib/utils";
@@ -43,6 +44,7 @@ export function PiedDePage() {
         <div className="grid content-start gap-4">
           <Logo ton="sombre" />
           <p className="max-w-xs text-sm text-white/80">{t("landing.pied.texte")}</p>
+          <SelecteurLangue ton="sombre" className="w-fit" />
           {env.editeur && (
             <p className="text-sm text-white/70">{t("landing.pied.edite_par", { editeur: env.editeur })}</p>
           )}

@@ -32,14 +32,8 @@ const schema = z.object({
 });
 type Valeurs = z.infer<typeof schema>;
 
-/** Rôles proposés à la saisie : ceux des acteurs de l'annuaire, mais le champ reste libre. */
-const SUGGESTIONS = [
-  "Bailleur principal",
-  "Cofinanceur",
-  "Partenaire de mise en œuvre",
-  "Prestataire",
-  "Autorité locale",
-];
+/** Rôles proposés à la saisie (clés de acteurs.role.suggestions) : le champ reste libre. */
+const SUGGESTIONS = ["bailleur_principal", "cofinanceur", "partenaire", "prestataire", "autorite_locale"] as const;
 
 type Props = {
   ouvert: boolean;
@@ -149,7 +143,7 @@ function Corps({ onFermer, projetId, role, rattachables, acteurId = "" }: Props)
           </Champ>
           <datalist id="role-suggestions">
             {SUGGESTIONS.map((s) => (
-              <option key={s} value={s} />
+              <option key={s} value={t(`acteurs.role.suggestions.${s}`)} />
             ))}
           </datalist>
           <Champ id="role-notes" libelle={t("acteurs.role.notes")} optionnel erreur={erreur(errors.notes?.message)}>

@@ -43,6 +43,7 @@ export function creerContexteOrg(role: "admin" | "editeur" | "lecteur" = "editeu
     nom: "A",
     email: "a@exemple.test",
     telephone: null,
+    langue: "fr" as const,
   });
 }
 

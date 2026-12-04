@@ -23,7 +23,7 @@ import { NativeSelect } from "~/components/ui/input";
 import { Skeleton } from "~/components/ui/skeleton";
 import { useOrg } from "~/hooks/useContexteOrg";
 import i18n from "~/i18n";
-import { arrondirTaux, enRetard, STATUTS_TRAVAIL, type StatutTravail, tauxPhysique } from "~/lib/avancement";
+import { enRetard, STATUTS_TRAVAIL, type StatutTravail, tauxPhysique } from "~/lib/avancement";
 import { useParametresSe } from "~/lib/donnees";
 import {
   type ActivitePta,
@@ -34,7 +34,7 @@ import {
   usePta,
   useComposantes,
 } from "~/lib/donnees-se";
-import { formaterDate, formaterMontant } from "~/lib/format";
+import { formaterDate, formaterMontant, formaterPourcentage } from "~/lib/format";
 import { aujourdhuiIso } from "~/lib/kpi";
 import { anneeParDefaut, anneesProposees, periodeActivite, pourcentSelonStatut } from "~/lib/pta";
 import { getSupabase } from "~/lib/supabase";
@@ -243,7 +243,7 @@ export default function Pta() {
                   { cle: "terminees", valeur: `${physique.realisees} / ${physique.nombre}` },
                   {
                     cle: "avancement",
-                    valeur: physique.taux === null ? t("pta.resume.aucune") : `${arrondirTaux(physique.taux)} %`,
+                    valeur: physique.taux === null ? t("pta.resume.aucune") : `${formaterPourcentage(physique.taux)}`,
                   },
                   {
                     cle: "budget",
@@ -358,7 +358,7 @@ export default function Pta() {
                                 )}
                               </td>
                               <td className="border-t border-border px-4 py-3 text-right align-top font-mono tabular">
-                                {Math.round(a.pct_realisation)} %
+                                {formaterPourcentage(a.pct_realisation)}
                               </td>
                               <td className="border-t border-border px-4 py-3 text-right align-top font-mono text-xs tabular">
                                 {a.budget_prevu === null ? "-" : formaterMontant(a.budget_prevu, projet.devise)}

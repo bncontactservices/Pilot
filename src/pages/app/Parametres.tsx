@@ -17,6 +17,7 @@ import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/components/ui/card";
 import { Champ } from "~/components/ui/field";
 import { Input, NativeSelect } from "~/components/ui/input";
+import { SelecteurLangue } from "~/components/ui/SelecteurLangue";
 import { useOrg } from "~/hooks/useContexteOrg";
 import { useFileSaisies } from "~/hooks/useFileSaisies";
 import i18n from "~/i18n";
@@ -421,6 +422,11 @@ function CarteProfil() {
               />
             )}
           </Champ>
+          <div className="grid gap-1.5">
+            <p className="text-sm font-semibold text-foreground">{t("langue.libelle")}</p>
+            <SelecteurLangue className="w-fit" />
+            <p className="text-xs text-muted-foreground">{t("langue.aide")}</p>
+          </div>
           <Button type="submit" className="w-fit" disabled={!isDirty} chargement={enregistrer.isPending}>
             {t("commun.enregistrer")}
           </Button>

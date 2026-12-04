@@ -1,7 +1,7 @@
 import { TriangleAlert } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Badge } from "~/components/ui/badge";
-import { arrondirTaux } from "~/lib/avancement";
+import { formaterPourcentage } from "~/lib/format";
 import { cn } from "~/lib/utils";
 
 type Props = {
@@ -41,14 +41,14 @@ export function TauxAvancement({ resultats, physique, financier, avecAide = fals
               </span>
             ) : cle === "financier" && valeur > 100 ? (
               <span className="inline-flex flex-wrap items-center gap-x-1.5">
-                {arrondirTaux(valeur)} %
+                {formaterPourcentage(valeur)}
                 <Badge variante="alerte">
                   <TriangleAlert aria-hidden />
                   {t("avancement.depasse")}
                 </Badge>
               </span>
             ) : (
-              `${arrondirTaux(valeur)} %`
+              `${formaterPourcentage(valeur)}`
             )}
           </dd>
           {avecAide && <dd className="text-xs text-muted-foreground">{t(`avancement.${cle}_aide`)}</dd>}

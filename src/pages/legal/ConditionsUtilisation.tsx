@@ -1,9 +1,12 @@
+import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import i18n from "~/i18n";
 import { DUREE_ESSAI_JOURS } from "~/lib/constants";
 import { env } from "~/lib/env";
+import { langueCourante } from "~/lib/langue";
 import { DELAI_EXPORT_JOURS, DELAI_SUPPRESSION_JOURS, PREAVIS_MODIFICATION_JOURS } from "~/lib/legal";
-import { ACompleter, PageLegale } from "./PageLegale";
+import { ACompleter, NoteTraduction, PageLegale } from "./PageLegale";
 
 export const meta = () => [{ title: i18n.t("legal.conditions_meta") }];
 
@@ -11,14 +14,24 @@ function Contact() {
   return env.contactEmail ? (
     <a href={`mailto:${env.contactEmail}`}>{env.contactEmail}</a>
   ) : (
-    <ACompleter>e-mail de contact</ACompleter>
+    <ACompleter>{langueCourante() === "en" ? "contact e-mail" : "e-mail de contact"}</ACompleter>
   );
 }
 
 export default function ConditionsUtilisation() {
-  const editeur = env.editeur ?? <ACompleter>raison sociale</ACompleter>;
+  const { t } = useTranslation();
+  const anglais = langueCourante() === "en";
+  const editeur = env.editeur ?? <ACompleter>{anglais ? "company name" : "raison sociale"}</ACompleter>;
   return (
-    <PageLegale titre="Conditions générales d’utilisation">
+    <PageLegale titre={t("legal.conditions_titre")}>
+      {anglais ? <ContenuEn editeur={editeur} /> : <ContenuFr editeur={editeur} />}
+    </PageLegale>
+  );
+}
+
+function ContenuFr({ editeur }: { editeur: ReactNode }) {
+  return (
+    <>
       <section>
         <h2>1. Objet et champ d’application</h2>
         <p>
@@ -345,6 +358,334 @@ export default function ConditionsUtilisation() {
           {env.whatsappNumber ? `, téléphone et WhatsApp +${env.whatsappNumber}` : null}.
         </p>
       </section>
-    </PageLegale>
+    </>
+  );
+}
+
+/** Traduction de courtoisie : la version française fait foi (article 17, DECISIONS.md section 45). */
+function ContenuEn({ editeur }: { editeur: ReactNode }) {
+  return (
+    <>
+      <NoteTraduction />
+      <section>
+        <h2>1. Purpose and scope</h2>
+        <p>
+          These terms govern access to and use of Pilot M&amp;E, an online project monitoring and evaluation software,
+          published by {editeur} (“the Publisher”, see the <Link to="/mentions-legales">legal notice</Link>).
+        </p>
+        <p>
+          The service is intended for <strong>professionals</strong>: non-governmental organisations, companies,
+          associations and project leaders who use it for their activity. It is not offered to consumers. By signing up,
+          the person declares that they are acting on behalf of an organisation and have the authority to bind it.
+        </p>
+        <p>
+          The contract is concluded between the Publisher and the client organisation. Each person invited to join an
+          organisation undertakes, personally, to comply with these terms. Together with the{" "}
+          <Link to="/confidentialite">privacy policy</Link> and the chosen offer (Pricing page), they form the entire
+          agreement; in the event of a conflict, these terms prevail over the offer, unless expressly stated otherwise.
+        </p>
+      </section>
+
+      <section>
+        <h2>2. Definitions</h2>
+        <ul>
+          <li>
+            <strong>Organisation</strong>: the legal entity or group that opens a space on Pilot M&amp;E.
+          </li>
+          <li>
+            <strong>User</strong>: any person who accesses an Organisation’s space, with one of the three roles:
+            administrator, editor or viewer.
+          </li>
+          <li>
+            <strong>Organisation Data</strong>: everything the Organisation and its Users enter, import or upload into
+            the service (programmes, projects, indicators, values, logical framework, work plan, achievements,
+            documents, etc.).
+          </li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>3. Account, roles and access</h2>
+        <ul>
+          <li>
+            An administrator creates the Organisation’s space, invites the other Users (by e-mail or by link) and
+            chooses their role. The administrator can do everything; the editor can enter and modify monitoring data but
+            manages neither the team nor the deletion of projects; the viewer reads and exports, without changing
+            anything.
+          </li>
+          <li>
+            The Organisation is answerable for the people it invites, the roles it gives them and the use they make of
+            the service. It removes without delay the access of anyone who leaves the team.
+          </li>
+          <li>
+            Login credentials are personal and confidential. The User provides accurate information, does not share it,
+            and notifies the Publisher without delay if they suspect unauthorised access.
+          </li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>4. Free trial and plans</h2>
+        <p>
+          Every new Organisation benefits from a free {DUREE_ESSAI_JOURS}-day trial, with no bank card and with the
+          limits of the Pro plan. At the end of the trial, if no plan is activated, the Organisation becomes{" "}
+          <strong>read-only</strong>: its data can still be viewed and exported, but no longer modified, until a plan is
+          activated. No payment is ever taken automatically.
+        </p>
+        <p>
+          The plans (Starter, Pro, Enterprise) and their limits (projects, indicators per project, users) are those of
+          the Pricing page. These limits are enforced by the service. A plan is activated by the Publisher’s team once
+          payment has been received.
+        </p>
+      </section>
+
+      <section>
+        <h2>5. Prices and payment</h2>
+        <ul>
+          <li>
+            Prices are those displayed on the Pricing page on the date the plan is activated. They are shown in euros,
+            with an indicative equivalent in CFA francs.
+          </li>
+          <li>
+            Payment is made by bank transfer, in advance for the chosen period (monthly or yearly), on receipt of the
+            invoice. There is no online card payment.
+          </li>
+          <li>
+            Without payment within 15 days of a written reminder, the Publisher may suspend write access, then terminate
+            the contract. The data is then kept under the conditions of article 8.
+          </li>
+          <li>
+            A price change applies at the next renewal, subject to {PREAVIS_MODIFICATION_JOURS} days’ notice sent to the
+            administrator.
+          </li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>6. Term, renewal and termination</h2>
+        <ul>
+          <li>
+            The subscription is concluded for the chosen period and is renewed for an identical period, upon payment, as
+            long as the Organisation has not terminated it.
+          </li>
+          <li>
+            The Organisation may terminate at any time by e-mail to <Contact />. Termination takes effect at the end of
+            the current period, which is not refunded, except in the event of a breach by the Publisher.
+          </li>
+          <li>
+            Either party may terminate the contract if the other fails to meet its obligations and does not remedy this
+            within 15 days of a formal written notice. The Publisher may suspend or close without notice any access that
+            threatens the security of the service or is used for an unlawful purpose.
+          </li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>7. Rules of use</h2>
+        <p>The Organisation and its Users undertake to:</p>
+        <ul>
+          <li>
+            use the service in accordance with the law and these terms, and for their monitoring and evaluation
+            activity;
+          </li>
+          <li>
+            not undermine the security or proper functioning of the service: no attempt to access another organisation’s
+            data, no malicious code, no mass extraction, no circumvention of plan limits, no reverse engineering;
+          </li>
+          <li>
+            upload as documents only lawful files, in the formats accepted by the service (PDF, images, office
+            documents, CSV, text, zip archives) and of 20 MB at most;
+          </li>
+          <li>
+            post no unlawful, defamatory or discriminatory content, or content that infringes the rights of others.
+          </li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>8. Organisation Data</h2>
+        <ul>
+          <li>
+            Organisation Data remains its property. It grants the Publisher only the right to host, process and display
+            it in order to provide the service. The Publisher does not sell it, rent it or use it for its own purposes.
+          </li>
+          <li>
+            The Organisation remains responsible for its accuracy, its lawfulness and the use it makes of it, including
+            in the reports submitted to its donors.
+          </li>
+          <li>
+            <strong>Export and return.</strong> PDF reports can be downloaded at any time, including in read-only mode.
+            For {DELAI_EXPORT_JOURS} days after the end of the subscription, the Organisation can view its data and
+            request in writing a copy in a common structured format (CSV or JSON), delivered within {DELAI_EXPORT_JOURS}{" "}
+            days.
+          </li>
+          <li>
+            <strong>Deletion.</strong> The data is deleted, files included, within {DELAI_SUPPRESSION_JOURS} days after
+            the account is closed, or sooner at the administrator’s written request.
+          </li>
+          <li>
+            The sample project provided during the trial contains fictitious data, labelled as such: it does not
+            describe any real project.
+          </li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>9. Personal data</h2>
+        <p>
+          For the data of its own Users (account, login), the Publisher is the data controller: see the{" "}
+          <Link to="/confidentialite">privacy policy</Link>. For the personal data that the Organisation enters in its
+          projects (for example the names of managers, partners or beneficiaries), the Organisation is the data
+          controller and the Publisher acts as its <strong>processor</strong>, within the meaning of Senegalese Law No.
+          2008-12. As such:
+        </p>
+        <ul>
+          <li>
+            the Publisher processes this data only to provide the service and according to the Organisation’s
+            instructions, expressed through these terms and through the use of the service;
+          </li>
+          <li>
+            the people who access it at the Publisher are bound by confidentiality and access it only for support or
+            maintenance;
+          </li>
+          <li>
+            the Publisher implements appropriate security measures, detailed in the privacy policy (isolation of data by
+            organisation, role-based access control, encryption of exchanges, change history) and informs the
+            Organisation without undue delay in the event of an incident affecting its data;
+          </li>
+          <li>
+            the Publisher uses the sub-processors listed in the privacy policy, bound by security and confidentiality
+            commitments; the Organisation accepts them and will be informed of any change;
+          </li>
+          <li>the Publisher helps the Organisation respond to requests from data subjects exercising their rights;</li>
+          <li>
+            at the end of the contract, the Publisher returns and then deletes the data under the conditions of article
+            8.
+          </li>
+        </ul>
+        <p>
+          The Organisation, for its part, undertakes to comply with Law No. 2008-12: inform the people whose data it
+          enters, have a lawful basis for this data and complete its own formalities with the Personal Data Protection
+          Commission (CDP), including for hosting in the European Union. Pilot M&amp;E is not designed for sensitive
+          data (health, political or religious opinions, trade union membership, sex life, ethnic origin, genetic data):
+          the Organisation does not enter any, unless the law allows it and the required formalities have been
+          completed.
+        </p>
+      </section>
+
+      <section>
+        <h2>10. Availability, support and backups</h2>
+        <ul>
+          <li>
+            The Publisher takes reasonable steps to keep the service continuously accessible, without guaranteeing that
+            it will never be interrupted. Maintenance is, as far as possible, announced in advance.
+          </li>
+          <li>
+            Support is provided by e-mail or WhatsApp, on working days, at the contact details given in article 19.
+          </li>
+          <li>
+            Backups depend on the host’s offer. The Publisher does not guarantee that it can restore data lost following
+            an incident: the Organisation exports its reports regularly.
+          </li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>11. Intellectual property</h2>
+        <p>
+          Pilot M&amp;E, its code, interface, documentation, brand and logo belong to the Publisher or are licensed to
+          it. For the duration of its trial or subscription, the Organisation receives a personal, non-exclusive and
+          non-transferable right of use, limited to its own needs. The Publisher may freely use the suggestions it makes
+          to improve the service.
+        </p>
+      </section>
+
+      <section>
+        <h2>12. Liability</h2>
+        <ul>
+          <li>
+            The Publisher is bound by an obligation of means. Pilot M&amp;E is a steering aid: the rates, statuses and
+            reports it calculates are based on the data entered, and replace neither an independent evaluation nor an
+            audit. The Publisher is not responsible for decisions made on the basis of these results.
+          </li>
+          <li>
+            The Publisher is not liable for indirect damage (loss of funding, opportunity, reputation or data), nor for
+            damage due to non-compliant use, force majeure or an act of the host or another third party it does not
+            control.
+          </li>
+          <li>
+            Its liability, for all causes combined, is limited to the sums paid by the Organisation over the last 12
+            months (no sum being due for damage suffered during the free trial). These limits do not apply in the event
+            of fraud or gross negligence.
+          </li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>13. Unlawful content and reporting</h2>
+        <p>
+          Anyone who considers that content hosted by the service is unlawful may report it to <Contact />, stating the
+          date of the report, their identity, a description of the content and its location, the legal grounds relied on
+          and, where applicable, the steps already taken with the author. The Publisher removes or disables access to
+          clearly unlawful content without delay, notifies the Organisation concerned and cooperates with the judicial
+          authorities.
+        </p>
+      </section>
+
+      <section>
+        <h2>14. Communications</h2>
+        <p>
+          The Organisation agrees to receive electronically, at its administrator’s address, information relating to the
+          contract: invoices, reminders, changes to the terms, incidents. The Publisher does not send marketing without
+          prior consent.
+        </p>
+      </section>
+
+      <section>
+        <h2>15. Changes to the terms</h2>
+        <p>
+          The Publisher may change these terms, in particular to take account of changes in the service or the law. The
+          version in force is dated and published on this page; any substantial change is announced to the administrator
+          by e-mail {PREAVIS_MODIFICATION_JOURS} days before it takes effect. Failing termination within this period,
+          continued use constitutes acceptance. The Publisher keeps the successive versions and the date of acceptance
+          of each sign-up, and can produce the version applicable to a given contract.
+        </p>
+      </section>
+
+      <section>
+        <h2>16. Evidence</h2>
+        <p>
+          The terms are accepted electronically, by ticking the box provided at sign-up: the date and version accepted
+          are recorded. The Publisher’s computer records, kept under reasonable security conditions, are binding between
+          the parties, unless proven otherwise.
+        </p>
+      </section>
+
+      <section>
+        <h2>17. General provisions</h2>
+        <p>
+          If a clause is declared void, the others remain applicable. Failure to rely on a clause does not constitute a
+          waiver of the right to enforce it. The Publisher may assign the contract to a company that takes over its
+          business; the Organisation may not assign it without written consent. These terms are drawn up in French,
+          which is the authoritative version.
+        </p>
+      </section>
+
+      <section>
+        <h2>18. Applicable law and disputes</h2>
+        <p>
+          These terms are governed by Senegalese law. In the event of a dispute, the parties first seek an amicable
+          solution, within 30 days of the written complaint. Failing this, the courts of Dakar have sole jurisdiction.
+        </p>
+      </section>
+
+      <section>
+        <h2>19. Contact and complaints</h2>
+        <p>
+          For any question or complaint: <Contact />
+          {env.whatsappNumber ? `, phone and WhatsApp +${env.whatsappNumber}` : null}.
+        </p>
+      </section>
+    </>
   );
 }

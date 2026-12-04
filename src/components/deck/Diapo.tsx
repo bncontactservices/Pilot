@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Logo } from "~/components/brand/Logo";
+import { textesDeck } from "~/components/deck/textes";
 import { cn } from "~/lib/utils";
 
 export const NOMBRE_DIAPOS = 12;
@@ -27,8 +28,8 @@ export function Diapo({
   return (
     <section
       data-diapo={n}
-      aria-roledescription="diapositive"
-      aria-label={`${n} sur ${NOMBRE_DIAPOS} : ${titre}`}
+      aria-roledescription={textesDeck().page.diapo}
+      aria-label={textesDeck().page.diapoLue(n, NOMBRE_DIAPOS, titre)}
       aria-hidden={!actif}
       className={cn(
         // Une seule diapositive à l'écran ; toutes à l'impression, une par page.
@@ -66,7 +67,7 @@ export function Diapo({
 /** Mention « à valider » : toute hypothèse ou donnée non établie est marquée comme telle dans le deck (brief, règle d'or 2). */
 export function AValider({
   className,
-  children = "à valider",
+  children = textesDeck().page.aValider,
   surSombre = false,
 }: {
   className?: string;

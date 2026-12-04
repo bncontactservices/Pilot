@@ -4,6 +4,7 @@
 import { FunctionsHttpError } from "@supabase/supabase-js";
 import { useQuery } from "@tanstack/react-query";
 import type { Enums } from "./database.types";
+import { localeIntl } from "./format";
 import { getSupabase } from "./supabase";
 
 export type PlanPayant = Enums<"plan_choisi">;
@@ -85,7 +86,7 @@ export function useAbonnement(orgId: string, actif: boolean) {
 /** « 25,00 € » : Stripe donne les montants dans la plus petite unité de la devise (centimes, ou l'unité pour le FCFA). */
 export function formaterPrix(montant: number, devise: string): string {
   try {
-    const format = new Intl.NumberFormat("fr-FR", { style: "currency", currency: devise });
+    const format = new Intl.NumberFormat(localeIntl(), { style: "currency", currency: devise });
     const decimales = format.resolvedOptions().maximumFractionDigits ?? 2;
     return format.format(montant / 10 ** decimales);
   } catch {

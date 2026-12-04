@@ -11,9 +11,10 @@
 //   - « etat » : un membre connecté demande si l'envoi est configuré (l'écran n'affiche rien sinon).
 // Garde-fous : le destinataire est toujours l'adresse du compte, jamais une adresse reçue ; la clé Resend ne figure ni dans
 // une réponse ni dans le journal ; le journal ne contient aucune adresse e-mail.
+// Langue : chaque message est rédigé dans la langue du profil du destinataire (profiles.langue), le français à défaut.
 
 import { entetesCors } from "./cors.ts";
-import { type Cadence, composerRapport, type ContenuRapport } from "./rapport-email.ts";
+import { type Cadence, composerRapport, type ContenuRapport, type LangueRapport } from "./rapport-email.ts";
 import { adresseApp, type Env, type Fetch } from "./stripe.ts";
 
 export type Abonne = {
@@ -23,9 +24,14 @@ export type Abonne = {
   nom: string | null;
   org_nom: string;
   frequence: "hebdomadaire" | "mensuelle";
+  /** Langue du profil ; absente ou inconnue, le message part en français. */
+  langue?: string | null;
 };
 
-export type MembreRapport = { orgId: string; nom: string | null };
+export type MembreRapport = { orgId: string; nom: string | null; langue?: string | null };
+
+/** La langue d'un message : l'anglais seulement si le profil le demande, le français sinon. */
+export const langueMessage = (langue: string | null | undefined): LangueRapport => (langue === "en" ? "en" : "fr");
 
 export type BaseRapports = {
   verifierJeton(jeton: string): Promise<boolean>;
@@ -172,6 +178,7 @@ export async function traiterRapports(requete: Request, deps: DepsRapports): Pro
             cadence: a.frequence,
             appUrl: config.appUrl,
             date: new Date(maintenant),
+            langue: langueMessage(a.langue),
           });
           const resultat = await envoyer(deps, config, a.email, message, `rapport-${a.user_id}-${jour(maintenant)}`);
           if (resultat.ok) {
@@ -223,6 +230,7 @@ export async function traiterRapports(requete: Request, deps: DepsRapports): Pro
         cadence: "exemple" as Cadence,
         appUrl: config.appUrl,
         date: new Date(maintenant),
+        langue: langueMessage(membre.langue),
       });
       const tranche = Math.floor(maintenant / (5 * 60 * 1000));
       const resultat = await envoyer(deps, config, utilisateur.email, message, `exemple-${utilisateur.id}-${tranche}`);

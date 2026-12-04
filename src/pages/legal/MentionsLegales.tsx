@@ -1,7 +1,10 @@
+import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import i18n from "~/i18n";
 import { env } from "~/lib/env";
-import { ACompleter, PageLegale } from "./PageLegale";
+import { langueCourante } from "~/lib/langue";
+import { ACompleter, NoteTraduction, PageLegale } from "./PageLegale";
 
 export const meta = () => [{ title: i18n.t("legal.mentions_meta") }];
 
@@ -13,13 +16,23 @@ export const meta = () => [{ title: i18n.t("legal.mentions_meta") }];
 // sénégalaise n° 2008-08 demande à un éditeur (immatriculation, téléphone, hébergeur des données, prix) ne figurent plus ici :
 // voir DECISIONS.md, section 34.
 export default function MentionsLegales() {
+  const { t } = useTranslation();
+  const anglais = langueCourante() === "en";
   const contact = env.contactEmail ? (
     <a href={`mailto:${env.contactEmail}`}>{env.contactEmail}</a>
   ) : (
-    <ACompleter>e-mail de contact</ACompleter>
+    <ACompleter>{anglais ? "contact e-mail" : "e-mail de contact"}</ACompleter>
   );
   return (
-    <PageLegale titre="Mentions légales">
+    <PageLegale titre={t("legal.mentions")}>
+      {anglais ? <ContenuEn contact={contact} /> : <ContenuFr contact={contact} />}
+    </PageLegale>
+  );
+}
+
+function ContenuFr({ contact }: { contact: ReactNode }) {
+  return (
+    <>
       <section>
         <h2>Éditeur du site</h2>
         <p>Informations légales concernant le site Pilot M&amp;E, conformément aux obligations réglementaires.</p>
@@ -102,6 +115,94 @@ export default function MentionsLegales() {
         <h2>Une question juridique ?</h2>
         <p>Pour toute question concernant ces mentions légales, n’hésitez pas à nous contacter : {contact}</p>
       </section>
-    </PageLegale>
+    </>
+  );
+}
+
+/** Traduction de courtoisie : la version française fait foi (DECISIONS.md section 45). */
+function ContenuEn({ contact }: { contact: ReactNode }) {
+  return (
+    <>
+      <NoteTraduction />
+      <section>
+        <h2>Site publisher</h2>
+        <p>Legal information about the Pilot M&amp;E website, in accordance with regulatory requirements.</p>
+        <ul>
+          <li>Site name: Pilot M&amp;E</li>
+          <li>Publisher: {env.editeur ?? <ACompleter>company name</ACompleter>}</li>
+          <li>Status: sole proprietorship</li>
+          <li>Registered office: Dakar, Senegal</li>
+          <li>Contact e-mail: {contact}</li>
+          <li>Publication director: the manager of Pilot M&amp;E</li>
+        </ul>
+      </section>
+      <section>
+        <h2>Hosting</h2>
+        <ul>
+          <li>Host: Vercel Inc.</li>
+          <li>Address: 440 N Barranca Avenue #4133, Covina, CA 91723, United States</li>
+          <li>
+            Website:{" "}
+            <a href="https://vercel.com" rel="noreferrer">
+              vercel.com
+            </a>
+          </li>
+        </ul>
+      </section>
+      <section>
+        <h2>Intellectual property</h2>
+        <p>
+          The content of the site (texts, images, logos, graphics, interface) is protected by copyright and trademark
+          law. No reproduction, representation, modification, publication or adaptation, in whole or in part and by any
+          means whatsoever, is permitted without the publisher’s prior written authorisation.
+        </p>
+        <p>
+          The Pilot M&amp;E name, its logo and its graphic elements belong to the publisher: using them without its
+          authorisation is prohibited.
+        </p>
+      </section>
+      <section>
+        <h2>Data protection</h2>
+        <p>
+          In accordance with Senegalese Law No. 2008-12 on the protection of personal data, you have a right of access,
+          rectification, deletion and objection on legitimate grounds with regard to your data.
+        </p>
+        <p>
+          For more details on how your personal data is collected and processed, see the{" "}
+          <Link to="/confidentialite">privacy policy</Link>.
+        </p>
+      </section>
+      <section>
+        <h2>Terms of use</h2>
+        <p>By using Pilot M&amp;E, you accept the general terms of use.</p>
+        <ul>
+          <li>
+            The service is reserved for professionals: non-governmental organisations, companies and bodies that monitor
+            and evaluate projects.
+          </li>
+          <li>Login credentials are personal and confidential.</li>
+          <li>Each organisation remains responsible for the data it enters, its accuracy and its lawfulness.</li>
+          <li>
+            Access that threatens the security of the service or is used for an unlawful purpose may be suspended or
+            closed without notice.
+          </li>
+        </ul>
+        <p>
+          <Link to="/conditions-utilisation">See the full general terms of use</Link>
+        </p>
+      </section>
+      <section>
+        <h2>Applicable law and disputes</h2>
+        <p>
+          This legal notice is governed by Senegalese law. In the event of a dispute, and after an attempt at amicable
+          resolution, the courts of Dakar have sole jurisdiction.
+        </p>
+        <p>For any complaint, write to: {contact}</p>
+      </section>
+      <section>
+        <h2>A legal question?</h2>
+        <p>For any question about this legal notice, feel free to contact us: {contact}</p>
+      </section>
+    </>
   );
 }

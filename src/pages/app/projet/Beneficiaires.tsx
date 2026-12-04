@@ -33,7 +33,7 @@ import {
   synthese,
 } from "~/lib/beneficiaires";
 import { clesSe, type EffectifBeneficiaires, useEffectifsBeneficiaires } from "~/lib/donnees-se";
-import { formaterDate, formaterNombre } from "~/lib/format";
+import { formaterDate, formaterNombre, formaterPourcentage } from "~/lib/format";
 import { aujourdhuiIso } from "~/lib/kpi";
 import { getSupabase } from "~/lib/supabase";
 import { useContexteProjet } from "../ProjetLayout";
@@ -175,7 +175,7 @@ export default function Beneficiaires() {
               <Chiffre libelle={t("beneficiaires.sexes.homme")} valeur={formaterNombre(resume.parSexe.homme)} />
               <Chiffre
                 libelle={t("beneficiaires.synthese.part_femmes")}
-                valeur={resume.partFemmes === null ? "-" : `${arrondirTaux(resume.partFemmes)} %`}
+                valeur={resume.partFemmes === null ? "-" : `${formaterPourcentage(resume.partFemmes)}`}
               />
             </dl>
             {resume.partNonVentile !== null && resume.partNonVentile > 0 && (

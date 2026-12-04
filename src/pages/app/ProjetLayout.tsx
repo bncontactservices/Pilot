@@ -29,7 +29,7 @@ import {
   useSaisiesTempsReel,
   useSeuils,
 } from "~/lib/donnees";
-import { formaterMontant, formaterPeriode } from "~/lib/format";
+import { formaterMontant, formaterPeriode, formaterPourcentage } from "~/lib/format";
 import { aujourdhuiIso, evaluerProjet } from "~/lib/kpi";
 import { getSupabase } from "~/lib/supabase";
 import { cn } from "~/lib/utils";
@@ -223,7 +223,9 @@ function ProjetCharge({ projet, kpis, saisies }: ContexteProjet) {
             <div className="flex items-baseline justify-between gap-2">
               <p className="text-sm font-semibold text-navy">{t("projet.progression")}</p>
               <p className="font-mono text-lg font-semibold text-navy tabular">
-                {global.progression === null ? t("projet.progression_aucune") : `${Math.round(global.progression)} %`}
+                {global.progression === null
+                  ? t("projet.progression_aucune")
+                  : `${formaterPourcentage(global.progression)}`}
               </p>
             </div>
             <JaugeSegmentee statuts={global.evaluations.map((e) => e.statut)} />

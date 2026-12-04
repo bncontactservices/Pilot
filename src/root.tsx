@@ -13,11 +13,13 @@ import i18n from "./i18n";
 
 import jakarta800 from "@fontsource/plus-jakarta-sans/files/plus-jakarta-sans-latin-800-normal.woff2?url";
 import { type ReactNode, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { isRouteErrorResponse, Links, Meta, Outlet, Scripts, ScrollRestoration } from "react-router";
 import { PageErreur } from "~/components/app/PageErreur";
 import { LogoMark } from "~/components/brand/Logo";
 import { Toaster } from "~/components/ui/toaster";
 import { env } from "~/lib/env";
+import { appliquerLangueInitiale, langueCourante } from "~/lib/langue";
 import { SCRIPT_FILE_ATTENTE, URL_SCRIPT_PLAUSIBLE } from "~/lib/analytics";
 import type { Route } from "./+types/root";
 
@@ -34,8 +36,10 @@ export const meta: Route.MetaFunction = () => [
 ];
 
 export function Layout({ children }: { children: ReactNode }) {
+  // Abonné aux changements de langue : <html lang> et les balises <title>/<meta> (évaluées au rendu de <Meta />) suivent.
+  useTranslation();
   return (
-    <html lang="fr">
+    <html lang={langueCourante()}>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -63,6 +67,8 @@ export default function App() {
   // Repère pour les tests de bout en bout : l'application est hydratée, les boutons et formulaires sont actifs.
   useEffect(() => {
     document.documentElement.dataset.hydrate = "";
+    // Le HTML pré-rendu est en français : la langue choisie (ou celle du navigateur) s'applique une fois React hydraté.
+    void appliquerLangueInitiale();
   }, []);
   return (
     <>

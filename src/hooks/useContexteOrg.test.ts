@@ -11,7 +11,7 @@ const organisation = {
   pays: "SN",
   logo_path: null,
 };
-const profil = { id: "u", nom: "A", email: "a@exemple.test", telephone: null };
+const profil = { id: "u", nom: "A", email: "a@exemple.test", telephone: null, langue: "fr" as const };
 
 describe("construireContexte", () => {
   it("essai actif : écriture permise, jours restants calculés", () => {

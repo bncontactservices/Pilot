@@ -5,6 +5,7 @@ import { Link } from "react-router";
 import { Logo } from "~/components/brand/Logo";
 import { Magnetique } from "~/components/landing/Magnetique";
 import { Button } from "~/components/ui/button";
+import { SelecteurLangue } from "~/components/ui/SelecteurLangue";
 import { evenement } from "~/lib/analytics";
 import { cn } from "~/lib/utils";
 
@@ -69,6 +70,7 @@ export function Navbar() {
             ))}
           </ul>
           <div className="flex items-center gap-1.5">
+            <SelecteurLangue ton={sombre ? "sombre" : "clair"} className="hidden sm:inline-flex" />
             <Button
               asChild
               variante="fantome"
@@ -122,6 +124,9 @@ export function Navbar() {
                 >
                   {t("landing.nav.connexion")}
                 </Link>
+              </li>
+              <li className="px-4 py-2 sm:hidden">
+                <SelecteurLangue />
               </li>
             </ul>
           </div>

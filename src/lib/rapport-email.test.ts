@@ -51,6 +51,12 @@ describe("formaterTaux", () => {
     expect(formaterTaux(null)).toBe("-");
     expect(formaterTaux(undefined)).toBe("-");
   });
+
+  it("met un pourcentage à l'anglaise quand le destinataire lit l'anglais", () => {
+    expect(formaterTaux(82.5, "en")).toBe("82.5%");
+    expect(formaterTaux(1234.5, "en")).toBe("1,234.5%");
+    expect(formaterTaux(null, "en")).toBe("-");
+  });
 });
 
 describe("echapperHtml", () => {
@@ -208,5 +214,46 @@ describe("composerRapport", () => {
     for (const libelle of ["Dans la trajectoire", "À surveiller", "En retard", "Pas de donnée"])
       expect(m.html).toContain(libelle);
     expect(m.texte).toContain("(en retard)");
+  });
+});
+
+describe("composerRapport en anglais (langue du profil du destinataire)", () => {
+  const en = (extra: Partial<ParametresMessage> = {}) => composerRapport(parametres({ langue: "en", ...extra }));
+
+  it("traduit l'objet, l'accueil, la date et les chiffres", () => {
+    expect(en().sujet).toBe("Weekly monitoring report - ONG Eau · 30 November 2026");
+    expect(en({ cadence: "mensuelle" }).sujet).toMatch(/^Monthly monitoring report - ONG Eau/);
+    expect(en({ cadence: "exemple" }).sujet).toBe("Sample monitoring report - ONG Eau");
+    const m = en();
+    expect(m.texte.startsWith("Hello Awa,\n")).toBe(true);
+    expect(en({ destinataire: null }).texte.startsWith("Hello,\n")).toBe(true);
+    expect(m.texte).toContain(
+      "Here is the progress of ONG Eau as of 30 November 2026: 1 project monitored, 0 behind on results.",
+    );
+    expect(m.texte).toContain("- Forages Kolda: results 82.5% (on track), physical 40%, financial 55.2%");
+    expect(m.html).toContain('<html lang="en">');
+    expect(m.html).toContain("On track");
+    expect(m.html).toContain("Open Pilot M&amp;E");
+    expect(m.html).toContain("because you asked for it in your profile");
+  });
+
+  it("traduit les points d'attention, sans un mot de français", () => {
+    const m = en({
+      contenu: contenu({
+        projets: [projet({ statut_resultats: "alert", taux_financier: 130, nb_etapes_en_retard: 2 })],
+      }),
+    });
+    expect(m.texte).toContain("POINTS OF ATTENTION");
+    expect(m.texte).toContain("“Forages Kolda”: results are behind the expected trajectory (red status).");
+    expect(m.texte).toContain("“Forages Kolda”: the budget is exceeded (130% of the planned budget).");
+    expect(m.texte).toContain("“Forages Kolda”: 2 milestones late.");
+    for (const sortie of [m.texte, m.html, m.sujet])
+      expect(sortie).not.toMatch(/Bonjour|Voici|résultats|Projets|attention :|Ouvrir|paramètres de votre profil/);
+    expect(en({ contenu: contenu({ projets: [] }) }).texte).toContain("No project is being monitored in ONG Eau");
+  });
+
+  it("garde le français par défaut, mot pour mot", () => {
+    expect(composerRapport(parametres({ langue: "fr" }))).toEqual(composerRapport(parametres()));
+    expect(composerRapport(parametres()).html).toContain('<html lang="fr">');
   });
 });

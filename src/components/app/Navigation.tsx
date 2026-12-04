@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Link, NavLink, useLocation } from "react-router";
 import { Logo } from "~/components/brand/Logo";
 import { BoutonPresenterPage } from "~/components/app/visite/VisiteGuidee";
+import { SelecteurLangue } from "~/components/ui/SelecteurLangue";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -63,6 +64,7 @@ export function Navigation({ onNaviguer }: { onNaviguer?: () => void }) {
         ))}
       </nav>
       <div className="mt-auto grid gap-3">
+        <SelecteurLangue ton="sombre" className="ml-2 w-fit" />
         <BoutonPresenterPage apparence="menu" avant={onNaviguer} />
         <CarteOrganisation />
         <MenuUtilisateur />

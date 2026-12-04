@@ -2,9 +2,8 @@
 // Les chiffres viennent des vues SQL d'avancement (v_avancement et v_avancement_programme), qui sont la seule source de
 // la consolidation : le rapport dit exactement ce que dit la page du programme. Aucune valeur n'est recalculée ici.
 
-import { arrondirTaux } from "../avancement";
 import type { Avancement, AvancementProgramme } from "../donnees";
-import { formaterMontant, formaterPeriode } from "../format";
+import { formaterMontant, formaterPeriode, formaterPourcentage } from "../format";
 import type { Traducteur } from "../traduction";
 import type { EntreeRapport } from "./donnees";
 
@@ -55,7 +54,7 @@ export type DonneesRapportProgramme = {
 };
 
 const pct = (valeur: number | null | undefined): string =>
-  valeur === null || valeur === undefined ? "-" : `${arrondirTaux(Number(valeur))} %`;
+  valeur === null || valeur === undefined ? "-" : `${formaterPourcentage(Number(valeur))}`;
 
 function nomFichier(programme: string, jour: string): string {
   const propre = programme

@@ -5,6 +5,7 @@
 
 import { geometrieGraphique, type GeometrieGraphique } from "./chart-geometry";
 import type { Kpi } from "./donnees";
+import { type Langue, langueCourante } from "./langue";
 import {
   type Evaluation,
   evaluerKpi,
@@ -90,6 +91,14 @@ const SAISIES_DEMO: Record<string, { date: string; valeur: number }[]> = {
 
 export type KpiDemo = { kpi: Kpi; evaluation: Evaluation; serie: PointSerie[] };
 
+/** Noms et unités des indicateurs de démonstration en anglais (les valeurs et les calculs sont les mêmes). */
+const TEXTES_DEMO_EN: Record<string, Pick<Kpi, "nom" | "unite">> = {
+  d1: { nom: "Rehabilitated boreholes", unite: "boreholes" },
+  d2: { nom: "Households with access to drinking water", unite: "%" },
+  d3: { nom: "People reached by hygiene awareness", unite: "people" },
+  d4: { nom: "Household latrines built", unite: "latrines" },
+};
+
 export const INDICATEURS_DEMO: KpiDemo[] = KPIS_DEMO.map((kpi) => {
   const saisies = SAISIES_DEMO[kpi.id]!;
   return {
@@ -103,11 +112,21 @@ export const INDICATEURS_DEMO: KpiDemo[] = KPIS_DEMO.map((kpi) => {
   };
 });
 
+const INDICATEURS_DEMO_EN: KpiDemo[] = INDICATEURS_DEMO.map((d) => ({
+  ...d,
+  kpi: { ...d.kpi, ...TEXTES_DEMO_EN[d.kpi.id] },
+}));
+
+/** Indicateurs de démonstration dans la langue affichée. */
+export function indicateursDemo(langue: Langue = langueCourante()): KpiDemo[] {
+  return langue === "en" ? INDICATEURS_DEMO_EN : INDICATEURS_DEMO;
+}
+
 export const LARGEUR_COURBE = 560;
 export const HAUTEUR_COURBE = 190;
 
 /** Tracés du graphique d'évolution du premier indicateur, calculés par la géométrie partagée avec le PDF. */
-export function courbeDemo(): GeometrieGraphique & { etiquettesX: string[]; etiquettesY: string[] } {
+export function courbeDemo(locale = "fr-FR"): GeometrieGraphique & { etiquettesX: string[]; etiquettesY: string[] } {
   const { kpi, serie } = INDICATEURS_DEMO[0]!;
   const debut = numeroJour(PROJET_DEMO.date_debut);
   const fin = numeroJour(PROJET_DEMO.date_fin);
@@ -125,7 +144,7 @@ export function courbeDemo(): GeometrieGraphique & { etiquettesX: string[]; etiq
       { x: fin, valeur: attendue(fin) },
     ],
   });
-  const mois = new Intl.DateTimeFormat("fr-FR", { month: "short", timeZone: "UTC" });
+  const mois = new Intl.DateTimeFormat(locale, { month: "short", timeZone: "UTC" });
   return {
     ...geometrie,
     etiquettesX: geometrie.axeX.map((t) => mois.format(new Date(isoDepuisJour(t.jour)))),

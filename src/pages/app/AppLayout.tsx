@@ -14,6 +14,7 @@ import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from 
 import { Skeleton } from "~/components/ui/skeleton";
 import { ContexteOrgProvider, useOrg, useRequeteContexteOrg } from "~/hooks/useContexteOrg";
 import { FileSaisiesProvider } from "~/hooks/useFileSaisies";
+import { useLangueProfil } from "~/hooks/useLangueProfil";
 import { useNettoyageFichiers } from "~/hooks/useNettoyageFichiers";
 import { useAuth } from "~/lib/auth";
 import { enregistrerServiceWorker } from "~/lib/hors-ligne/service-worker";
@@ -54,6 +55,7 @@ function AppAvecOrganisation() {
 
 function Coquille() {
   const org = useOrg();
+  useLangueProfil(org.profil);
   // Une visite guidée par personne : chaque page se présente à sa première ouverture.
   return (
     <VisiteProvider utilisateurId={org.profil.id}>

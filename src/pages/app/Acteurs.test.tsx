@@ -27,6 +27,7 @@ function monter(role: "admin" | "editeur" | "lecteur" = "editeur", essaiFini = f
     nom: "A",
     email: "a@exemple.test",
     telephone: null,
+    langue: "fr" as const,
   });
   return render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>

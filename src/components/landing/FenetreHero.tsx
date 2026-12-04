@@ -3,8 +3,8 @@ import { Sparkline } from "~/components/app/kpi/Sparkline";
 import { StatutKpiBadge } from "~/components/app/kpi/StatutKpiBadge";
 import { CadreNavigateur } from "~/components/landing/CadreNavigateur";
 import { CourbeDemo } from "~/components/landing/CourbeDemo";
-import { INDICATEURS_DEMO } from "~/lib/demo-landing";
-import { formaterNombre, formaterValeur } from "~/lib/format";
+import { indicateursDemo } from "~/lib/demo-landing";
+import { espacePourcent, formaterNombre, formaterValeur } from "~/lib/format";
 
 /**
  * Maquette du hero : quatre cartes d'indicateurs et la courbe d'évolution, avec les composants de l'application
@@ -20,12 +20,12 @@ export function FenetreHero() {
         className="lg:[transform:rotateY(-7deg)_rotateX(3deg)]"
       >
         <ul className="grid grid-cols-2 gap-3">
-          {INDICATEURS_DEMO.map(({ kpi, evaluation, serie }) => (
+          {indicateursDemo().map(({ kpi, evaluation, serie }) => (
             <li key={kpi.id} className="flex flex-col gap-2 rounded-2xl bg-sand p-3.5">
               <p className="line-clamp-2 min-h-8 text-xs leading-snug font-bold text-navy">{kpi.nom}</p>
               <p className="font-mono text-2xl font-semibold text-navy tabular">
                 <span data-compteur={evaluation.valeur ?? 0}>{formaterNombre(evaluation.valeur ?? 0)}</span>
-                {kpi.unite === "%" && <span className="ml-0.5 text-base">&nbsp;%</span>}
+                {kpi.unite === "%" && <span className="ml-0.5 text-base">{espacePourcent()}%</span>}
               </p>
               <p className="-mt-1 text-[0.7rem] text-muted-foreground">
                 {t("kpi.carte.cible", { cible: formaterValeur(kpi.cible, kpi.unite) })}

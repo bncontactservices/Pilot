@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { BadgeStatutTravail } from "~/components/app/BadgeStatutTravail";
 import { enRetard } from "~/lib/avancement";
 import type { ActivitePta } from "~/lib/donnees-se";
-import { formaterDate } from "~/lib/format";
+import { formaterDate, formaterPourcentage } from "~/lib/format";
 import { moisFiscaux, periodeActivite, positionDansAnnee, positionDuJour } from "~/lib/pta";
 import { cn } from "~/lib/utils";
 
@@ -92,7 +92,8 @@ export function CalendrierPta({
                   <span className="font-mono text-xs text-muted-foreground tabular">{resume}</span>
                   <BadgeStatutTravail statut={activite.statut} enRetard={retard} />
                   <span className="text-xs text-muted-foreground">
-                    {activite.responsable ?? t("pta.sans_responsable")} · {Math.round(activite.pct_realisation)} %
+                    {activite.responsable ?? t("pta.sans_responsable")} ·{" "}
+                    {formaterPourcentage(activite.pct_realisation)}
                   </span>
                 </div>
                 <div className="relative" aria-hidden>

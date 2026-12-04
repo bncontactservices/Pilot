@@ -1,25 +1,26 @@
 import { ChevronLeft, ChevronRight, Expand } from "lucide-react";
 import { type PointerEvent as EvenementPointeur, useCallback, useEffect, useRef, useState } from "react";
-import { DIAPOS, TITRES_DIAPOS } from "~/components/deck/Diapos";
+import { useTranslation } from "react-i18next";
+import { DIAPOS, titresDiapos } from "~/components/deck/Diapos";
 import { NOMBRE_DIAPOS } from "~/components/deck/Diapo";
+import { textesDeck } from "~/components/deck/textes";
+import { SelecteurLangue } from "~/components/ui/SelecteurLangue";
 import { chargerGsap, mouvementAutorise } from "~/lib/animation";
 import { destinataire } from "~/lib/deck";
+import { localeIntl } from "~/lib/format";
 import { cn } from "~/lib/utils";
 
 export const meta = () => [
-  { title: "Pilot M&E - Présentation" },
+  { title: textesDeck().page.titre },
   { name: "robots", content: "noindex, nofollow" },
-  {
-    name: "description",
-    content:
-      "Présentation de Pilot M&E : le suivi-évaluation de vos projets, du cadre logique au rapport du bailleur, comment démarrer et l'offre.",
-  },
+  { name: "description", content: textesDeck().page.description },
 ];
 
 const DERNIERE = NOMBRE_DIAPOS - 1;
 const borner = (n: number) => Math.max(0, Math.min(DERNIERE, n));
 const depuisHash = () => borner((Number.parseInt(window.location.hash.slice(1), 10) || 1) - 1);
-const DATE = new Intl.DateTimeFormat("fr-FR", { month: "long", year: "numeric" }).format(new Date());
+/** Mois et année du jour, dans la langue affichée (« décembre 2026 », « December 2026 »). */
+const dateDuJour = () => new Intl.DateTimeFormat(localeIntl(), { month: "long", year: "numeric" }).format(new Date());
 
 type Gsap = Awaited<ReturnType<typeof chargerGsap>>["gsap"];
 type Chronologie = ReturnType<Gsap["timeline"]>;
@@ -38,6 +39,8 @@ function construire(gsap: Gsap, diapo: HTMLElement): Chronologie {
 }
 
 export default function Deck() {
+  useTranslation(); // nouveau rendu au changement de langue : toutes les diapositives suivent
+  const x = textesDeck().page;
   const [actif, setActif] = useState(depuisHash);
   const [pour] = useState(() => destinataire(window.location.search));
   const scene = useRef<HTMLDivElement>(null);
@@ -158,10 +161,10 @@ export default function Deck() {
   return (
     <div className="deck bruit relative grid min-h-dvh place-items-center bg-[#050f1d] print:block print:min-h-0 print:bg-transparent">
       <header className="contents">
-        <h1 className="sr-only">Pilot M&amp;E - présentation</h1>
+        <h1 className="sr-only">{x.titreLu}</h1>
         <div
           role="progressbar"
-          aria-label="Progression de la présentation"
+          aria-label={x.progression}
           aria-valuemin={1}
           aria-valuemax={NOMBRE_DIAPOS}
           aria-valuenow={actif + 1}
@@ -169,7 +172,7 @@ export default function Deck() {
           style={{ width: `${((actif + 1) / NOMBRE_DIAPOS) * 100}%` }}
         />
         <p className="sr-only" aria-live="polite">
-          Diapositive {actif + 1} sur {NOMBRE_DIAPOS} : {TITRES_DIAPOS[actif]}
+          {x.annonce(actif + 1, NOMBRE_DIAPOS, titresDiapos()[actif]!)}
         </p>
       </header>
 
@@ -182,17 +185,17 @@ export default function Deck() {
         style={{ touchAction: "pan-y" }}
       >
         {DIAPOS.map((Diapo, i) => (
-          <Diapo key={i} actif={i === actif} date={DATE} pour={pour} />
+          <Diapo key={i} actif={i === actif} date={dateDuJour()} pour={pour} />
         ))}
       </main>
 
       <nav
-        aria-label="Navigation de la présentation"
+        aria-label={x.navigation}
         className="fixed right-[1rem] bottom-[1rem] z-50 flex items-center gap-[0.4rem] rounded-full bg-black/55 p-[0.3rem] text-white backdrop-blur print:hidden"
       >
         <button
           type="button"
-          aria-label="Diapositive précédente"
+          aria-label={x.precedente}
           onClick={() => aller(actif - 1)}
           disabled={actif === 0}
           className="grid size-[2.2rem] place-items-center rounded-full hover:bg-white/15 disabled:opacity-40"
@@ -204,7 +207,7 @@ export default function Deck() {
         </span>
         <button
           type="button"
-          aria-label="Diapositive suivante"
+          aria-label={x.suivante}
           onClick={() => aller(actif + 1)}
           disabled={actif === DERNIERE}
           className="grid size-[2.2rem] place-items-center rounded-full hover:bg-white/15 disabled:opacity-40"
@@ -213,7 +216,7 @@ export default function Deck() {
         </button>
         <button
           type="button"
-          aria-label="Plein écran"
+          aria-label={x.pleinEcran}
           onClick={() =>
             document.fullscreenElement
               ? void document.exitFullscreen()
@@ -223,6 +226,7 @@ export default function Deck() {
         >
           <Expand className="size-[1.1rem]" aria-hidden />
         </button>
+        <SelecteurLangue ton="sombre" className="ml-[0.2rem]" />
       </nav>
     </div>
   );

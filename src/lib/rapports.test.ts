@@ -140,6 +140,24 @@ describe("passage planifié", () => {
     expect(c.base.marquer).toHaveBeenCalledWith("u1", true);
   });
 
+  it("rédige chaque rapport dans la langue du profil de son destinataire, le français à défaut", async () => {
+    const mixte = creer({
+      reserver: vi.fn(async () => [
+        abonne({ user_id: "a", langue: "en" }),
+        abonne({ user_id: "b", email: "b@exemple.org", langue: "fr" }),
+        abonne({ user_id: "c", email: "c@exemple.org", langue: null }),
+        abonne({ user_id: "d", email: "d@exemple.org", langue: "de" }),
+      ]),
+    });
+    await cron(mixte.deps);
+    const sujets = Object.fromEntries(
+      mixte.envoyes.map((e) => [String((e.corps.to as string[])[0]), String(e.corps.subject)]),
+    );
+    expect(sujets["awa@exemple.org"]).toBe("Weekly monitoring report - ONG Eau · 30 November 2026");
+    for (const adresse of ["b@exemple.org", "c@exemple.org", "d@exemple.org"])
+      expect(sujets[adresse]).toBe("Rapport de suivi hebdomadaire - ONG Eau · 30 novembre 2026");
+  });
+
   it("pose une clé d'idempotence par membre et par jour : un nouvel essai le même jour ne double pas le message", async () => {
     await cron(c.deps);
     expect(c.envoyes[0]!.entetes["Idempotency-Key"]).toBe("rapport-u1-2026-11-30");
@@ -235,6 +253,13 @@ describe("exemple à la demande d'un membre", () => {
     expect(c.envoyes[0]!.corps.to).toEqual(["awa@exemple.org"]);
     expect(String(c.envoyes[0]!.corps.subject)).toBe("Exemple de rapport de suivi - ONG Eau");
     expect(c.base.contenu).toHaveBeenCalledWith("o1");
+  });
+
+  it("envoie l'exemple dans la langue du profil du membre", async () => {
+    const c = creer({ membre: vi.fn(async () => ({ orgId: "o1", nom: "Awa", langue: "en" })) });
+    await exemple(c.deps);
+    expect(String(c.envoyes[0]!.corps.subject)).toBe("Sample monitoring report - ONG Eau");
+    expect(String(c.envoyes[0]!.corps.text)).toContain("Hello Awa,");
   });
 
   it("n'envoie qu'un message par membre et par tranche de cinq minutes (même clé d'idempotence)", async () => {

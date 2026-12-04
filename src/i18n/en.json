@@ -1,1 +1,2609 @@
-{}
+{
+  "marque": {
+    "titre_defaut": "Pilot M&E - Steer your projects with reliable data",
+    "description": "Pilot M&E makes monitoring and evaluation simple for NGOs, SMEs and donor-funded projects in West Africa: indicators, data entries and reports in one place."
+  },
+  "commun": {
+    "accueil": "Home",
+    "annuler": "Cancel",
+    "chargement": "Loading…",
+    "enregistrer": "Save",
+    "facultatif": "optional",
+    "fermer": "Close",
+    "plus_tard": "Later",
+    "reessayer": "Try again",
+    "supprimer": "Delete",
+    "accueil_logo": "Pilot M&E, back to home"
+  },
+  "accueil": {
+    "surtitre": "Monitoring & evaluation · West Africa",
+    "titre_debut": "Steer your projects with",
+    "titre_mot": "reliable",
+    "titre_fin": " data, in real time.",
+    "sous_titre": "Pilot M&E brings your indicators, data entries and reports together in one place, for your team and for your donors.",
+    "essai": "Start the {{jours}}-day trial",
+    "connexion": "Sign in"
+  },
+  "nav": {
+    "principale": "Main navigation",
+    "accueil_app": "Pilot M&E, back to projects",
+    "aller_contenu": "Skip to content",
+    "ouvrir_menu": "Open the menu",
+    "description_menu": "Your organisation’s projects, programmes, stakeholders, team and settings.",
+    "projets": "Projects",
+    "programmes": "Programmes",
+    "equipe": "Team",
+    "parametres": "Settings",
+    "acteurs": "Stakeholders",
+    "localites": "Locations"
+  },
+  "auth": {
+    "non_configure": "Supabase is not configured on this machine yet: the forms are displayed, but sign-up and sign-in will only work once VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY are set (see the README).",
+    "deconnexion": "Sign out",
+    "renvoyer_confirmation": "Resend the confirmation email",
+    "confirmation_renvoyee": "Email sent again",
+    "champs": {
+      "nom": "Your name",
+      "organisation": "Name of your organisation",
+      "organisation_aide": "NGO, company or project: you can change it later.",
+      "email": "Email address",
+      "mot_de_passe": "Password",
+      "mot_de_passe_aide": "At least 10 characters, with at least one letter and one digit.",
+      "nouveau_mot_de_passe": "New password",
+      "confirmation": "Confirm the password"
+    },
+    "validation": {
+      "email": "Enter a valid email address, for example name@organisation.org.",
+      "mot_de_passe_requis": "Enter your password.",
+      "mot_de_passe_longueur": "The password must be at least 10 characters long.",
+      "mot_de_passe_lettre": "Add at least one letter.",
+      "mot_de_passe_chiffre": "Add at least one digit.",
+      "confirmation": "The two passwords do not match.",
+      "nom": "Enter your name (at least 2 characters).",
+      "organisation": "Enter the name of the organisation (at least 2 characters).",
+      "trop_long": "This text is too long.",
+      "acceptation": "Tick the box to accept the terms of use and the privacy policy."
+    },
+    "marque": {
+      "surtitre": "Monitoring & evaluation · West Africa",
+      "titre_debut": "Steer your projects with",
+      "titre_mot": "reliable",
+      "titre_fin": " data, in real time.",
+      "position": "Where we stand",
+      "ecart": "The gap with the target",
+      "action": "What to do now",
+      "citation": "Every indicator answers these three questions, so you can decide without waiting for the next report."
+    },
+    "connexion": {
+      "meta": "Sign in - Pilot M&E",
+      "titre": "Welcome back",
+      "sous_titre": "Sign in to find your projects and indicators.",
+      "oubli": "Forgot your password?",
+      "action": "Sign in",
+      "pas_de_compte": "No account yet?",
+      "vers_inscription": "Start the free trial"
+    },
+    "inscription": {
+      "meta": "Create an account - Pilot M&E",
+      "titre": "Create your workspace",
+      "sous_titre": "Free {{jours}}-day trial, no credit card, with every feature of the Pro plan.",
+      "invitation_badge": "Invitation",
+      "rejoindre": "Join {{organisation}}",
+      "invitation_email": "Create your account with the address that received the invitation ({{email}}).",
+      "invitation_invalide": "This invitation link has expired or has already been used. Ask the administrator for a new link, or create your own workspace below.",
+      "action": "Create my workspace",
+      "action_invitation": "Join the organisation",
+      "acceptation_debut": "I have read and accept the",
+      "acceptation_conditions": "terms of use",
+      "acceptation_et": "and the",
+      "acceptation_confidentialite": "privacy policy",
+      "acceptation_onglet": "(both pages open in a new tab)",
+      "deja_compte": "Already have an account?",
+      "vers_connexion": "Sign in"
+    },
+    "verifier": {
+      "titre": "Check your inbox",
+      "texte": "We sent a confirmation link to {{email}}. Open it to activate your account.",
+      "astuce": "Nothing after a few minutes? Look in your spam folder, then resend the email."
+    },
+    "oubli": {
+      "meta": "Forgotten password - Pilot M&E",
+      "titre": "Forgotten password",
+      "sous_titre": "Enter your email address: we will send you a link to choose a new one.",
+      "action": "Send the link",
+      "retour": "Back to sign-in",
+      "envoye_titre": "Link sent",
+      "envoye_texte": "If an account exists for {{email}}, a reset link has just been sent to it. It is valid for one hour."
+    },
+    "reinitialiser": {
+      "meta": "New password - Pilot M&E",
+      "titre": "Choose a new password",
+      "sous_titre": "You will be signed in as soon as it is saved.",
+      "action": "Save the password",
+      "succes": "Password changed.",
+      "lien_invalide_titre": "Invalid or expired link",
+      "lien_invalide_texte": "This reset link no longer works. Ask for a new one: it will arrive in a few moments.",
+      "nouveau_lien": "Get a new link"
+    }
+  },
+  "app": {
+    "sans_organisation": {
+      "titre": "No organisation",
+      "texte": "Your account is not linked to any organisation, for example because an administrator removed you from the team. Ask them for a new invitation."
+    }
+  },
+  "roles": {
+    "admin": "Administrator",
+    "editeur": "Editor",
+    "lecteur": "Viewer",
+    "descriptions": {
+      "admin": "Administrator: manages the team and the settings, and can delete projects.",
+      "editeur": "Editor: creates and edits projects, indicators and data entries.",
+      "lecteur": "Viewer: views and exports, without changing anything."
+    }
+  },
+  "plans": {
+    "essai": "Trial",
+    "starter": "Starter",
+    "pro": "Pro",
+    "enterprise": "Enterprise"
+  },
+  "essai": {
+    "fin_aujourdhui": "Your trial ends today.",
+    "fin_dans_one": "Your trial ends tomorrow ({{date}}).",
+    "fin_dans_other": "Your trial ends in {{count}} days ({{date}}).",
+    "jours_court_one": "{{count}} day left",
+    "jours_court_other": "{{count}} days left",
+    "termine": "Your trial has ended: your data can still be viewed and exported. Activate a plan to resume data entry.",
+    "termine_court": "trial ended",
+    "activer": "Activate a plan",
+    "message_contact": "Hello, I would like to activate a Pilot M&E plan for {{organisation}}.",
+    "sujet_email": "Plan activation - {{organisation}}",
+    "payer_en_ligne": "Pay online"
+  },
+  "limite": {
+    "titre": "Your plan limit has been reached",
+    "projects": "The {{plan}} plan includes {{limite}} project(s). To create more, move to a higher plan.",
+    "kpis": "The {{plan}} plan includes {{limite}} indicators per project. To track more, move to a higher plan.",
+    "users": "The {{plan}} plan includes {{limite}} user(s), pending invitations included. To grow the team, move to a higher plan.",
+    "inclus_pro": "{{projets}} projects, {{kpis}} indicators per project, {{utilisateurs}} users.",
+    "inclus_enterprise": "Unlimited projects, indicators and users, dedicated support.",
+    "facturation": "Activation is done with our team, by bank transfer: your data is kept.",
+    "whatsapp": "Write on WhatsApp",
+    "email": "Write to the team",
+    "message_whatsapp": "Hello, I would like to move to a higher plan for {{organisation}} (current plan: {{plan}}).",
+    "sujet_email": "Plan change - {{organisation}}"
+  },
+  "etats": {
+    "erreur_titre": "Loading failed",
+    "erreur_code": "Error",
+    "erreur_page_titre": "This page ran into a problem",
+    "erreur_page_texte": "Nothing is lost: your data is saved. Reload the page or go back to the home page.",
+    "introuvable_meta": "Page not found - Pilot M&E",
+    "introuvable_titre": "Page not found",
+    "introuvable_texte": "This address does not match any page. The link may be incomplete.",
+    "vers_app": "My projects"
+  },
+  "projets": {
+    "meta": "Projects - Pilot M&E",
+    "titre": "Projects",
+    "nouveau": "New project",
+    "quota_one": "{{count}} project out of {{limite}} included in the {{plan}} plan",
+    "quota_other": "{{count}} projects out of {{limite}} included in the {{plan}} plan",
+    "quota_illimite_one": "{{count}} project",
+    "quota_illimite_other": "{{count}} projects",
+    "lecture_seule_role": "You are viewing the projects in read-only mode. An administrator can give you the editor role.",
+    "periode": "Period",
+    "sans_secteur": "Not specified",
+    "choisir_secteur": "Choose a sector",
+    "actions": "Actions for {{nom}}",
+    "vide": {
+      "titre": "No projects yet",
+      "texte": "Create your first project, or load the sample project to discover a dashboard that is already filled in.",
+      "texte_lecteur": "No project has been created in your organisation yet."
+    },
+    "exemple": {
+      "action": "Load a sample project",
+      "badge": "Sample",
+      "charge": "Sample project loaded: 8 indicators and 12 months of data entries."
+    },
+    "statuts": {
+      "non_demarre": "Not started",
+      "en_cours": "In progress",
+      "en_retard": "Behind schedule",
+      "suspendu": "Suspended",
+      "termine": "Completed",
+      "cloture": "Closed"
+    },
+    "champs": {
+      "nom": "Project name",
+      "description": "Description",
+      "date_debut": "Start date",
+      "date_fin": "End date",
+      "secteur": "Sector",
+      "statut": "Status",
+      "budget": "Budget",
+      "devise": "Currency"
+    },
+    "validation": {
+      "nom": "Give the project a name (at least 2 characters).",
+      "date": "Choose a date.",
+      "dates": "The end date must be after the start date.",
+      "budget": "Enter a positive amount, for example 25,000,000."
+    },
+    "creation": {
+      "titre": "New project",
+      "description": "Indicators are defined afterwards, inside the project.",
+      "action": "Create the project",
+      "succes": "Project “{{nom}}” created."
+    },
+    "suppression": {
+      "titre": "Delete “{{nom}}”?",
+      "texte": "The project, its indicators and all its data entries will be permanently deleted.",
+      "texte_exemple": "The sample project and its demonstration data will be deleted. You can load it again later.",
+      "action": "Delete permanently",
+      "succes": "Project “{{nom}}” deleted."
+    },
+    "indicateurs_compte_one": "{{count}} indicator",
+    "indicateurs_compte_other": "{{count}} indicators"
+  },
+  "equipe": {
+    "meta": "Team - Pilot M&E",
+    "titre": "Team",
+    "quota_one": "{{count}} user out of {{limite}} included in the {{plan}} plan, pending invitations included",
+    "quota_other": "{{count}} users out of {{limite}} included in the {{plan}} plan, pending invitations included",
+    "quota_illimite_one": "{{count}} user",
+    "quota_illimite_other": "{{count}} users",
+    "lecture_non_admin": "Only administrators can invite people and change roles.",
+    "membres": {
+      "titre": "Members",
+      "description": "The people who have access to the organisation’s projects.",
+      "vous": "(you)",
+      "sans_nom": "No name",
+      "role_de": "Role of {{nom}}",
+      "role_modifie": "Role of {{nom}} changed.",
+      "retirer": "Remove from the team",
+      "retirer_de": "Remove {{nom}} from the team",
+      "retrait_titre": "Remove {{nom}}?",
+      "retrait_texte": "This person will immediately lose access to the projects of {{organisation}}. Their data entries remain in the history.",
+      "retire": "{{nom}} has been removed from the team."
+    },
+    "invitations": {
+      "titre": "Pending invitations",
+      "description": "An invitation is valid for 7 days and counts towards the user quota. Resending an invitation creates a new link and invalidates the old one.",
+      "vide": "No pending invitations.",
+      "expire_le": "expires on {{date}}",
+      "expiree": "expired",
+      "renvoyer": "Resend",
+      "renvoyee": "Invitation resent to {{email}}: a new link has been created.",
+      "revoquer": "Revoke",
+      "revoquee": "Invitation for {{email}} revoked."
+    },
+    "inviter": {
+      "titre": "Invite someone",
+      "description": "They receive an email with a link to create their account. You can also copy this link or share it on WhatsApp.",
+      "role": "Role",
+      "action": "Invite",
+      "quota_atteint": "Your plan’s user quota has been reached: revoke an invitation or move to a higher plan.",
+      "cree": "Invitation created for {{email}}.",
+      "email_envoye": "An invitation email has just been sent to {{email}}.",
+      "email_non_configure": "Email sending is not configured yet: pass this link on to the person, by WhatsApp for example.",
+      "email_echec": "The email could not be sent. Pass this link on to them, or resend the invitation in a moment.",
+      "lien": "Invitation link",
+      "copier": "Copy the link",
+      "lien_copie": "Link copied.",
+      "copie_impossible": "Copying failed: select the link and copy it manually.",
+      "whatsapp": "Share on WhatsApp",
+      "message_whatsapp": "Hello, I am inviting you to join {{organisation}} on Pilot M&E to follow our projects. Create your account here: {{lien}}"
+    }
+  },
+  "parametres": {
+    "meta": "Settings - Pilot M&E",
+    "titre": "Settings",
+    "description": "Your organisation, your plan and your profile.",
+    "enregistre": "Changes saved.",
+    "organisation": {
+      "titre": "Organisation",
+      "description": "This information appears on the reports.",
+      "lecture_seule": "Only an administrator can change this information.",
+      "nom": "Name of the organisation",
+      "pays": "Country",
+      "devise": "Default currency for projects"
+    },
+    "plan": {
+      "titre": "Plan",
+      "actif": "Your plan is active.",
+      "essai_jusquau": "Trial until {{date}}, with the limits of the Pro plan.",
+      "essai_termine": "Trial ended on {{date}}: the organisation is read-only.",
+      "projets": "Projects",
+      "kpis": "Indicators per project",
+      "utilisateurs": "Users",
+      "illimite": "∞",
+      "souhaite": "Plan chosen at sign-up: {{plan}}.",
+      "en_ligne": "Your plan is managed by the online subscription below. To pay by bank transfer, write to our team."
+    },
+    "profil": {
+      "titre": "Profile",
+      "description": "Your name appears in the team and in the data entry history.",
+      "telephone": "Phone",
+      "telephone_aide": "Useful for being reached on WhatsApp. International format recommended.",
+      "telephone_invalide": "Enter a valid number, for example +221 77 000 00 00."
+    },
+    "compte": {
+      "titre": "Account",
+      "description": "Signed in as {{email}}."
+    },
+    "se": {
+      "titre": "Monitoring & evaluation",
+      "description": "These settings apply to all the organisation’s projects.",
+      "lecture_seule": "Only an administrator can change these settings.",
+      "seuil_vert": "Green threshold (in %)",
+      "seuil_vert_aide": "An indicator is “on track” from this level of the expected trajectory.",
+      "seuil_ambre": "Amber threshold (in %)",
+      "seuil_ambre_aide": "Between the two thresholds: watch. Below: behind schedule.",
+      "seuils_invalides": "The amber threshold must be above 0 and below the green threshold, which cannot exceed 100.",
+      "frequence": "Default data entry frequency",
+      "frequence_aide": "Suggested when an indicator is created.",
+      "mois_fiscal": "Start of the fiscal year",
+      "mois_fiscal_aide": "Annual work plans start in this month.",
+      "unites": "Custom units",
+      "unites_aide": "Separated by commas, 40 characters at most each, 30 units at most. They are suggested when an indicator is created.",
+      "unites_invalides": "30 units at most, 40 characters each.",
+      "devise_note": "The default currency is set in the “Organisation” card.",
+      "unites_exemple": "boreholes, committees, households"
+    },
+    "logo": {
+      "titre": "Organisation logo",
+      "description": "It appears at the top of your PDF reports. PNG, JPEG or WebP, 1 MB at most.",
+      "lecture_seule": "Only administrators can change the logo.",
+      "aucun": "No logo: the organisation’s name is used in the reports.",
+      "alt": "Logo of {{nom}}",
+      "choisir": "Choose a logo",
+      "remplacer": "Replace the logo",
+      "retirer": "Remove the logo",
+      "enregistre": "Logo saved.",
+      "retire": "Logo removed.",
+      "erreur_type": "Unsupported format: use a PNG, a JPEG or a WebP.",
+      "erreur_taille": "This file is larger than 1 MB."
+    }
+  },
+  "pays": {
+    "SN": "Senegal",
+    "CI": "Côte d’Ivoire",
+    "ML": "Mali",
+    "BF": "Burkina Faso",
+    "NE": "Niger",
+    "GN": "Guinea",
+    "TG": "Togo",
+    "BJ": "Benin",
+    "CM": "Cameroon",
+    "MR": "Mauritania",
+    "GM": "The Gambia",
+    "GW": "Guinea-Bissau",
+    "CV": "Cabo Verde",
+    "FR": "France"
+  },
+  "legal": {
+    "mentions": "Legal notice",
+    "mentions_meta": "Legal notice - Pilot M&E",
+    "confidentialite": "Privacy policy",
+    "confidentialite_meta": "Privacy policy - Pilot M&E",
+    "conditions": "Terms of use",
+    "conditions_meta": "General terms of use - Pilot M&E",
+    "conditions_titre": "General terms of use"
+  },
+  "erreurs": {
+    "reseau": "Unable to connect. Check your network, then try again.",
+    "configuration": "The service is not configured on this machine (Supabase variables missing).",
+    "inconnue": "An unexpected error occurred. Try again in a moment.",
+    "doublon": "This item already exists.",
+    "donnees_invalides": "Some values are not accepted. Check the form.",
+    "acces_refuse": "Your role does not allow this action.",
+    "ACCES_REFUSE": "Your role does not allow this action.",
+    "NON_AUTHENTIFIE": "Your session has expired. Sign in again.",
+    "INVITATION_IMPOSSIBLE": "The invitation could not be created. Try again in a moment.",
+    "EMAIL_INVALIDE": "This email address is not valid.",
+    "ESSAI_EXPIRE": "The trial has ended: the organisation is read-only. Activate a plan to resume data entry.",
+    "DEMO_READONLY": "The sample project cannot be edited, but you can enter values in it or delete it.",
+    "DEMO_EXISTE": "The sample project is already loaded.",
+    "KPI_EPINGLES_MAX": "At most four indicators can be pinned to the dashboard.",
+    "DERNIER_ADMIN": "The organisation must keep at least one administrator. First appoint another administrator.",
+    "PROJET_INTROUVABLE": "This project no longer exists or is not accessible to you.",
+    "KPI_INTROUVABLE": "This indicator no longer exists or is not accessible to you.",
+    "REQUETE_INVALIDE": "The request could not be understood. Reload the page, then try again.",
+    "INVITATION_RECENTE": "An invitation has just been sent to this address. Wait two minutes before resending it.",
+    "TROP_D_INVITATIONS": "Too many invitations sent for this address or this organisation. Try again later.",
+    "DEJA_MEMBRE": "This person is already part of the team.",
+    "IMPORT_INVALIDE": "A batch of rows could not be read by the server. Check the file, then try again.",
+    "IMPORT_LOT_TROP_GRAND": "A batch exceeds the allowed size. Try again with a smaller file.",
+    "CADRE_PARENT_INVALIDE": "This row must be attached to a row of the level above, in the same project.",
+    "RATTACHEMENT_INVALIDE": "The selected item does not belong to this project or is not of the right type.",
+    "PROGRAMME_INTROUVABLE": "This programme no longer exists or is not accessible to you.",
+    "ETIQUETTES_MAX": "A project can carry ten tags at most.",
+    "DOCUMENT_CHEMIN_INVALIDE": "The location of this file is not valid. Try uploading it again.",
+    "stockage_trop_gros": "This file exceeds the allowed size (20 MB). Make it smaller, then try again.",
+    "stockage_type": "This file type is not accepted. Choose a PDF, an image, an Office document, a CSV, a text file or a zip archive.",
+    "stockage_refuse": "The upload was refused: your role is read-only, or the trial has ended.",
+    "PLAN_LIMIT": {
+      "projects": "Project limit reached for your plan.",
+      "kpis": "Indicator limit reached for this project.",
+      "users": "User limit reached for your plan."
+    },
+    "auth": {
+      "identifiants": "Incorrect email address or password.",
+      "non_confirme": "Your email address is not confirmed yet. Open the link you received by email.",
+      "existe": "An account already exists with this address. Sign in or reset the password.",
+      "mot_de_passe_faible": "Password too weak or already exposed in a data leak: at least 10 characters, with letters and digits.",
+      "meme_mot_de_passe": "Choose a password different from the current one.",
+      "trop_de_tentatives": "Too many attempts. Wait a few minutes before trying again.",
+      "inscription_fermee": "Sign-ups are temporarily closed.",
+      "lien_expire": "This link has expired. Ask for a new one."
+    },
+    "element_utilise": "This item is used elsewhere and cannot be deleted. First delete what is attached to it (for example the expenses of a budget line).",
+    "LOCALITE_EXISTE": "This location already exists in the platform’s reference list: choose it rather than creating another one.",
+    "LOCALITE_PARENT_INVALIDE": "The parent location no longer exists or is not accessible to you.",
+    "LOCALITE_NIVEAU_INVALIDE": "The level must be finer than that of the parent location.",
+    "LOCALITE_INTROUVABLE": "This location no longer exists or is not accessible to you.",
+    "LOCALITE_HORS_PROJET": "This location is not an intervention area of the project. Add it to its areas first.",
+    "PAIEMENT_NON_CONFIGURE": "Online payment is not configured yet. Contact the team to activate a plan.",
+    "PAIEMENT_INDISPONIBLE": "The payment service is not responding. Try again in a moment; nothing has been charged.",
+    "ABONNEMENT_EXISTE": "A subscription is already active: use “Manage the subscription” to change it.",
+    "ABONNEMENT_INTROUVABLE": "No online subscription is linked to this organisation.",
+    "PLAN_ENTERPRISE": "Your Enterprise plan is managed by the team: online payment does not apply.",
+    "PORTAIL_NON_CONFIGURE": "The subscription management portal is not set up yet. Contact the team.",
+    "RAPPORTS_NON_CONFIGURES": "Sending reports by email is not set up yet. Contact the team.",
+    "RAPPORTS_INDISPONIBLES": "Sending reports is temporarily unavailable. Try again in a moment.",
+    "ENVOI_IMPOSSIBLE": "The message could not be sent. Try again in a moment.",
+    "ADRESSE_ABSENTE": "Your account has no email address: the report cannot be sent."
+  },
+  "avancement": {
+    "titre": "Progress",
+    "resultats": "Results",
+    "physique": "Physical",
+    "financier": "Financial",
+    "aucune_donnee": "No data",
+    "aucune_activite": "No planned activities",
+    "resultats_aide": "Average achievement of targets for indicators that have entries.",
+    "physique_aide": "Average completion of the annual work plan activities, excluding cancelled activities.",
+    "financier_aide": "Spending compared with the planned budget; above 100%, the budget is exceeded.",
+    "activites_one": "{{realisees}} of {{count}} activity completed",
+    "activites_other": "{{realisees}} of {{count}} activities completed",
+    "depasse": "Over budget",
+    "aucun_budget": "No budget set"
+  },
+  "programmes": {
+    "meta": "Programmes - Pilot M&E",
+    "titre": "Programmes",
+    "description": "Group your projects by programme to track their consolidated progress.",
+    "nouveau": "New programme",
+    "vide": {
+      "titre": "No programmes yet",
+      "texte": "A programme groups several projects from the same donor or the same strategy. Create one, then link your projects to it.",
+      "texte_lecteur": "No programme has been created in this organisation yet."
+    },
+    "projets_compte_one": "{{count}} project",
+    "projets_compte_other": "{{count}} projects",
+    "periode_libre": "Period not specified",
+    "champs": {
+      "nom": "Programme name",
+      "description": "Description",
+      "date_debut": "Start",
+      "date_fin": "End"
+    },
+    "validation": {
+      "nom": "Enter a name of at least 2 characters.",
+      "dates": "The end must be on or after the start."
+    },
+    "creation": {
+      "titre": "New programme",
+      "description": "You can link projects to it from their page.",
+      "action": "Create programme",
+      "succes": "Programme “{{nom}}” created."
+    },
+    "modification": {
+      "titre": "Edit programme",
+      "action": "Save",
+      "succes": "Programme updated."
+    },
+    "suppression": {
+      "titre": "Delete “{{nom}}”?",
+      "texte": "The programme is deleted. Its projects are not deleted: they stay in the list, without a programme.",
+      "action": "Delete programme",
+      "succes": "Programme “{{nom}}” deleted."
+    },
+    "actions": "Actions for programme {{nom}}",
+    "detail": {
+      "retour": "All programmes",
+      "introuvable_titre": "Programme not found",
+      "introuvable_texte": "This programme no longer exists or you do not have access to it.",
+      "projets": "Programme projects",
+      "projets_vide_titre": "No projects in this programme",
+      "projets_vide_texte": "Open a project and choose this programme in its header to link it.",
+      "consolide": "Consolidated progress",
+      "consolide_aide": "Simple average of the rates of the programme’s projects that have one.",
+      "projets_avec_taux_one": "{{avec}} of {{count}} project has data",
+      "projets_avec_taux_other": "{{avec}} of {{count}} projects have data",
+      "projets_avec_budget_one": "{{count}} project out of {{total}} has a budget set.",
+      "projets_avec_budget_other": "{{count}} projects out of {{total}} have a budget set.",
+      "projets_depassement_one": "{{count}} project is over budget.",
+      "projets_depassement_other": "{{count}} projects are over budget."
+    },
+    "champ_projet": "Programme",
+    "aucun": "No programme",
+    "choisir": "No programme",
+    "modifie_projet": "Project programme updated."
+  },
+  "travail": {
+    "statuts": {
+      "a_faire": "To do",
+      "en_cours": "In progress",
+      "termine": "Completed",
+      "reporte": "Postponed",
+      "annule": "Cancelled"
+    },
+    "en_retard": "Late",
+    "retard_jours_one": "{{count}} day late",
+    "retard_jours_other": "{{count}} days late",
+    "lecture_seule_role": "Your role is read-only: you can view, not edit.",
+    "lecture_seule_essai": "The trial has ended: this screen can still be viewed, but changes are suspended.",
+    "confirmation_annuler": "Cancel"
+  },
+  "cadre": {
+    "meta": "Logical framework - Pilot M&E",
+    "titre": "Logical framework",
+    "description": "The project’s intervention logic, from the overall objective down to activities, with its indicators, means of verification and assumptions.",
+    "vues": {
+      "libelle": "Logical framework view",
+      "arbre": "Tree",
+      "matrice": "Matrix"
+    },
+    "types": {
+      "objectif_global": "Overall objective",
+      "objectif_specifique": "Specific objective",
+      "resultat": "Expected result",
+      "activite": "Activity"
+    },
+    "ajouter": {
+      "objectif_global": "Set the overall objective",
+      "objectif_specifique": "Add a specific objective",
+      "resultat": "Add a result",
+      "activite": "Add an activity"
+    },
+    "vide": {
+      "titre": "No logical framework yet",
+      "texte": "Start with the project’s overall objective, then break it down into specific objectives, expected results and activities. You will then link your indicators to them.",
+      "texte_lecteur": "This project’s logical framework has not been filled in yet."
+    },
+    "actions": {
+      "menu": "Actions for {{code}}",
+      "modifier": "Edit",
+      "supprimer": "Delete",
+      "monter": "Move up",
+      "descendre": "Move down",
+      "replier": "Collapse {{code}}",
+      "deplier": "Expand {{code}}"
+    },
+    "colonnes": {
+      "logique": "Intervention logic",
+      "indicateurs": "Indicators",
+      "moyens": "Means of verification",
+      "hypotheses": "Assumptions and risks"
+    },
+    "aucun_indicateur": "No linked indicator",
+    "non_renseigne": "Not provided",
+    "indicateurs_compte_one": "{{count}} indicator",
+    "indicateurs_compte_other": "{{count}} indicators",
+    "formulaire": {
+      "titre_creer": "New row: {{type}}",
+      "titre_modifier": "Edit {{code}}",
+      "description": "{{type}}",
+      "libelle": "Label",
+      "moyens": "Means of verification",
+      "moyens_aide": "Where and how the information is verified: reports, surveys, registers…",
+      "hypotheses": "Assumptions and risks",
+      "hypotheses_aide": "External conditions needed to move up to the next level.",
+      "rattachement": "Attached to",
+      "indicateurs": "Linked indicators",
+      "indicateurs_aide": "An indicator is linked to only one row: ticking an indicator already linked elsewhere moves it here.",
+      "indicateurs_vide": "This project has no indicators yet.",
+      "relie_a": "currently linked to {{code}}",
+      "cree": "Row added.",
+      "modifie": "Row updated.",
+      "action_creer": "Add",
+      "action_modifier": "Save",
+      "validation": {
+        "libelle": "Enter a label of 2 to 500 characters."
+      }
+    },
+    "suppression": {
+      "titre": "Delete {{code}}?",
+      "texte_seule": "This row will be deleted. The indicators linked to it are not deleted: they will simply no longer be linked to the logical framework.",
+      "texte_branche_one": "This row will be deleted along with the {{count}} row beneath it. Linked indicators are not deleted: they will no longer be linked to the logical framework.",
+      "texte_branche_other": "This row will be deleted along with the {{count}} rows beneath it. Linked indicators are not deleted: they will no longer be linked to the logical framework.",
+      "action": "Delete",
+      "succes": "Row deleted."
+    }
+  },
+  "phases": {
+    "meta": "Phases and milestones - Pilot M&E",
+    "titre": "Phases and milestones",
+    "description": "The project’s main periods, with their dated milestones and deliverables.",
+    "ajouter_phase": "Add a phase",
+    "ajouter_etape": "Add a milestone",
+    "type": {
+      "jalon": "Milestone",
+      "livrable": "Deliverable"
+    },
+    "vide": {
+      "titre": "No phases defined",
+      "texte": "Divide the project into main periods (design, start-up, implementation…), then attach your milestones and deliverables to them.",
+      "texte_lecteur": "This project’s phases have not been defined yet.",
+      "action_types": "Add the 5 standard phases"
+    },
+    "defaut": {
+      "conception": "Design",
+      "demarrage": "Start-up",
+      "mise_en_oeuvre": "Implementation",
+      "suivi_evaluation": "Monitoring and evaluation",
+      "cloture": "Closure"
+    },
+    "defaut_ajoutees": "The standard phases have been added.",
+    "chronologie": {
+      "titre": "Timeline",
+      "alt": "Timeline of the project’s phases and milestones. The details are in the lists below.",
+      "aujourdhui": "Today",
+      "sans_dates": "Phases without dates do not appear on the timeline."
+    },
+    "phase": {
+      "dates_a_preciser": "Dates to be confirmed",
+      "aucune_etape": "No milestones in this phase.",
+      "etapes_terminees_one": "{{terminees}} of {{count}} milestone completed",
+      "etapes_terminees_other": "{{terminees}} of {{count}} milestones completed",
+      "actions": "Actions for phase {{nom}}",
+      "monter": "Move phase {{nom}} up",
+      "descendre": "Move phase {{nom}} down"
+    },
+    "sans_phase": "Milestones without a phase",
+    "etape": {
+      "prevue_le": "Planned for {{date}}",
+      "atteinte_le": "Reached on {{date}}",
+      "actions": "Actions for milestone {{nom}}",
+      "statut_pour": "Status of milestone {{nom}}"
+    },
+    "formulaire_phase": {
+      "titre_creer": "New phase",
+      "titre_modifier": "Edit phase",
+      "nom": "Phase name",
+      "description": "Description",
+      "date_debut": "Start",
+      "date_fin": "End",
+      "cree": "Phase added.",
+      "modifie": "Phase updated.",
+      "action_creer": "Add phase",
+      "action_modifier": "Save",
+      "validation": {
+        "nom": "Enter a name of 2 to 120 characters.",
+        "dates": "The end must be on or after the start."
+      }
+    },
+    "formulaire_etape": {
+      "titre_creer": "New milestone",
+      "titre_modifier": "Edit milestone",
+      "nom": "Title",
+      "description": "Description",
+      "type": "Type",
+      "phase": "Phase",
+      "aucune_phase": "No phase",
+      "date_prevue": "Planned date",
+      "date_reelle": "Actual date",
+      "date_reelle_aide": "Fill in when the milestone is reached.",
+      "statut": "Status",
+      "cree": "Milestone added.",
+      "modifie": "Milestone updated.",
+      "action_creer": "Add milestone",
+      "action_modifier": "Save",
+      "validation": {
+        "nom": "Enter a title of 2 to 200 characters.",
+        "date": "Enter a valid date."
+      }
+    },
+    "suppression_phase": {
+      "titre": "Delete phase “{{nom}}”?",
+      "texte": "The phase is deleted. Its milestones and the activities attached to it are kept, without a phase.",
+      "action": "Delete phase",
+      "succes": "Phase deleted."
+    },
+    "suppression_etape": {
+      "titre": "Delete milestone “{{nom}}”?",
+      "texte": "This milestone will be permanently deleted.",
+      "action": "Delete milestone",
+      "succes": "Milestone deleted."
+    }
+  },
+  "pta": {
+    "meta": "Work plan - Pilot M&E",
+    "titre": "Annual work plan",
+    "description": "The year’s planned activities: period, person responsible, budget and progress.",
+    "annee": "Fiscal year",
+    "annee_option": "Year {{libelle}}",
+    "planifier": "Plan an activity",
+    "vues": {
+      "libelle": "Work plan view",
+      "calendrier": "Calendar",
+      "liste": "List"
+    },
+    "resume": {
+      "activites": "Activities",
+      "terminees": "Completed",
+      "avancement": "Progress for the year",
+      "budget": "Planned budget",
+      "aucune": "-"
+    },
+    "vide": {
+      "titre": "No activities planned for this year",
+      "texte": "Plan the year’s activities by quarter or by dates, with the person responsible and the budget. The project’s physical progress is calculated from them.",
+      "texte_lecteur": "No activities are planned for this fiscal year."
+    },
+    "calendrier": {
+      "alt": "Annual calendar of activities. The details are in the List view.",
+      "aujourdhui": "Today",
+      "activite_bar": "{{intitule}}: {{periode}}, {{statut}}, {{pourcent}}% done"
+    },
+    "colonnes": {
+      "activite": "Activity",
+      "responsable": "Responsible",
+      "periode": "Period",
+      "statut": "Status",
+      "avancement": "Progress",
+      "budget": "Planned budget",
+      "actions": "Actions"
+    },
+    "trimestre": "Q{{numero}}",
+    "trimestre_annee": "Q{{numero}} {{annee}}",
+    "sans_responsable": "Not specified",
+    "lien_cadre": "Logical framework: {{code}}",
+    "actions": "Actions for activity {{nom}}",
+    "statut_pour": "Status of activity {{nom}}",
+    "formulaire": {
+      "titre_creer": "New activity",
+      "titre_modifier": "Edit activity",
+      "intitule": "Title",
+      "description": "Description",
+      "annee": "Fiscal year",
+      "periode": "Implementation period",
+      "mode_trimestre": "A quarter",
+      "mode_dates": "Specific dates",
+      "trimestre": "Quarter",
+      "date_debut": "Start",
+      "date_fin": "End",
+      "responsable": "Responsible",
+      "responsable_aide": "Someone from the team or from a partner.",
+      "budget": "Planned budget ({{devise}})",
+      "statut": "Status",
+      "pourcent": "Completion (%)",
+      "pourcent_aide": "Completed = 100%, to do = 0%: the percentage follows the status.",
+      "noeud": "Logical framework activity",
+      "aucun_noeud": "None",
+      "phase": "Phase",
+      "aucune_phase": "None",
+      "cree": "Activity planned.",
+      "modifie": "Activity updated.",
+      "action_creer": "Plan activity",
+      "action_modifier": "Save",
+      "validation": {
+        "intitule": "Enter a title of 2 to 200 characters.",
+        "date": "Enter a valid date.",
+        "dates": "The end must be on or after the start.",
+        "budget": "Enter a positive amount, for example 1,500,000.",
+        "pourcent": "Enter a number between 0 and 100."
+      },
+      "composante": "Component",
+      "aucune_composante": "No component"
+    },
+    "suppression": {
+      "titre": "Delete activity “{{nom}}”?",
+      "texte": "This activity will be removed from the work plan. The achievements attached to it are kept.",
+      "action": "Delete activity",
+      "succes": "Activity deleted."
+    }
+  },
+  "prochaines": {
+    "meta": "Next steps - Pilot M&E",
+    "titre": "Next steps",
+    "description": "Short-term actions, each with a person responsible and a due date. An indicator alert can give rise to one.",
+    "ajouter": "Add a next step",
+    "vide": {
+      "titre": "No next steps",
+      "texte": "Note here what needs doing next: who, and by when. You can also create one from an indicator alert on the dashboard.",
+      "texte_lecteur": "No next steps have been noted for this project yet."
+    },
+    "resume": "Open: {{ouvertes}} · late: {{retard}}",
+    "filtre": {
+      "libelle": "Show next steps",
+      "ouvertes": "Open",
+      "terminees": "Completed",
+      "toutes": "All"
+    },
+    "filtre_vide": {
+      "ouvertes": "No open next steps: everything is up to date.",
+      "terminees": "No completed or cancelled next steps yet.",
+      "toutes": "No next steps."
+    },
+    "echeance": "Due {{date}}",
+    "sans_echeance": "No due date",
+    "depuis_indicateur": "Indicator: {{nom}}",
+    "statut_pour": "Status of next step “{{libelle}}”",
+    "actions": "Actions for next step “{{libelle}}”",
+    "suggestion": {
+      "alert": "Correct the gap on indicator “{{nom}}”",
+      "warn": "Check indicator “{{nom}}” and its latest entries"
+    },
+    "formulaire": {
+      "titre_creer": "New next step",
+      "titre_modifier": "Edit next step",
+      "description": "A short-term action, with a person responsible and a due date.",
+      "depuis_alerte": "Created from an indicator alert: adjust the text, the person responsible and the due date.",
+      "libelle": "Action to take",
+      "responsable": "Responsible",
+      "echeance": "Due date",
+      "statut": "Status",
+      "indicateur": "Related indicator",
+      "aucun_indicateur": "No indicator",
+      "action_creer": "Create next step",
+      "action_modifier": "Save",
+      "creee": "Next step created.",
+      "modifiee": "Next step updated.",
+      "validation": {
+        "libelle": "Describe the action in at least 2 characters (300 at most).",
+        "date": "Invalid date."
+      }
+    },
+    "suppression": {
+      "titre": "Delete this next step?",
+      "texte": "“{{libelle}}” will be permanently deleted.",
+      "action": "Delete next step",
+      "succes": "Next step deleted."
+    }
+  },
+  "realisations": {
+    "meta": "Achievements - Pilot M&E",
+    "titre": "Achievements",
+    "description": "What has been delivered in the field: date, quantity, place, link to the logical framework, and the attached evidence.",
+    "ajouter": "Add an achievement",
+    "vide": {
+      "titre": "No achievements recorded",
+      "texte": "Record what has been done: a rehabilitated borehole, a training session, an awareness session. Attach evidence (photo, attendance list, report).",
+      "texte_lecteur": "No achievements have been recorded for this project yet."
+    },
+    "resume_one": "{{count}} achievement, {{avecPreuve}} with evidence attached",
+    "resume_other": "{{count}} achievements, {{avecPreuve}} with evidence attached",
+    "actions": "Actions for achievement “{{titre}}”",
+    "joindre": "Attach evidence",
+    "liens": "Achievement links",
+    "activite_pta": "Work plan: {{intitule}}",
+    "preuves_aucune": "No evidence attached",
+    "preuves_one": "{{count}} piece of evidence attached",
+    "preuves_other": "{{count}} pieces of evidence attached",
+    "formulaire": {
+      "titre_creer": "New achievement",
+      "titre_modifier": "Edit achievement",
+      "description": "An observed output: what was done, when, how much and where.",
+      "date": "Date",
+      "titre": "Title",
+      "details": "Description",
+      "quantite": "Quantity",
+      "unite": "Unit",
+      "lieu": "Place",
+      "lieu_aide": "Free text (village, municipality…) to specify the place.",
+      "noeud": "Logical framework result or activity",
+      "noeud_vide": "The project’s logical framework has no results or activities yet.",
+      "aucun": "No link",
+      "pta": "Work plan activity",
+      "aucune": "None",
+      "action_creer": "Save achievement",
+      "action_modifier": "Save",
+      "creee": "Achievement recorded.",
+      "modifiee": "Achievement updated.",
+      "validation": {
+        "date": "Invalid date.",
+        "titre": "Give a title of 2 to 200 characters.",
+        "quantite": "Enter a positive number (two decimal places at most)."
+      },
+      "localite": "Location",
+      "localite_aide": "From the project’s areas of intervention. The “Place” field below lets you be more specific.",
+      "localite_aucune": "No location specified"
+    },
+    "suppression": {
+      "titre": "Delete achievement “{{titre}}”?",
+      "texte": "The achievement will be deleted. The attached evidence stays in the project documents.",
+      "action": "Delete achievement",
+      "succes": "Achievement deleted."
+    }
+  },
+  "etatsAvancement": {
+    "meta": "Progress reports - Pilot M&E",
+    "titre": "Progress reports",
+    "description": "The project’s periodic narrative: what has moved forward, what is blocked, what is at risk.",
+    "ajouter": "Write a progress report",
+    "vide": {
+      "titre": "No progress reports",
+      "texte": "Write a report at each review point: period covered, highlights, difficulties and risks. The day’s progress rates are recorded with it.",
+      "texte_lecteur": "No progress report has been written for this project yet."
+    },
+    "taux_figes_aide": "Each report keeps the results and physical rates from the day it was written: a later entry does not overwrite it.",
+    "periode": "Period: {{periode}}",
+    "redige_le": "written on {{date}}",
+    "actions": "Actions for report “{{titre}}”",
+    "rubriques": {
+      "faits": "Highlights",
+      "difficultes": "Difficulties encountered",
+      "risques": "Risks"
+    },
+    "non_renseigne": "Not provided.",
+    "formulaire": {
+      "titre_creer": "Write a progress report",
+      "titre_modifier": "Edit progress report",
+      "description": "A period, what happened, what is blocked, what is at risk.",
+      "titre_defaut": "Progress report · {{periode}}",
+      "taux_actuels": "Progress rates today",
+      "taux_aide": "These rates will be saved with the report and will not change.",
+      "taux_figes": "Rates frozen on {{date}}",
+      "titre": "Title",
+      "debut": "Start of period",
+      "fin": "End of period",
+      "realisations_periode_one": "{{count}} achievement recorded in this period.",
+      "realisations_periode_other": "{{count}} achievements recorded in this period.",
+      "faits": "Highlights",
+      "faits_aide": "Results obtained, activities carried out, important meetings.",
+      "difficultes": "Difficulties encountered",
+      "difficultes_aide": "Delays, blockages, support needed.",
+      "risques": "Risks",
+      "risques_aide": "What could jeopardise the results if nothing is done.",
+      "action_creer": "Save report",
+      "action_modifier": "Save",
+      "cree": "Progress report saved.",
+      "modifie": "Progress report updated.",
+      "validation": {
+        "titre": "Give a title of 2 to 160 characters.",
+        "date": "Invalid date.",
+        "periode": "The end of the period must be on the same day as or after the start."
+      }
+    },
+    "suppression": {
+      "titre": "Delete report “{{titre}}”?",
+      "texte": "The report and its frozen rates will be permanently deleted.",
+      "action": "Delete report",
+      "succes": "Progress report deleted."
+    }
+  },
+  "documents": {
+    "meta": "Documents - Pilot M&E",
+    "titre": "Documents",
+    "description": "The project’s reports, contracts and supporting documents, in a private space reserved for your organisation.",
+    "deposer": "Upload a document",
+    "vide": {
+      "titre": "No documents uploaded",
+      "texte": "Upload the project’s reports, contracts and supporting documents here. Only members of your organisation can access them.",
+      "texte_lecteur": "No documents have been uploaded for this project yet."
+    },
+    "resume_one": "{{count}} document · {{taille}}",
+    "resume_other": "{{count}} documents · {{taille}}",
+    "filtre": "Category",
+    "toutes_categories": "All categories",
+    "filtre_vide": "No documents in this category.",
+    "categories": {
+      "rapport": "Report",
+      "contrat": "Contract",
+      "justificatif": "Supporting document",
+      "autre": "Other"
+    },
+    "depose_le": "uploaded on {{date}}",
+    "preuve_de": "Evidence for achievement “{{titre}}”",
+    "telecharger": "Download",
+    "telecharger_pour": "Download {{nom}}",
+    "actions": "Actions for document “{{nom}}”",
+    "formulaire": {
+      "titre_deposer": "Upload a document",
+      "titre_modifier": "Edit document",
+      "description_depot": "PDF, image, Office document, CSV, text or zip: 20 MB at most.",
+      "fichier": "File",
+      "fichier_aide": "Drag a file here or choose one from your device.",
+      "choisir": "Choose a file",
+      "changer": "Change file",
+      "fichier_manquant": "Choose a file to upload.",
+      "fichier_vide": "This file is empty.",
+      "fichier_trop_gros": "This file is larger than 20 MB.",
+      "fichier_type": "This file type is not accepted (PDF, images, Office documents, CSV, text, zip).",
+      "nom": "Document name",
+      "categorie": "Category",
+      "realisation": "Evidence for achievement",
+      "aucune_realisation": "None",
+      "details": "Description",
+      "action_deposer": "Upload",
+      "action_modifier": "Save",
+      "depose": "Document uploaded.",
+      "modifie": "Document updated.",
+      "validation": {
+        "nom": "Give a name of 1 to 200 characters."
+      }
+    },
+    "suppression": {
+      "titre": "Delete “{{nom}}”?",
+      "texte": "The document and its file will be permanently deleted.",
+      "action": "Delete document",
+      "succes": "Document deleted.",
+      "fichier_restant": "Document deleted, but its file could not be removed from storage: it remains hidden and will be cleaned up later."
+    }
+  },
+  "etiquettes": {
+    "titre": "Project tags",
+    "aucune": "No tags",
+    "retirer": "Remove tag {{etiquette}}",
+    "ajouter": "Add",
+    "ajouter_libelle": "Add a tag",
+    "placeholder": "Add a tag",
+    "max": "10 tags at most.",
+    "filtre": "Tag",
+    "toutes": "All tags",
+    "validation": {
+      "vide": "Enter a tag.",
+      "longue": "A tag is 40 characters at most.",
+      "doublon": "The tag “{{etiquette}}” already exists."
+    }
+  },
+  "projet": {
+    "navigation": "Project sections",
+    "onglets": {
+      "dashboard": "Dashboard",
+      "indicateurs": "Indicators",
+      "saisie": "Data entry",
+      "import": "Import",
+      "rapports": "Reports",
+      "cadre": "Logical framework",
+      "phases": "Phases and milestones",
+      "pta": "Work plan",
+      "realisations": "Achievements",
+      "prochaines": "Next steps",
+      "etats": "Progress reports",
+      "documents": "Documents",
+      "finances": "Finances",
+      "composantes": "Components",
+      "acteurs": "Stakeholders",
+      "beneficiaires": "Beneficiaries",
+      "zones": "Areas"
+    },
+    "rubriques": {
+      "libelle": "Project sections",
+      "pilotage": "Steering",
+      "planification": "Planning",
+      "mise_en_oeuvre": "Implementation"
+    },
+    "retour": "All projects",
+    "introuvable_titre": "Project not found",
+    "introuvable_texte": "This project no longer exists or you do not have access to it.",
+    "statut_modifie": "Project status updated.",
+    "progression": "Overall progress",
+    "progression_aucune": "No data",
+    "suggestion_retard": "The indicators are behind the project’s trajectory.",
+    "suggestion_action": "Set to “Late”",
+    "exemple_info": "Sample project: you can enter values here to practise, but its indicators cannot be changed."
+  },
+  "kpi": {
+    "meta": "Indicators - Pilot M&E",
+    "titre": "Indicators",
+    "statuts": {
+      "ok": "On track",
+      "warn": "Watch",
+      "alert": "Late",
+      "none": "No data"
+    },
+    "jauge_resume": "{{ok}} on track, {{warn}} to watch, {{alert}} late, {{none}} with no data.",
+    "actions": {
+      "warn": "Watch: check the latest entries and the activities that feed this indicator.",
+      "alert": "Late: look for the cause with the team and decide on corrective action."
+    },
+    "carte": {
+      "aucune_donnee": "No data for the period",
+      "cible": "Target: {{cible}}",
+      "atteint": "{{pourcent}} achieved",
+      "ecart_avance": "Expected to date: {{attendue}}. Ahead by {{ecart}}.",
+      "ecart_retard": "Expected to date: {{attendue}}. Behind by {{ecart}}.",
+      "variation": "{{variation}} compared with the previous period",
+      "saisie_en_retard": "Entry overdue",
+      "saisir": "Enter a value",
+      "creer_etape": "Create a next step",
+      "etapes_ouvertes_one": "{{count}} next step in progress",
+      "etapes_ouvertes_other": "{{count}} next steps in progress"
+    },
+    "frequences": {
+      "hebdomadaire": "Weekly",
+      "mensuelle": "Monthly",
+      "trimestrielle": "Quarterly",
+      "annuelle": "Yearly"
+    },
+    "agregations": {
+      "cumul": "Cumulative",
+      "dernier": "Latest value",
+      "moyenne": "Average"
+    },
+    "sens": {
+      "croissant": "To increase",
+      "decroissant": "To decrease"
+    },
+    "champs": {
+      "base": "Baseline",
+      "cible": "Target",
+      "frequence": "Frequency",
+      "calcul": "Calculation",
+      "sens": "Goal"
+    },
+    "quota_one": "{{count}} of {{limite}} indicators included in this project",
+    "quota_other": "{{count}} of {{limite}} indicators included in this project",
+    "quota_illimite_one": "{{count}} indicator",
+    "quota_illimite_other": "{{count}} indicators",
+    "compte_exemple_one": "{{count}} indicator (the sample project does not count towards your quota)",
+    "compte_exemple_other": "{{count}} indicators (the sample project does not count towards your quota)",
+    "epingles_one": "{{count}} pinned out of {{max}} possible",
+    "epingles_other": "{{count}} pinned out of {{max}} possible",
+    "nouveau": "New indicator",
+    "exemple_info": "Sample project: you can reorder and pin its indicators, but not create, edit or delete them.",
+    "lecture_seule": "You are viewing the indicators in read-only mode.",
+    "vide": {
+      "titre": "No indicators",
+      "texte": "An indicator measures a project result: a target, a unit, an entry frequency. Create the first one.",
+      "texte_lecture": "No indicators have been created in this project yet."
+    },
+    "deplacer": "Move {{nom}} (space to pick it up, arrow keys to move it)",
+    "epingler": "Pin {{nom}} to the dashboard",
+    "desepingler": "Remove {{nom}} from the dashboard",
+    "epingle": "Pinned",
+    "modifier": "Edit {{nom}}",
+    "supprimer": "Delete {{nom}}",
+    "suppression": {
+      "titre": "Delete “{{nom}}”?",
+      "texte_one": "The indicator and its entry ({{count}}) will be permanently deleted.",
+      "texte_other": "The indicator and its {{count}} entries will be permanently deleted.",
+      "action": "Delete permanently",
+      "succes": "Indicator “{{nom}}” deleted."
+    },
+    "formulaire": {
+      "titre_creer": "New indicator",
+      "titre_modifier": "Edit indicator",
+      "description": "A target, a unit and a calculation method: that is what allows the gap to be shown.",
+      "nom": "Indicator name",
+      "description_champ": "Description",
+      "cible": "Target",
+      "base": "Baseline value",
+      "unite": "Unit",
+      "unite_aide": "For example: boreholes, people, %, minutes.",
+      "frequence": "Entry frequency",
+      "frequence_aide": "An “entry overdue” badge appears after one and a half times this period.",
+      "agregation": "Calculation method",
+      "agregation_aide": {
+        "cumul": "Each entry is the quantity achieved over the period; it is added to the total. The baseline value is the starting point.",
+        "dernier": "The current value is the latest entry, for example a rate measured by survey.",
+        "moyenne": "The current value is the average of the entries for the period."
+      },
+      "sens": "Goal direction",
+      "sens_aide": "To increase: the higher, the better. To decrease: the lower, the better. A cumulative value can only increase.",
+      "action_creer": "Create indicator",
+      "cree": "Indicator “{{nom}}” created.",
+      "modifie": "Indicator “{{nom}}” updated.",
+      "validation": {
+        "nom": "Give the indicator a name.",
+        "nombre": "Enter a number, for example 1250 or 12.5.",
+        "cumul_decroissant": "A cumulative value can only increase: choose another calculation method for a goal to decrease."
+      }
+    }
+  },
+  "dashboard": {
+    "meta": "Dashboard - Pilot M&E",
+    "periodes": {
+      "tout": "Since the start of the project",
+      "12m": "Last 12 months",
+      "6m": "Last 6 months",
+      "3m": "Last 3 months",
+      "perso": "Custom dates"
+    },
+    "filtres": {
+      "projet": "Project",
+      "periode": "Period",
+      "du": "From",
+      "au": "To",
+      "periode_invalide": "The start date must be before the end date."
+    },
+    "vide": {
+      "titre": "No indicators to display",
+      "texte": "Create indicators to track this project: the dashboard fills up from the first entries.",
+      "texte_lecture": "No indicators have been created in this project yet.",
+      "action": "Create an indicator"
+    },
+    "aucune_saisie": "No entries yet: indicators stay grey until a value is recorded.",
+    "premiere_saisie": "Enter a value",
+    "aucun_epingle": "No indicators are pinned: the first ones are shown. You can pin up to 4 from the Indicators tab.",
+    "evolution": "Trend",
+    "evolution_description": "Solid line: actual value. Green dashed line: target. Grey dotted line: expected trajectory.",
+    "indicateur": "Indicator",
+    "graphe_vide_titre": "No chart yet",
+    "graphe_vide_texte": "This indicator has no entries: the chart will appear from the first one.",
+    "dernieres_saisies": "Latest entries",
+    "aucune_saisie_courte": "No entries recorded.",
+    "graphe_alt_one": "Trend chart for {{nom}}: {{count}} entry, target {{cible}}.",
+    "graphe_alt_other": "Trend chart for {{nom}}: {{count}} entries, target {{cible}}.",
+    "infobulle_attendu": "Expected: {{attendue}} (gap {{ecart}})",
+    "cible_etiquette": "Target",
+    "cartes_titre": "Dashboard indicators"
+  },
+  "saisie": {
+    "meta": "Data entry - Pilot M&E",
+    "titre": "Enter a value",
+    "description": "Choose the indicator, the date and the value. Press Enter to save.",
+    "colonnes": {
+      "date": "Date",
+      "indicateur": "Indicator",
+      "valeur": "Value",
+      "commentaire": "Comment",
+      "actions": "Actions",
+      "localite": "Location"
+    },
+    "enregistree": "Value saved: {{valeur}}.",
+    "remplacee": "Value replaced.",
+    "supprimee": "Entry deleted.",
+    "vide": {
+      "titre": "No indicators to fill in",
+      "texte": "First create an indicator in the Indicators tab."
+    },
+    "essai_termine": "The trial has ended: entries can still be viewed but can no longer be changed.",
+    "lecture_seule": "You are viewing the entries in read-only mode.",
+    "cumul_info": "This indicator is cumulative: enter the quantity achieved over the period (for example 12 boreholes this month). It is added to the total.",
+    "avant_projet": "This date is before the start of the project: it will not be counted in the cumulative total.",
+    "existe_deja": "A value already exists on this date ({{valeur}}): you will be able to replace it.",
+    "derniere_valeur": "Latest value: {{valeur}} on {{date}}.",
+    "validation": {
+      "futur": "The date cannot be in the future.",
+      "valeur": "Enter a number, for example 1250 or 12.5.",
+      "kpi": "Choose an indicator.",
+      "date": "Choose a valid date."
+    },
+    "aberrante": "{{valeur}} differs markedly from previous values. Is this the right value?",
+    "corriger": "Correct",
+    "confirmer": "Confirm and save",
+    "enregistrer": "Save",
+    "historique": "History",
+    "historique_vide": "No entries for this indicator.",
+    "modifier": "Edit the entry of {{date}}",
+    "supprimer": "Delete the entry of {{date}}",
+    "voir_plus_one": "Show {{count}} more entry",
+    "voir_plus_other": "Show {{count}} more entries",
+    "remplacer_titre": "Replace the existing value?",
+    "remplacer_texte": "A value already exists on {{date}}: {{valeur}}. Do you want to replace it?",
+    "remplacer_action": "Replace",
+    "suppression_titre": "Delete this entry?",
+    "suppression_texte": "The entry of {{date}} ({{valeur}}) will be permanently deleted.",
+    "suppression_action": "Delete",
+    "modification_titre": "Edit the entry of {{date}}",
+    "modification_texte": "The date does not change: to move it, delete the entry and create it again.",
+    "localite": "Location",
+    "localite_aide": "Where the value was recorded, from the project’s areas of intervention.",
+    "localite_aucune": "No location specified",
+    "necessite_connexion": "Editing or deleting a value already sent requires a connection.",
+    "en_attente_meme_date": "An entry is already waiting to be sent for this date ({{valeur}}): saving another one will replace it.",
+    "remplacer_en_attente_texte": "An entry waiting to be sent already exists on {{date}}: {{valeur}}. Do you want to replace it?",
+    "remplacer_hors_ligne": "A value already sent exists on this date: replacing it requires a connection."
+  },
+  "import": {
+    "meta": "Import entries – Pilot M&E",
+    "titre": "Import entries",
+    "description": "Upload a CSV or Excel file. Each row is checked before being saved, and you stay in control of dates already entered.",
+    "etapes_nav": "Import steps",
+    "etapes": {
+      "fichier": "File",
+      "colonnes": "Columns",
+      "verification": "Check",
+      "resultat": "Result"
+    },
+    "lecture_seule": "Only administrators and editors can import entries.",
+    "essai_termine": "The trial has ended: the organisation is read-only and import is disabled.",
+    "aucun_kpi": {
+      "titre": "Create indicators first",
+      "texte": "An import file is linked to the project’s indicators. Create them, then come back here.",
+      "action": "Create an indicator"
+    },
+    "depot": {
+      "titre": "Drop your file here",
+      "choisir": "Choose a file",
+      "formats": "CSV or Excel (.xlsx) · 10 MB and 20,000 rows at most",
+      "lecture": "Reading the file…",
+      "libelle": "CSV or Excel file to import"
+    },
+    "attendu": {
+      "titre": "What the file must contain",
+      "indicateur": "One row per entry, with the indicator name, a date and a value. The comment is optional.",
+      "un_seul": "Without an indicator column, you will choose the indicator in the next step.",
+      "dates": "Dates as dd/mm/yyyy or yyyy-mm-dd; numbers with a decimal comma or point."
+    },
+    "modele": {
+      "action": "Download a template",
+      "fichier": "entries-import-template.csv",
+      "commentaire_exemple": "Example: first distribution"
+    },
+    "erreurs_lecture": {
+      "format_inconnu": "This file type is not supported. Use a .csv or .xlsx file.",
+      "vide": "This file contains no data.",
+      "trop_gros": "This file is larger than 10 MB. Split it into several files.",
+      "trop_de_lignes": "This file has more than 20,000 rows. Split it into several files.",
+      "illisible": "This file could not be read. Check that it is not protected or damaged."
+    },
+    "colonnes": {
+      "titre": "Match the file’s columns",
+      "description": "We have suggested a match based on the headers: check it and correct it if needed.",
+      "fichier": "File: {{nom}}",
+      "feuille": "Workbook sheet",
+      "ignorer": "Do not import",
+      "un_seul": "None: a single indicator",
+      "colonne": "Column {{n}}",
+      "obligatoire": "required",
+      "facultatif": "optional",
+      "kpi_defaut": "Indicator for all rows",
+      "kpi_defaut_choix": "Choose an indicator",
+      "apercu_one": "Preview of the first data row",
+      "apercu_other": "Preview of the first {{count}} data rows",
+      "apercu_vide": "This sheet contains no data rows.",
+      "aide_dates": "A date written dd/mm/yyyy is read day first: 03/12/2026 means 3 December.",
+      "manquante": "Match at least one date column and one value column.",
+      "kpi_requis": "Choose the indicator.",
+      "verifier": "Check the file",
+      "changer": "Change file"
+    },
+    "champs": {
+      "indicateur": "Indicator",
+      "date": "Date",
+      "valeur": "Value",
+      "commentaire": "Comment"
+    },
+    "verification": {
+      "titre": "File check",
+      "lues": "Rows read",
+      "valides": "Ready to import",
+      "rejetees": "Rejected",
+      "conflits": "Dates already entered",
+      "aucune_valide": "No rows are valid. Correct your file, then upload it again.",
+      "toutes_valides": "All rows are valid.",
+      "conflit_titre": "What should be done with dates already entered?",
+      "conflit_texte_one": "{{count}} row targets an indicator already filled in on that date.",
+      "conflit_texte_other": "{{count}} rows target an indicator already filled in on that date.",
+      "ignorer": "Skip these rows",
+      "ignorer_aide": "The current values are kept.",
+      "remplacer": "Replace existing values",
+      "remplacer_aide": "The value and comment from the file replace the current ones.",
+      "rejetees_titre": "Rejected rows",
+      "rejetees_texte": "They will not be imported. Correct them in your file, or import the rest.",
+      "col_ligne": "Row",
+      "col_colonne": "Column",
+      "col_valeur": "Value read",
+      "col_probleme": "Problem",
+      "autres_one": "… and {{count}} other rejected row.",
+      "autres_other": "… and {{count}} other rejected rows.",
+      "rapport": "Download the error report",
+      "retour": "Back to columns",
+      "importer_one": "Import {{count}} row",
+      "importer_other": "Import {{count}} rows"
+    },
+    "progression": {
+      "titre": "Import in progress",
+      "texte": "{{fait}} of {{total}} rows processed. Keep this page open."
+    },
+    "resultat": {
+      "titre": "Import complete",
+      "titre_interrompu": "Import interrupted",
+      "texte_interrompu_one": "The import stopped after {{count}} saved row. Run it again choosing “Skip” to resume without duplicates.",
+      "texte_interrompu_other": "The import stopped after {{count}} saved rows. Run it again choosing “Skip” to resume without duplicates.",
+      "importees": "Imported",
+      "remplacees": "Replaced",
+      "ignorees": "Skipped",
+      "rejetees": "Rejected",
+      "toast_one": "Import complete: {{count}} entry saved.",
+      "toast_other": "Import complete: {{count}} entries saved.",
+      "dashboard": "View the dashboard",
+      "nouveau": "New import"
+    },
+    "rapport": {
+      "ligne": "Row",
+      "colonne": "Column",
+      "valeur_lue": "Value read",
+      "probleme": "Problem"
+    },
+    "raisons": {
+      "indicateur_vide": "Missing indicator.",
+      "indicateur_inconnu": "This indicator does not exist in this project.",
+      "indicateur_ambigu": "Several indicators in the project have this name.",
+      "date_vide": "Missing date.",
+      "date_format": "Date format not recognised: use dd/mm/yyyy or yyyy-mm-dd.",
+      "date_inexistante": "This date does not exist in the calendar.",
+      "date_improbable": "Unlikely year: between 2000 and 2100 expected.",
+      "valeur_vide": "Missing value.",
+      "valeur_format": "This is not a number.",
+      "valeur_trop_grande": "Value too large.",
+      "commentaire_trop_long": "Comment longer than 2,000 characters.",
+      "doublon_fichier": "Same indicator and same date as row {{ligne}}: this row is skipped.",
+      "date_future": "The date cannot be in the future (day and month swapped?)."
+    }
+  },
+  "rapport": {
+    "meta": "Reports - Pilot M&E",
+    "titre": "PDF report",
+    "description": "Generate a ready-to-share report in one click: organisation logo, period, indicators, charts and comments.",
+    "periode_label": "Report period",
+    "periode_custom_debut": "From",
+    "periode_custom_fin": "To",
+    "contenu_titre": "What the report contains",
+    "contenu": {
+      "synthese": "The project summary: overall progress and the status of each indicator.",
+      "tableau": "The indicator table: value, target, progress and gap to the trajectory.",
+      "graphiques": "One chart per indicator, with the target and the expected trajectory.",
+      "commentaires": "The latest comments entered during the period."
+    },
+    "generer": "Generate PDF",
+    "generation": "Generating PDF…",
+    "genere": "Report downloaded: {{nom}}",
+    "erreur": "The report could not be generated. Try again in a moment.",
+    "aucun_kpi": "This project has no indicators yet: the report would be empty. Create indicators first.",
+    "lecture_ok": "Export remains available in read-only mode, even after the trial has ended.",
+    "exporter": "Export to PDF",
+    "document": {
+      "titre": "Monitoring report",
+      "genere_le": "Generated on {{date}}",
+      "pied": "{{produit}} · {{projet}}",
+      "page": "Page {{page}} of {{total}}",
+      "projet_exemple": "Sample project",
+      "exemple_mention": "Fictitious data provided to explore the product.",
+      "progression": "Overall progress",
+      "statuts": "Indicator status",
+      "indicateurs": "Indicators",
+      "detail": "Detail by indicator",
+      "col_indicateur": "Indicator",
+      "col_valeur": "Value",
+      "col_cible": "Target",
+      "col_atteint": "Achieved",
+      "col_statut": "Status",
+      "sans_graphique": "No entries during the period.",
+      "legende_valeurs": "Values",
+      "legende_cible": "Target",
+      "legende_trajectoire": "Expected trajectory",
+      "commentaires": "Recent comments",
+      "derniere_saisie": "Latest entry: {{date}}",
+      "saisies_one": "{{count}} entry during the period",
+      "saisies_other": "{{count}} entries during the period",
+      "aucun_indicateur": "This project has no indicators yet."
+    },
+    "periode": "From {{debut}} to {{fin}}",
+    "periode_depuis_debut": "From the start of the project to {{fin}}",
+    "progression_aucune": "No data",
+    "trajectoire_attendue": "Expected progress to date: {{pourcent}}",
+    "programme": {
+      "bouton": "Programme PDF report",
+      "generation": "Generating PDF…",
+      "titre": "Programme report",
+      "synthese": "Consolidated progress",
+      "resultats": "Results",
+      "physique": "Physical",
+      "financier": "Financial",
+      "projets": "Programme projects",
+      "col_projet": "Project",
+      "col_statut": "Status",
+      "col_periode": "Period",
+      "col_resultats": "Results",
+      "col_physique": "Physical",
+      "col_financier": "Financial",
+      "budget_ligne": "{{depense}} of {{budget}}",
+      "attention_titre": "Points of attention",
+      "aucune_attention": "No points of attention: no project is on alert for its results, over budget or behind on its milestones.",
+      "attention": {
+        "resultats": "“{{nom}}”: results are behind the expected trajectory (red status).",
+        "budget": "“{{nom}}”: the budget is exceeded ({{taux}} of the planned budget).",
+        "etapes_one": "“{{nom}}”: {{count}} milestone late.",
+        "etapes_other": "“{{nom}}”: {{count}} milestones late.",
+        "sans_donnees": "“{{nom}}”: no indicator data, results are not assessed."
+      },
+      "note_moyenne": "Programme rates are the simple average of its projects’ rates, without weighting: a large project counts as much as a small one. A dash means no project has data for that rate.",
+      "note_resultats_one": "Results: {{count}} project out of {{total}} has indicator data.",
+      "note_resultats_other": "Results: {{count}} projects out of {{total}} have indicator data.",
+      "note_budget_one": "Financial: {{count}} project out of {{total}} has a budget set; each rate is capped at 100% in the average, and amounts from projects in different currencies are never added together.",
+      "note_budget_other": "Financial: {{count}} projects out of {{total}} have a budget set; each rate is capped at 100% in the average, and amounts from projects in different currencies are never added together.",
+      "note_depassement_one": "{{count}} project is over budget.",
+      "note_depassement_other": "{{count}} projects are over budget.",
+      "pied": "{{produit}} · {{programme}}",
+      "aucun_projet": "This programme has no projects yet."
+    }
+  },
+  "landing": {
+    "meta": {
+      "titre": "Pilot M&E - Monitoring and evaluation for NGOs, SMEs and donor-funded projects",
+      "description": "Pilot M&E makes monitoring and evaluation simple: real-time dashboards, indicators, Excel and CSV import, PDF reports in one click. 14-day free trial, no card required."
+    },
+    "aller_contenu": "Skip to content",
+    "nav": {
+      "label": "Main navigation",
+      "probleme": "Problem",
+      "solution": "Solution",
+      "demo": "Demo",
+      "tarifs": "Pricing",
+      "faq": "FAQ",
+      "connexion": "Sign in",
+      "demander_demo": "Request a demo",
+      "ouvrir": "Open menu",
+      "fermer": "Close menu",
+      "accueil": "Pilot M&E, back to top"
+    },
+    "hero": {
+      "badge": "Monitoring and evaluation, designed for West Africa",
+      "titre_debut": "Steer your projects with ",
+      "titre_mot": "reliable",
+      "titre_fin": " data, in real time.",
+      "sous_titre": "Pilot M&E makes monitoring and evaluation simple: dashboards, KPIs, PDF reports in one click.",
+      "cta_demo": "Request a demo",
+      "cta_produit": "See the product",
+      "fenetre": "Dashboard - Sample project",
+      "donnees_demo": "Demo data",
+      "evolution": "Trend against target",
+      "confiance": "Built for NGOs, SMEs and donor-funded projects in West Africa",
+      "faits": {
+        "kpi": "4 KPIs at a glance",
+        "import": "Excel and CSV import",
+        "pdf": "100% exportable to PDF"
+      }
+    },
+    "probleme": {
+      "surtitre": "The problem",
+      "titre": "Your data is scattered. Your reports take hours. Your decisions lack visibility.",
+      "dispersees": {
+        "titre": "Scattered data",
+        "texte": "Excel on one computer, WhatsApp on another, lost e-mails: nobody has the latest version."
+      },
+      "rapports": {
+        "titre": "Reports that take hours",
+        "texte": "Every donor report is rebuilt by hand, figure by figure, at every deadline."
+      },
+      "decisions": {
+        "titre": "Decisions made blind",
+        "texte": "Without a clear view of progress, delays are discovered when it is already too late to act."
+      }
+    },
+    "solution": {
+      "surtitre": "The system",
+      "titre": "Pilot M&E centralises your indicators, generates your reports in one click and gives you a clear view of your projects.",
+      "etape": "Feature {{n}} of 4",
+      "centraliser": {
+        "titre": "Centralise your KPIs",
+        "texte": "A project, its indicators, their targets, units and entry frequency: everything in one place, for the whole team."
+      },
+      "saisir": {
+        "titre": "Enter data in 30 seconds",
+        "texte": "Choose the indicator, enter the value, add a comment if needed. The history keeps track of every entry."
+      },
+      "temps_reel": {
+        "titre": "A real-time dashboard",
+        "texte": "The trend against the target updates as soon as an entry is saved, on every team member’s screen."
+      },
+      "rapports": {
+        "titre": "Reports in one click",
+        "texte": "Export a PDF report with your organisation’s logo, the chosen period, the indicators, the charts and the comments."
+      },
+      "visuel": {
+        "nom": "Name",
+        "cible": "Target",
+        "unite": "Unit",
+        "frequence": "Frequency",
+        "exemple_nom": "Rehabilitated boreholes",
+        "exemple_cible": "40",
+        "exemple_unite": "boreholes",
+        "exemple_frequence": "Monthly",
+        "valeur": "Value",
+        "enregistrer": "Save",
+        "enregistre": "Value saved",
+        "secondes": "30 s",
+        "mis_a_jour": "Updated just now",
+        "pdf": "PDF",
+        "rapport": "Monitoring report",
+        "periode": "Period: 2026"
+      },
+      "livre": {
+        "titre": "Available",
+        "texte": "Already in the application, alongside your indicators:",
+        "elements": {
+          "programmes": "Programmes and progress rates",
+          "cadre_logique": "Logical framework",
+          "pta": "Annual work plan",
+          "phases": "Phases and milestones",
+          "realisations": "Achievements and attached evidence",
+          "prochaines_etapes": "Next steps",
+          "etats": "Progress reports",
+          "documents": "Project documents",
+          "budget": "Budget, spending and financial rate",
+          "composantes": "Components and Gantt chart planning",
+          "acteurs": "Stakeholder directory and role per project",
+          "beneficiaires": "Beneficiary numbers by sex and age",
+          "rapport_programme": "Consolidated programme PDF report",
+          "carte": "Locations, areas of intervention and map",
+          "hors_ligne": "Offline indicator entry, sent when the network returns"
+        }
+      },
+      "bientot": {
+        "titre": "Coming soon",
+        "elements": {
+          "rapports_programmes": "Scheduled automatic reports"
+        }
+      }
+    },
+    "demo": {
+      "surtitre": "The proof",
+      "titre": "The real dashboard, not a mock-up.",
+      "texte": "Here is the dashboard of a sample project, with fictitious data. Tap the markers to see what each area gives you.",
+      "fenetre": "Pilot M&E - Dashboard",
+      "repere": "Marker {{n}}: {{titre}}",
+      "export": "Export to PDF",
+      "repere_1": {
+        "titre": "Four indicators at a glance",
+        "texte": "Current value, target, gap to the trajectory and suggested action, for each pinned indicator."
+      },
+      "repere_2": {
+        "titre": "The trend against the target",
+        "texte": "The entries curve, the dashed target and the expected trajectory, in one place."
+      },
+      "repere_3": {
+        "titre": "A status everyone can read",
+        "texte": "On track, watch or late: always spelled out and with an icon, never by colour alone."
+      },
+      "repere_4": {
+        "titre": "The report in one click",
+        "texte": "The same dashboard, exported to PDF with your logo and the period of your choice."
+      },
+      "projet": "Access to drinking water"
+    },
+    "pilotes": {
+      "badge": "Coming soon",
+      "titre": "Pilot programme",
+      "texte": "Pilot M&E is opening up to a small group of pilot organisations. Their feedback guides the product’s next steps, and their testimonials will appear here with their consent.",
+      "action": "Become a pilot customer"
+    },
+    "tarifs": {
+      "surtitre": "The offer",
+      "titre": "A simple offer, with no online payment.",
+      "texte": "{{jours}}-day trial with all Pro features, no card required. At the end, your data can still be viewed and exported until our team activates a plan.",
+      "periode": "Billing period",
+      "mensuel": "Monthly",
+      "annuel": "Yearly",
+      "remise": "up to −{{pourcent}}%",
+      "starter": {
+        "nom": "Starter",
+        "description": "To get started with one project."
+      },
+      "pro": {
+        "nom": "Pro",
+        "description": "To steer several projects as a team.",
+        "badge": "Most popular"
+      },
+      "enterprise": {
+        "nom": "Enterprise",
+        "description": "For large organisations and programmes.",
+        "prix": "On quotation"
+      },
+      "par_mois": "/ month",
+      "total_annuel": "i.e. {{total}} per year (−{{remise}}%)",
+      "equivalent": "≈ {{montant}} FCFA per month (indicative)",
+      "inclusions": {
+        "projets_one": "{{count}} project",
+        "projets_other": "{{count}} projects",
+        "kpis": "{{count}} KPIs per project",
+        "utilisateurs_one": "{{count}} user",
+        "utilisateurs_other": "{{count}} users",
+        "roles": "Invitations and roles",
+        "sur_mesure": "Tailored projects, KPIs and users",
+        "echange": "Direct contact with the team",
+        "programmes": "Scheduled automatic reports"
+      },
+      "bientot": "Coming soon",
+      "tous": {
+        "titre": "Included in all plans",
+        "pdf": "One-click PDF export",
+        "import": "Excel and CSV import",
+        "temps_reel": "Real-time dashboard"
+      },
+      "commencer": "Get started",
+      "parler": "Talk to the team",
+      "facturation": "Billing by bank transfer, activated by our team. Online payment is not available yet."
+    },
+    "faq": {
+      "surtitre": "The answers",
+      "titre": "Frequently asked questions",
+      "questions": {
+        "securite": {
+          "q": "Is my data secure?",
+          "r": "Each organisation sees only its own data: this separation is enforced by the database itself, not just by the application. Exchanges are encrypted (HTTPS) and data is encrypted at rest with our host, in the European Union (Ireland). Details of how personal data is processed are in our privacy policy."
+        },
+        "import": {
+          "q": "Can I import my Excel files?",
+          "r": "Yes. Upload an Excel (.xlsx) or CSV file: you match its columns, see a preview, then each row is checked before import. Rows with errors are listed with their reason in a downloadable report, and you choose what to do with dates already entered."
+        },
+        "demarrer": {
+          "q": "How long does it take to get started?",
+          "r": "Our goal is less than 5 minutes between sign-up and your first dashboard. A sample project, loaded in one click, lets you explore the product before creating your own."
+        },
+        "bailleurs": {
+          "q": "Does it work with my donor indicators?",
+          "r": "You define your own indicators: name, unit, baseline, target, entry frequency and calculation method (cumulative, latest value or average). You link them to a logical framework (overall objective, specific objectives, results, activities) and to an annual work plan, and you attach evidence to your achievements."
+        },
+        "essai": {
+          "q": "Is there a free trial?",
+          "r": "Yes: {{jours}} days with all the features of the Pro plan, no bank card required. At the end of the trial, your data can still be viewed and exported to PDF; data entry resumes as soon as a plan is activated."
+        },
+        "support": {
+          "q": "How does support work?",
+          "r": "You can write to us by e-mail or on WhatsApp, directly from the website or from the application. We reply on working days."
+        }
+      }
+    },
+    "contact": {
+      "surtitre": "Ready to start?",
+      "titre": "Ready to steer with data?",
+      "texte": "Tell us about your projects: we will get back to you with a demo tailored to your organisation.",
+      "cta": "Request a demo",
+      "whatsapp": "Write on WhatsApp",
+      "whatsapp_message": "Hello, I would like a demo of Pilot M&E.",
+      "email": "Write by e-mail",
+      "email_sujet": "Pilot M&E demo request"
+    },
+    "formulaire": {
+      "titre_demo": "Request a demo",
+      "titre_enterprise": "Discuss the Enterprise offer",
+      "titre_pilote": "Become a pilot customer",
+      "type": "Your request",
+      "types": {
+        "demo": "A demo",
+        "enterprise": "The Enterprise offer"
+      },
+      "nom": "Name",
+      "organisation": "Organisation",
+      "email": "Work e-mail",
+      "besoin": "Your needs",
+      "besoin_aide": "How many projects do you track, and with which donors? (optional)",
+      "envoyer": "Send my request",
+      "envoyer_pilote": "Become a pilot customer",
+      "envoi": "Sending…",
+      "succes_titre": "Request received",
+      "succes_texte": "Thank you. We will reply to {{email}} on working days.",
+      "nouvelle": "Send another request",
+      "erreur_titre": "Your request could not be sent",
+      "erreur_reseau": "The connection failed. Check your network, then try again.",
+      "erreur_serveur": "The service is temporarily unavailable. Try again in a moment, or write to us directly.",
+      "erreur_debit": "You have sent several requests in a short time. Try again later or write to us directly.",
+      "erreur_captcha": "The anti-bot check failed. Reload the page, then try again.",
+      "reessayer": "Try again",
+      "non_configure": "The form is not available at the moment. Write to us directly:",
+      "erreurs": {
+        "requis": "This field is required.",
+        "trop_court": "Too short: at least 2 characters.",
+        "trop_long": "Too long.",
+        "email_invalide": "This e-mail address is not valid.",
+        "inconnu": "Unknown request type."
+      },
+      "anti_robot": "Anti-bot check",
+      "confidentialite": "Your information is used only to reply to you. See the privacy policy."
+    },
+    "pied": {
+      "texte": "Steer your projects with reliable data, in real time.",
+      "edite_par": "Published by {{editeur}}",
+      "liens": "Footer links",
+      "produit": "Product",
+      "legal": "Legal information",
+      "creer": "Create an account",
+      "droits": "© {{annee}} Pilot M&E",
+      "etat": {
+        "verification": "Checking the service…",
+        "ok": "Online",
+        "perturbe": "Service disrupted"
+      }
+    }
+  },
+  "finances": {
+    "meta": "Budget and spending - Pilot M&E",
+    "titre": "Budget and spending",
+    "description": "Plan the budget by line and by year, record spending with its supporting document: the execution rate is calculated automatically.",
+    "ajouter_ligne": "Add a line",
+    "ajouter_depense": "Record an expense",
+    "vide": {
+      "titre": "No budget for this project",
+      "texte": "Add one line per expense item and per year (for example “Borehole rehabilitation”, 2026). Expenses are attached to it and the financial rate is derived from it.",
+      "texte_lecteur": "No budget has been set for this project yet."
+    },
+    "synthese": {
+      "titre": "Financial summary",
+      "prevu": "Planned budget",
+      "depense": "Spent",
+      "reste": "Left to spend",
+      "depassement": "Overspend",
+      "taux": "Execution",
+      "postes_depasses_one": "{{count}} budget line is over budget.",
+      "postes_depasses_other": "{{count}} budget lines are over budget.",
+      "ecart_projet": "The project budget is {{budget}}; the lines below total {{lignes}} ({{ecart}})."
+    },
+    "budget": {
+      "titre": "Budget by line",
+      "annee": "Financial year {{annee}}",
+      "total_annee": "{{depense}} spent of {{prevu}}",
+      "legende": "Budget by line, financial year {{annee}}: planned, spent and remaining amounts and execution rate.",
+      "poste": "Budget line",
+      "prevu": "Planned",
+      "depense": "Spent",
+      "reste": "Remaining",
+      "execution": "Execution",
+      "actions": "Actions",
+      "nb_depenses_zero": "No expenses",
+      "nb_depenses_one": "{{count}} expense",
+      "nb_depenses_other": "{{count}} expenses",
+      "depasse": "Over budget"
+    },
+    "depenses": {
+      "titre": "Expenses",
+      "filtre": "Budget line",
+      "toutes": "All budget lines",
+      "vide": {
+        "titre": "No expenses recorded",
+        "texte": "Record each expense with its date, its amount and, if you have it, its invoice: budget execution updates.",
+        "texte_lecteur": "No expenses have been recorded for this project yet.",
+        "texte_editeur": "No expenses have been recorded yet. Expenses are recorded by the organisation’s administrators."
+      },
+      "resume_one": "{{count}} expense · {{total}}",
+      "resume_other": "{{count}} expenses · {{total}}",
+      "reference": "voucher {{reference}}",
+      "justificatif": "Supporting document",
+      "telecharger_pour": "Download the supporting document: {{nom}}",
+      "sans_justificatif": "No supporting document",
+      "reservees": "Expenses are recorded by administrators; you can view them and download their supporting documents."
+    },
+    "ligne": {
+      "actions": "Actions for line {{poste}} ({{annee}})",
+      "suppression": {
+        "titre": "Delete line “{{poste}}”?",
+        "texte": "The budget line is deleted. A line that has expenses cannot be deleted: first delete or move its expenses.",
+        "action": "Delete line",
+        "succes": "Budget line deleted."
+      },
+      "formulaire": {
+        "titre_creer": "Add a budget line",
+        "titre_modifier": "Edit budget line",
+        "description": "An expense item for one year, in {{devise}}.",
+        "annee": "Year",
+        "poste": "Expense item",
+        "poste_aide": "For example “Borehole rehabilitation”. An item exists only once per year.",
+        "montant": "Planned amount ({{devise}})",
+        "notes": "Notes",
+        "action_creer": "Add",
+        "action_modifier": "Save",
+        "creee": "Budget line added.",
+        "modifiee": "Budget line updated.",
+        "doublon": "This item already exists for this year: edit the existing line."
+      },
+      "validation": {
+        "annee": "Choose a year.",
+        "poste": "Give a name of 1 to 160 characters.",
+        "montant": "Enter a positive amount, with two decimal places at most (for example 1,250,000 or 12.5)."
+      }
+    },
+    "depense": {
+      "actions": "Actions for expense “{{libelle}}”",
+      "justificatif_nom": "Supporting document",
+      "suppression": {
+        "titre": "Delete expense “{{libelle}}”?",
+        "texte": "The expense is removed from the budget and the execution rate updates. Its supporting document stays in the project documents.",
+        "action": "Delete expense",
+        "succes": "Expense deleted."
+      },
+      "formulaire": {
+        "titre_creer": "Record an expense",
+        "titre_modifier": "Edit expense",
+        "description": "An expense incurred, in {{devise}}, attached to a budget line.",
+        "date": "Expense date",
+        "libelle": "Description",
+        "montant": "Amount ({{devise}})",
+        "ligne": "Budget line",
+        "ligne_aide": "The item and year this expense is charged to.",
+        "choisir_ligne": "Choose a line",
+        "fournisseur": "Supplier",
+        "reference": "Voucher number",
+        "justificatif": "Supporting document",
+        "justificatif_aide": "Invoice, receipt or order: upload it here or choose a document already uploaded.",
+        "aucun_justificatif": "No supporting document",
+        "nouveau_justificatif": "Upload a new file…",
+        "documents_existants": "Project documents",
+        "fichier": "Supporting document file",
+        "action_creer": "Save",
+        "action_modifier": "Save",
+        "creee": "Expense recorded.",
+        "modifiee": "Expense updated."
+      },
+      "validation": {
+        "date": "Enter the expense date (today at the latest).",
+        "libelle": "Give a description of 1 to 200 characters.",
+        "montant": "Enter an amount greater than zero, with two decimal places at most (for example 250,000 or 12.5).",
+        "ligne": "Choose the budget line."
+      }
+    }
+  },
+  "composantes": {
+    "meta": "Components and schedule - Pilot M&E",
+    "titre": "Components and schedule",
+    "description": "The project’s main areas of work, their dates and progress, with the work plan activities attached to them.",
+    "ajouter": "Add a component",
+    "vide": {
+      "titre": "No components for this project",
+      "texte": "A component is an area of work in the project: a group of results or works (for example “Access to drinking water”). Give it dates, then attach work plan activities to it: the schedule is drawn and its progress is calculated.",
+      "texte_lecteur": "No components have been defined for this project yet."
+    },
+    "resume_one": "{{count}} component",
+    "resume_other": "{{count}} components",
+    "resume_retard_one": "{{count}} late",
+    "resume_retard_other": "{{count}} late",
+    "vues": {
+      "libelle": "Components view",
+      "planning": "Schedule",
+      "liste": "List"
+    },
+    "sans_dates": "No component has dates yet: give them a start and end date to see them on the schedule.",
+    "a_planifier_one": "Without dates, not on the schedule: {{noms}}.",
+    "a_planifier_other": "Without dates, not on the schedule: {{noms}}.",
+    "aide_planning": "The thick bar is the component, with its physical progress; the thin bars below are its work plan activities. The details are in the List view.",
+    "periode": "From {{debut}} to {{fin}}",
+    "sans_dates_ligne": "No dates: to be scheduled",
+    "aucune_activite": "No activities attached",
+    "actions": "Actions for component {{nom}}",
+    "activites_aucune": "No work plan activities attached. Attach some from the work plan, “Component” field.",
+    "activites_one": "{{count}} activity attached",
+    "activites_other": "{{count}} activities attached",
+    "sans_composante": "Activities without a component",
+    "sans_composante_aide": "These work plan activities are not attached to any component.",
+    "suppression": {
+      "titre": "Delete component “{{nom}}”?",
+      "texte": "The component is deleted. Its work plan activities are not deleted: they remain, without a component.",
+      "action": "Delete component",
+      "succes": "Component deleted."
+    },
+    "gantt": {
+      "alt_one": "Schedule of {{count}} dated component, {{retard}} late. The details are in the List view.",
+      "alt_other": "Schedule of {{count}} dated components, {{retard}} late. The details are in the List view.",
+      "aujourdhui": "Today",
+      "sans_composante": "No component",
+      "legende": "Schedule legend"
+    },
+    "formulaire": {
+      "titre_creer": "Add a component",
+      "titre_modifier": "Edit component",
+      "description": "An area of work in the project: its name, dates and status.",
+      "nom": "Component name",
+      "details": "Description",
+      "responsable": "Responsible",
+      "debut": "Start",
+      "fin": "End",
+      "dates_aide": "Without dates, the component is “to be scheduled” and does not appear on the schedule.",
+      "statut": "Status",
+      "action_creer": "Add",
+      "action_modifier": "Save",
+      "creee": "Component added.",
+      "modifiee": "Component updated.",
+      "doublon": "A component already has this name in this project.",
+      "validation": {
+        "nom": "Give a name of 2 to 160 characters.",
+        "paire": "Enter both dates, or neither.",
+        "date": "Enter a valid date.",
+        "dates": "The end cannot be before the start."
+      }
+    }
+  },
+  "acteurs": {
+    "meta": "Stakeholders - Pilot M&E",
+    "titre": "Stakeholders",
+    "description": "The directory of donors, partners, service providers and local authorities you work with. Their role is set project by project.",
+    "ajouter": "Add a stakeholder",
+    "recherche": "Search for a stakeholder",
+    "filtre_type": "Type",
+    "tous_types": "All types",
+    "resume_one": "{{count}} stakeholder",
+    "resume_other": "{{count}} stakeholders",
+    "aucun_resultat": "No stakeholder matches this search.",
+    "exemple": "Sample",
+    "actions": "Actions for stakeholder {{nom}}",
+    "aucun_projet": "No projects yet",
+    "projets_one": "Involved in {{count}} project",
+    "projets_other": "Involved in {{count}} projects",
+    "projet_inconnu": "Project",
+    "types": {
+      "bailleur": "Donor",
+      "partenaire": "Implementing partner",
+      "prestataire": "Service provider",
+      "autorite_locale": "Local authority",
+      "autre": "Other"
+    },
+    "vide": {
+      "titre": "No stakeholders in the directory",
+      "texte": "Add the donors, implementing partners, service providers and local authorities you work with, then set their role in each project.",
+      "texte_lecteur": "No stakeholders have been added to this organisation’s directory yet."
+    },
+    "suppression": {
+      "titre": "Delete stakeholder “{{nom}}”?",
+      "texte": "The stakeholder is removed from the directory and from every project where they had a role. This action cannot be undone.",
+      "action": "Delete stakeholder",
+      "succes": "Stakeholder deleted."
+    },
+    "formulaire": {
+      "titre_creer": "Add a stakeholder",
+      "titre_modifier": "Edit stakeholder",
+      "description": "An organisation or department you work with.",
+      "nom": "Stakeholder name",
+      "type": "Type",
+      "details": "Description",
+      "contact": "Person or department to contact",
+      "contact_aide": "Enter a job title or department rather than a person’s name where possible.",
+      "email": "E-mail address",
+      "telephone": "Phone",
+      "notes": "Notes",
+      "action_creer": "Add",
+      "action_modifier": "Save",
+      "cree": "Stakeholder added.",
+      "modifie": "Stakeholder updated.",
+      "doublon": "A stakeholder already has this name in the directory.",
+      "validation": {
+        "nom": "Give a name of 2 to 160 characters.",
+        "email": "This e-mail address is not valid."
+      }
+    },
+    "role": {
+      "titre_ajouter": "Link a stakeholder to the project",
+      "titre_modifier": "Edit role",
+      "description": "The stakeholder’s role in this project.",
+      "acteur": "Stakeholder",
+      "choisir": "Choose a stakeholder",
+      "aucun_rattachable": "All stakeholders in the directory are already linked to this project.",
+      "role": "Role in the project",
+      "role_aide": "For example “Lead donor” or “Implementing partner”.",
+      "notes": "Notes",
+      "action_ajouter": "Link",
+      "action_modifier": "Save",
+      "ajoute": "Stakeholder linked to the project.",
+      "modifie": "Role updated.",
+      "validation": {
+        "acteur": "Choose a stakeholder.",
+        "role": "Enter a role of 1 to 120 characters."
+      },
+      "suggestions": {
+        "bailleur_principal": "Lead donor",
+        "cofinanceur": "Co-funder",
+        "partenaire": "Implementing partner",
+        "prestataire": "Service provider",
+        "autorite_locale": "Local authority"
+      }
+    },
+    "projet": {
+      "meta": "Project stakeholders - Pilot M&E",
+      "titre": "Project stakeholders",
+      "description": "Who is involved in this project, and in what capacity.",
+      "vers_annuaire": "See the full directory.",
+      "creer": "Create a stakeholder",
+      "rattacher": "Link a stakeholder",
+      "vide": {
+        "titre": "No stakeholders linked to this project",
+        "texte": "Link a stakeholder from your directory, or create one, and set their role: donor, implementing partner, service provider, local authority.",
+        "texte_lecteur": "No stakeholders have been linked to this project yet."
+      },
+      "resume_one": "{{count}} stakeholder in this project",
+      "resume_other": "{{count}} stakeholders in this project",
+      "actions": "Actions for stakeholder {{nom}} in this project",
+      "modifier_role": "Edit role",
+      "retirer": "Remove from project",
+      "retire": "Stakeholder removed from the project.",
+      "retrait_titre": "Remove “{{nom}}” from the project?",
+      "retrait_texte": "The stakeholder no longer has a role in this project; they stay in the organisation’s directory.",
+      "retrait_action": "Remove from project"
+    }
+  },
+  "beneficiaires": {
+    "meta": "Beneficiaries - Pilot M&E",
+    "titre": "Beneficiaries",
+    "description": "The numbers of people reached by the project, by period, category, sex and age group. No named records are stored: only numbers.",
+    "ajouter": "Add a count",
+    "filtre_periode": "Period",
+    "filtre_categorie": "Category",
+    "toutes_periodes": "All periods (cumulative)",
+    "toutes_categories": "All categories",
+    "avertissement_cumul": "This cumulative total adds up the counts from all periods: the same person may be counted several times. For a number of distinct people, choose a period.",
+    "sexes": {
+      "femme": "Women",
+      "homme": "Men",
+      "non_precise": "Not specified"
+    },
+    "tranches": {
+      "0_4": "0 to 4 years",
+      "5_14": "5 to 14 years",
+      "15_24": "15 to 24 years",
+      "25_59": "25 to 59 years",
+      "60_plus": "60 years and over",
+      "non_precise": "Not specified"
+    },
+    "vide": {
+      "titre": "No counts recorded",
+      "texte": "Enter the number of people reached by period, by category (for example “Water point users”), by sex and by age group. Missing breakdowns are entered as “Not specified”.",
+      "texte_lecteur": "No beneficiary counts have been entered for this project yet."
+    },
+    "synthese": {
+      "titre": "Count summary",
+      "total": "Total for the period",
+      "total_cumule": "Cumulative count",
+      "part_femmes": "Share of women",
+      "non_ventile": "{{part}}% of the counts have neither sex nor age group specified: the share of women covers known sexes only."
+    },
+    "matrice": {
+      "titre": "By age group and sex",
+      "legende": "Counts by age group and sex.",
+      "tranche": "Age group",
+      "total": "Total"
+    },
+    "categories": {
+      "titre": "By category"
+    },
+    "detail": {
+      "titre": "Details of entered counts",
+      "legende": "Entered counts, one row per period, category, sex, age group and place.",
+      "periode": "Period",
+      "categorie": "Category",
+      "sexe": "Sex",
+      "tranche": "Age group",
+      "lieu": "Place",
+      "effectif": "Count",
+      "actions": "Actions",
+      "actions_ligne": "Actions for the count {{categorie}}, {{sexe}}, {{tranche}}"
+    },
+    "suppression": {
+      "titre": "Delete this count for “{{categorie}}”?",
+      "texte": "The row is removed from the project’s counts. This action cannot be undone.",
+      "action": "Delete count",
+      "succes": "Count deleted."
+    },
+    "formulaire": {
+      "titre_creer": "Add a count",
+      "titre_modifier": "Edit count",
+      "description": "A number of people for a period, a category, a sex and an age group. Never a name.",
+      "debut": "Start of period",
+      "fin": "End of period",
+      "categorie": "Beneficiary category",
+      "categorie_aide": "For example “Water point users”. Keep the same label from one period to the next.",
+      "sexe": "Sex",
+      "tranche": "Age group",
+      "effectif": "Count (number of people)",
+      "effectif_aide": "A whole number, 0 if nobody was reached.",
+      "lieu": "Place",
+      "lieu_aide": "Village, municipality or area, as free text. Each combination is entered only once.",
+      "action_creer": "Add",
+      "action_modifier": "Save",
+      "cree": "Count saved.",
+      "modifie": "Count updated.",
+      "doublon": "This count already exists for this period, category, sex, age group and place: edit the existing row.",
+      "validation": {
+        "date": "Enter a valid date.",
+        "periode": "The end of the period cannot be before its start.",
+        "categorie": "Enter a category of 1 to 120 characters.",
+        "effectif": "Enter a whole number from 0 to 100,000,000."
+      }
+    }
+  },
+  "localites": {
+    "meta": "Locations - Pilot M&E",
+    "titre": "Locations",
+    "description": "Your organisation’s places, which you enter yourself: regions, municipalities, villages, neighbourhoods. Each project picks its areas of intervention from them.",
+    "niveaux": {
+      "region": "Region",
+      "departement": "Department",
+      "arrondissement": "Arrondissement",
+      "commune": "Municipality",
+      "village": "Village",
+      "quartier": "Neighbourhood"
+    },
+    "referentiel": "Reference list",
+    "referentiel_aide": "Locations in the reference list come from the platform, with their source: you can use them, but not change them.",
+    "vide": {
+      "titre": "No locations yet",
+      "texte": "Pilot M&E does not load any locations for you: you create the places where you work, from the broadest to the most specific, with their coordinates if you have them.",
+      "texte_lecteur": "Your organisation has not entered any locations yet."
+    },
+    "propre": "Your organisation",
+    "recherche": "Search for a location",
+    "resume_one": "{{count}} location",
+    "resume_other": "{{count}} locations",
+    "aucun_resultat": "No location matches “{{recherche}}”.",
+    "creer": "Add a location",
+    "sans_coordonnees": "No coordinates: not on the map",
+    "source": "Source: {{source}}",
+    "actions": "Actions for location {{nom}}",
+    "modifier": "Edit",
+    "supprimer": "Delete",
+    "suppression_titre": "Delete “{{nom}}”?",
+    "suppression_texte": "The location is removed from your organisation. If a project or an entry uses it, or if it contains other locations, deletion is refused.",
+    "suppression_action": "Delete",
+    "supprimee": "Location deleted.",
+    "ajoutee": "Location added.",
+    "modifiee": "Location updated.",
+    "formulaire": {
+      "titre_creer": "Add a location",
+      "titre_modifier": "Edit location",
+      "description": "A location of your organisation, visible only to its members. Coordinates are optional: without them, the location can still be used but does not appear on the map.",
+      "nom": "Name",
+      "niveau": "Level",
+      "parent": "Part of",
+      "parent_aucun": "None (top of the hierarchy)",
+      "parent_aide": "A broader location that contains it, from your organisation’s locations.",
+      "latitude": "Latitude",
+      "longitude": "Longitude",
+      "coordonnees_aide": "In decimal degrees, for example 14.7604 and −17.4681. A southern latitude or a western longitude is negative. Fill in both, or neither.",
+      "source": "Source of the coordinates",
+      "source_aide": "Where do they come from? For example: GPS reading of 12 March.",
+      "ajouter": "Add",
+      "enregistrer": "Save",
+      "validation": {
+        "nom": "Enter a name of 2 to 160 characters.",
+        "niveau": "Choose a level.",
+        "latitude": "Latitude is a number between −90 and 90.",
+        "longitude": "Longitude is a number between −180 and 180.",
+        "paire": "Fill in the latitude and the longitude, or neither."
+      },
+      "doublon": "A location with this name already exists in the same place."
+    }
+  },
+  "zones": {
+    "meta": "Areas of intervention - Pilot M&E",
+    "titre": "Areas of intervention",
+    "description": "The locations where this project operates. They are shown on the map and can be chosen for an entry or an achievement.",
+    "vers_localites": "Manage the organisation’s locations.",
+    "ajouter": "Add an area",
+    "creer": "Create a location",
+    "resume_one": "{{count}} area of intervention",
+    "resume_other": "{{count}} areas of intervention",
+    "vide": {
+      "titre": "No areas of intervention",
+      "texte": "Choose the locations where this project operates: they will be shown on the map and can be specified in entries and achievements.",
+      "texte_sans_localite": "Your organisation has no locations yet. Create the places where this project operates: they immediately become its areas of intervention.",
+      "texte_lecteur": "No areas have been designated for this project yet."
+    },
+    "liste": "List of areas",
+    "coordonnees": "Coordinates: {{valeur}}",
+    "sans_coordonnees": "No coordinates: not on the map",
+    "usage_saisies_one": "{{count}} entry",
+    "usage_saisies_other": "{{count}} entries",
+    "usage_realisations_one": "{{count}} achievement",
+    "usage_realisations_other": "{{count}} achievements",
+    "actions": "Actions for area {{nom}}",
+    "retirer": "Remove from areas",
+    "retrait_titre": "Remove “{{nom}}” from the areas?",
+    "retrait_texte": "Entries and achievements already attached to this location keep it. The location remains available to the organisation.",
+    "retrait_action": "Remove",
+    "retiree": "Area removed.",
+    "ajoutee": "Area added.",
+    "carte": {
+      "titre": "Map",
+      "etiquette": "Map of the project’s areas of intervention. The list of areas, just above, gives the same information.",
+      "chargement": "Loading the map…",
+      "indisponible": "The base map could not load. The list of areas remains available.",
+      "aucune": "No area has coordinates: the map is empty. Add coordinates to one of your organisation’s locations to see it here.",
+      "sans_coordonnees_one": "{{count}} area without coordinates does not appear on the map.",
+      "sans_coordonnees_other": "{{count}} areas without coordinates do not appear on the map.",
+      "confidentialite": "Displaying the map loads images from OpenStreetMap: your IP address is visible to it.",
+      "attribution_lien": "OpenStreetMap contributors"
+    },
+    "dialogue": {
+      "titre": "Add an area of intervention",
+      "description": "Choose one of your organisation’s locations.",
+      "recherche": "Search for a location",
+      "liste": "Locations",
+      "aucun_resultat": "No location matches “{{recherche}}”.",
+      "deja": "Already an area",
+      "ajouter": "Add",
+      "creer": "Create a location",
+      "tout_ajoute": "All visible locations are already areas of this project.",
+      "aucune_localite": "Your organisation has no locations to choose from yet."
+    }
+  },
+  "abonnement": {
+    "titre": "Online subscription",
+    "description": "Pay by card without going through the team. Payment takes place on Stripe’s secure page: Pilot M&E never sees your card number.",
+    "mode_test": "Test mode: no real payment is made. Use the test card 4242 4242 4242 4242, with a future expiry date and any code.",
+    "duree": "Billing period",
+    "periodicites": {
+      "mensuelle": "Monthly",
+      "annuelle": "Yearly"
+    },
+    "par_mois": "{{prix}} per month",
+    "par_an": "{{prix}} per year",
+    "equivalent": "i.e. {{prix}} per month",
+    "projets_one": "{{count}} project",
+    "projets_other": "{{count}} projects",
+    "indicateurs": "{{count}} indicators per project",
+    "utilisateurs_one": "{{count}} user",
+    "utilisateurs_other": "{{count}} users",
+    "souscrire": "Subscribe to {{plan}}",
+    "redirection": "Redirecting to Stripe…",
+    "titre_actuel": "{{plan}} subscription, {{periodicite}}",
+    "statut": "Status: {{statut}}",
+    "statuts": {
+      "active": "active",
+      "trialing": "active (Stripe trial period)",
+      "past_due": "payment overdue",
+      "canceled": "ended",
+      "unpaid": "unpaid",
+      "paused": "paused",
+      "incomplete": "payment pending",
+      "incomplete_expired": "payment not completed"
+    },
+    "renouvellement": "Next renewal on {{date}}.",
+    "fin": "The subscription ends on {{date}} and will not be renewed.",
+    "termine": "The subscription has ended: the organisation is read-only, your data can still be viewed and exported.",
+    "retard": "The last payment failed. Stripe will try again; update your card in the portal to avoid an interruption.",
+    "gerer": "Manage subscription",
+    "gerer_aide": "Change plan, update your card, download invoices or cancel: on Stripe’s secure portal.",
+    "retour_succes": "Payment received. Activating your plan…",
+    "active": "Your subscription is active.",
+    "lent": "Activation is taking longer than expected. Refresh the page in a moment; if the plan is not active, contact the team.",
+    "retour_annule": "Payment cancelled: nothing has been charged."
+  },
+  "horsligne": {
+    "envoyer_maintenant": "Send now",
+    "envoyees_one": "{{count}} entry sent.",
+    "envoyees_other": "{{count}} entries sent.",
+    "enregistree_sur_appareil": "Value saved on this device: {{valeur}}. It will be sent as soon as the connection allows.",
+    "stockage": "This device cannot keep the entry offline (storage blocked or full). Nothing has been saved: try again with a connection.",
+    "conflit": "Another value already exists on this date ({{valeur}}). It has not been replaced: correct the date, or replace it from the history.",
+    "refus": {
+      "reference": "An item linked to this entry (indicator or location) no longer exists."
+    },
+    "bandeau": {
+      "hors_ligne": "You are offline. You can keep entering values: they stay on this device and are sent as soon as the connection returns.",
+      "hors_ligne_attente_one": "{{count}} entry is waiting to be sent.",
+      "hors_ligne_attente_other": "{{count}} entries are waiting to be sent.",
+      "en_attente_one": "{{count}} entry saved on this device is waiting to be sent.",
+      "en_attente_other": "{{count}} entries saved on this device are waiting to be sent.",
+      "session": "Sign in again to send it.",
+      "instable": "The connection is unstable: sending will be retried.",
+      "serveur": "The server is not responding as expected: sending will be retried.",
+      "a_traiter_one": "{{count}} entry needs your attention.",
+      "a_traiter_other": "{{count}} entries need your attention.",
+      "voir": "View"
+    },
+    "liste": {
+      "titre": "Waiting to be sent",
+      "description": "Values saved on this device. The dashboard does not count them until they are sent.",
+      "statut": {
+        "attente": "Waiting to be sent",
+        "retentee_one": "Waiting to be sent · {{count}} failed attempt",
+        "retentee_other": "Waiting to be sent · {{count}} failed attempts",
+        "refusee": "Refused: {{motif}}",
+        "conflit": "Another value already exists on this date: {{valeur}}."
+      },
+      "remplacer": "Replace with my value",
+      "garder": "Keep the existing value",
+      "supprimer": "Delete the entry of {{date}} waiting to be sent",
+      "supprimee": "Pending entry deleted.",
+      "remplacee": "Value replaced with yours.",
+      "necessite_connexion": "Requires a connection."
+    },
+    "deconnexion": {
+      "titre": "Some entries have not been sent",
+      "texte_one": "{{count}} entry is saved on this device without having been sent. Send it, or delete it: signing out would leave it on the device, readable by the next person who uses it.",
+      "texte_other": "{{count}} entries are saved on this device without having been sent. Send them, or delete them: signing out would leave them on the device, readable by the next person who uses it.",
+      "hors_ligne": "You are offline: sending requires a connection.",
+      "a_traiter_one": "{{count}} entry is refused or in conflict: deal with it from its project’s data entry page, or delete it.",
+      "a_traiter_other": "{{count}} entries are refused or in conflict: deal with them from their project’s data entry page, or delete them.",
+      "rester": "Stay signed in",
+      "supprimer": "Delete these entries and sign me out",
+      "confirmer_texte_one": "{{count}} entry will be deleted from this device without having been sent. This action is permanent.",
+      "confirmer_texte_other": "{{count}} entries will be deleted from this device without having been sent. This action is permanent.",
+      "confirmer_action_one": "Delete {{count}} entry and sign me out",
+      "confirmer_action_other": "Delete {{count}} entries and sign me out",
+      "tout_envoye": "Everything has been sent",
+      "tout_envoye_texte": "No entries remain on this device: you can sign out."
+    }
+  },
+  "rapports_email": {
+    "titre": "Monitoring report by e-mail",
+    "description": "Receive your organisation’s progress (rates, points of attention) at your account address: {{email}}. It is your choice, and you can stop it at any time.",
+    "frequence": "Frequency",
+    "choix": {
+      "aucun": "Do not receive a report",
+      "hebdomadaire": "Every week, on Monday",
+      "mensuelle": "Every month, on the 1st"
+    },
+    "enregistrer": "Save",
+    "enregistre": "Preference saved.",
+    "desabonne": "You will no longer receive reports by e-mail.",
+    "prochain": "Next sending: {{date}}, around 7 a.m. (Dakar time).",
+    "dernier": "Last sent: {{date}}.",
+    "lecture_seule": "The organisation is read-only: no report is sent until a plan is activated. Your choice is kept.",
+    "exemple": "Receive a sample now",
+    "exemple_envoye": "Sample sent to {{email}}. Remember to check your spam folder.",
+    "exemple_aide": "The sample does not change your scheduled sendings."
+  },
+  "visite": {
+    "surtitre": "Discover this page",
+    "bouton": "Introduce this page",
+    "fermer": "Close the introduction",
+    "compris": "Got it",
+    "couper": "Stop showing introductions",
+    "reactiver": "Show again on each new page",
+    "droits": "Who can edit",
+    "rappel": "To see it again: “Introduce this page”, in the menu.",
+    "pages": {
+      "projets": {
+        "titre": "Your projects",
+        "texte": "The organisation’s list of projects, with their status and the state of their indicators.",
+        "point1": "Create a project, or load the sample project to discover a dashboard that is already filled in.",
+        "point2": "Each project’s gauge has one segment per indicator, coloured according to its status.",
+        "point3": "Open a project: its pages are arranged in three sections, Steering, Planning and Implementation.",
+        "droits": "Editors and administrators create projects; only an administrator deletes one. A viewer reads and exports."
+      },
+      "programmes": {
+        "titre": "Programmes",
+        "texte": "A programme groups the projects of the same donor or the same strategy, to track their consolidated progress.",
+        "point1": "Create a programme, then link your projects to it from their page.",
+        "point2": "Each programme shows its results, physical and financial rates."
+      },
+      "programme": {
+        "titre": "The programme",
+        "texte": "The consolidated progress of the programme’s projects, and the report that sums it up.",
+        "point1": "The programme’s rates are the simple average of its projects’ rates.",
+        "point2": "See which projects need attention.",
+        "point3": "Download the programme’s consolidated PDF report."
+      },
+      "acteurs": {
+        "titre": "Stakeholders",
+        "texte": "The directory of donors, partners, service providers and local authorities you work with.",
+        "point1": "Add a stakeholder only once: it is used in all your projects.",
+        "point2": "Their role is set in each project, on the Stakeholders page of the Planning section.",
+        "droits": "Only an administrator deletes a stakeholder from the directory."
+      },
+      "localites": {
+        "titre": "Locations",
+        "texte": "The places where your organisation works, which you enter yourself: regions, municipalities, villages, neighbourhoods.",
+        "point1": "Create them from the broadest to the most specific.",
+        "point2": "With coordinates, a location appears on the map; without them, it can still be used.",
+        "point3": "Each project picks its areas of intervention from them."
+      },
+      "equipe": {
+        "titre": "Team",
+        "texte": "The organisation’s members and their role: administrator, editor or viewer.",
+        "point1": "Invite someone by e-mail, or copy the invitation link to share it on WhatsApp.",
+        "point2": "An invitation is valid for 7 days and counts towards the user quota.",
+        "point3": "Change a member’s role, or remove them from the team.",
+        "droits": "Inviting, changing a role or removing a member is reserved for administrators."
+      },
+      "parametres": {
+        "titre": "Settings",
+        "texte": "Your organisation, your plan, your monitoring and evaluation settings and your profile.",
+        "point1": "The organisation’s name and logo appear on PDF reports.",
+        "point2": "Monitoring and evaluation settings apply to all the organisation’s projects.",
+        "point3": "Your name appears in the team and in the entry history.",
+        "droits": "The organisation and its settings are changed by an administrator; everyone edits their own profile."
+      },
+      "tableau": {
+        "titre": "Dashboard",
+        "texte": "Where the project stands, indicator by indicator, updated as soon as a value is saved.",
+        "point1": "Each indicator is compared with its target and the trajectory expected to date: on track, watch or late.",
+        "point2": "On an indicator to watch or late, create a next step in one click.",
+        "point3": "Export the project’s PDF report from this page."
+      },
+      "indicateurs": {
+        "titre": "Indicators",
+        "texte": "What the project measures: for each indicator, a target, a unit, an entry frequency and a calculation method.",
+        "point1": "Calculation method: cumulative, latest value or average; increasing or decreasing direction.",
+        "point2": "Pin the indicators to see first on the dashboard (4 at most).",
+        "point3": "Link each indicator to its level in the logical framework."
+      },
+      "saisie": {
+        "titre": "Enter a value",
+        "texte": "Choose the indicator, the date and the value; press Enter to save.",
+        "point1": "Without a network, the entry stays on the device and is sent as soon as the connection returns.",
+        "point2": "A value far from the previous ones asks for confirmation.",
+        "point3": "Add a comment and the relevant location if needed."
+      },
+      "import": {
+        "titre": "Import entries",
+        "texte": "Upload an Excel or CSV file: each row is checked before being saved.",
+        "point1": "Indicator, Date, Value and Comment columns are often recognised automatically; check the suggested match.",
+        "point2": "Rows with errors are listed with their reason, in a downloadable report.",
+        "point3": "You choose what to do with dates already entered."
+      },
+      "rapports": {
+        "titre": "PDF report",
+        "texte": "A ready-to-share report, in one click: organisation logo, period, indicators, charts and comments.",
+        "point1": "Choose the period covered.",
+        "point2": "The logo is set in the organisation’s Settings."
+      },
+      "cadre": {
+        "titre": "Logical framework",
+        "texte": "The project’s intervention logic, from the overall objective down to activities.",
+        "point1": "Break the overall objective down into specific objectives, expected results and activities.",
+        "point2": "For each level: means of verification and assumptions.",
+        "point3": "Link your indicators to it: each level shows what measures it."
+      },
+      "composantes": {
+        "titre": "Components and schedule",
+        "texte": "The project’s main areas of work, their dates and progress, with the work plan activities attached to them.",
+        "point1": "The Gantt chart shows each component, its activities and today’s date.",
+        "point2": "A component’s progress is the average of its activities; a late component is flagged."
+      },
+      "pta": {
+        "titre": "Annual work plan",
+        "texte": "The year’s planned activities: period, person responsible, budget and progress.",
+        "point1": "Plan by quarter or by dates.",
+        "point2": "The project’s physical rate is calculated from the progress of these activities.",
+        "point3": "The calendar places each activity on the year, with today’s date."
+      },
+      "phases": {
+        "titre": "Phases and milestones",
+        "texte": "The project’s main periods, with their dated milestones and deliverables.",
+        "point1": "A phase covers a period: design, start-up, implementation…",
+        "point2": "A milestone is a dated key event or deliverable, attached to a phase.",
+        "point3": "The timeline shows everything and today’s date."
+      },
+      "acteurs_projet": {
+        "titre": "Project stakeholders",
+        "texte": "Who is involved in this project, and in what capacity.",
+        "point1": "Link a stakeholder from the directory, or create one.",
+        "point2": "Set their role: donor, implementing partner, service provider, local authority."
+      },
+      "zones": {
+        "titre": "Areas of intervention",
+        "texte": "The locations where this project operates, on a map.",
+        "point1": "Choose them from the organisation’s locations (Locations page).",
+        "point2": "Those with coordinates are shown on the map.",
+        "point3": "An entry or an achievement can specify its area."
+      },
+      "realisations": {
+        "titre": "Achievements",
+        "texte": "What has been done in the field: date, quantity, place and evidence.",
+        "point1": "Attach evidence: photo, attendance list, minutes.",
+        "point2": "Link the achievement to a work plan activity or to a level of the logical framework."
+      },
+      "prochaines": {
+        "titre": "Next steps",
+        "texte": "Short-term actions, each with a person responsible and a due date.",
+        "point1": "An indicator alert, on the dashboard, can create one, pre-filled.",
+        "point2": "A missed due date is flagged."
+      },
+      "etats": {
+        "titre": "Progress reports",
+        "texte": "The project’s periodic narrative: what has moved forward, what is blocked, what is at risk.",
+        "point1": "Write a report at each review point: period, highlights, difficulties, risks.",
+        "point2": "The day’s progress rates are frozen in it: from one report to the next, you compare without recalculating."
+      },
+      "documents": {
+        "titre": "Documents",
+        "texte": "The project’s reports, contracts and supporting documents, in a private space reserved for your organisation.",
+        "point1": "Upload files of 20 MB at most.",
+        "point2": "Every download goes through a temporary link.",
+        "point3": "Evidence attached to achievements is also found here."
+      },
+      "finances": {
+        "titre": "Budget and spending",
+        "texte": "The budget by line and by year, expenses with their supporting document, and the execution rate calculated automatically.",
+        "point1": "One budget line per item and per year; each expense is attached to one.",
+        "point2": "Overspending is flagged in plain words.",
+        "droits": "Expenses are recorded by an administrator; the budget, by an editor or an administrator."
+      },
+      "beneficiaires": {
+        "titre": "Beneficiaries",
+        "texte": "The people reached by the project, in numbers: by period, category, sex and age group.",
+        "point1": "No named records: only counts.",
+        "point2": "The summary cross-tabulates age groups and sex, and totals by category."
+      }
+    }
+  },
+  "langue": {
+    "libelle": "Language",
+    "aide": "The language of the interface, the PDF reports and the e-mails you receive."
+  }
+}

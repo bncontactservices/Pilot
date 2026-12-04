@@ -12,7 +12,7 @@ export type ContexteOrg = {
     Tables<"organisations">,
     "id" | "nom" | "plan" | "plan_souhaite" | "essai_fin" | "devise_defaut" | "pays" | "logo_path"
   >;
-  profil: Pick<Tables<"profiles">, "id" | "nom" | "email" | "telephone">;
+  profil: Pick<Tables<"profiles">, "id" | "nom" | "email" | "telephone" | "langue">;
   limites: (typeof LIMITES_PLAN)[Enums<"plan_org">];
   estAdmin: boolean;
   /** Faux quand l'essai est terminé : l'organisation est en lecture seule. */
@@ -54,7 +54,7 @@ export function useRequeteContexteOrg() {
       const { data, error } = await getSupabase()
         .from("memberships")
         .select(
-          "role, organisation:organisations(id, nom, plan, plan_souhaite, essai_fin, devise_defaut, pays, logo_path), profil:profiles(id, nom, email, telephone)",
+          "role, organisation:organisations(id, nom, plan, plan_souhaite, essai_fin, devise_defaut, pays, logo_path), profil:profiles(id, nom, email, telephone, langue)",
         )
         .eq("user_id", utilisateur!.id)
         .maybeSingle();

@@ -1,6 +1,7 @@
 // Prix affichés sur la landing et dans la présentation. Les valeurs de base sont dans constants.ts : ce sont celles de Stripe.
 
 import { PRIX_ANNUEL_EUR, PRIX_MENSUEL_EUR, TAUX_EUR_XOF } from "./constants";
+import { langueCourante } from "./langue";
 
 export type PlanPayant = keyof typeof PRIX_MENSUEL_EUR;
 
@@ -36,8 +37,10 @@ export function prixAffiche(plan: PlanPayant, annuel: boolean): PrixAffiche {
   };
 }
 
-/** « 25 € » ou « 19,99 € » : les centimes ne sont affichés que s'il y en a. */
+/** « 25 € » ou « 19,99 € » (« €25 » ou « €19.99 » en anglais) : les centimes ne sont affichés que s'il y en a. */
 export function formaterEuros(montant: number): string {
   const entier = Number.isInteger(montant);
-  return `${new Intl.NumberFormat("fr-FR", { minimumFractionDigits: entier ? 0 : 2, maximumFractionDigits: 2 }).format(montant)} €`;
+  const options = { minimumFractionDigits: entier ? 0 : 2, maximumFractionDigits: 2 };
+  if (langueCourante() === "en") return `€${new Intl.NumberFormat("en-GB", options).format(montant)}`;
+  return `${new Intl.NumberFormat("fr-FR", options).format(montant)} €`;
 }

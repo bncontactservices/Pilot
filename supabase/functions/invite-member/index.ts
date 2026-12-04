@@ -5,6 +5,8 @@
 // Renvoie toujours le lien, pour le copier ou le partager sur WhatsApp, et tente d'envoyer
 // l'invitation par e-mail (Resend) quand APP_URL, RESEND_API_KEY et EMAIL_FROM sont configurés.
 // Le statut de l'envoi est renvoyé : « envoye », « non_configure » ou « echec ».
+// Langue : la personne invitée n'a pas encore de profil ; le message suit la langue du profil de l'admin qui invite
+// (français ou anglais, DECISIONS.md section 45).
 //
 // Secrets : SUPABASE_URL et SUPABASE_SERVICE_ROLE_KEY (injectés par Supabase),
 // APP_URL, RESEND_API_KEY, EMAIL_FROM (à poser dans Edge Functions > Secrets). CORS : APP_URL et ALLOWED_ORIGINS.
@@ -17,8 +19,45 @@ import { createClient } from "jsr:@supabase/supabase-js@2.119.2";
 import { entetesCors } from "../_shared/cors.ts";
 
 const ROLES = ["admin", "editeur", "lecteur"] as const;
-const LIBELLES_ROLES: Record<string, string> = { admin: "administrateur", editeur: "éditeur", lecteur: "lecteur" };
+type Langue = "fr" | "en";
 const DUREE_VALIDITE_JOURS = 7;
+
+/** Les textes de l'invitation ; `invitant` et `organisation` arrivent déjà échappés dans le HTML. */
+const TEXTES = {
+  fr: {
+    roles: { admin: "administrateur", editeur: "éditeur", lecteur: "lecteur" } as Record<string, string>,
+    locale: "fr-FR",
+    invitantParDefaut: "Un administrateur",
+    sujet: (invitant: string, organisation: string) =>
+      `${invitant} vous invite à rejoindre ${organisation} sur Pilot M&E`,
+    bonjour: "Bonjour,",
+    invitation: (invitant: string, organisation: string, role: string) =>
+      `${invitant} vous invite à rejoindre « ${organisation} » sur Pilot M&E, en tant que ${role}.`,
+    invitationHtml: (invitant: string, organisation: string, role: string) =>
+      `<strong>${invitant}</strong> vous invite à rejoindre <strong>« ${organisation} »</strong> sur Pilot M&amp;E, en tant que ${role}.`,
+    creerTexte: (lien: string) => `Créez votre compte avec cette adresse e-mail : ${lien}`,
+    creerLien: "Créer mon compte",
+    creerSuite: "avec cette adresse e-mail.",
+    validite: (date: string) =>
+      `Ce lien est personnel et valable jusqu'au ${date}. Si vous ne connaissez pas cette organisation, ignorez ce message.`,
+  },
+  en: {
+    roles: { admin: "administrator", editeur: "editor", lecteur: "viewer" } as Record<string, string>,
+    locale: "en-GB",
+    invitantParDefaut: "An administrator",
+    sujet: (invitant: string, organisation: string) => `${invitant} invites you to join ${organisation} on Pilot M&E`,
+    bonjour: "Hello,",
+    invitation: (invitant: string, organisation: string, role: string) =>
+      `${invitant} invites you to join “${organisation}” on Pilot M&E, as ${role === "administrator" ? "an" : "a"} ${role}.`,
+    invitationHtml: (invitant: string, organisation: string, role: string) =>
+      `<strong>${invitant}</strong> invites you to join <strong>“${organisation}”</strong> on Pilot M&amp;E, as ${role === "administrator" ? "an" : "a"} ${role}.`,
+    creerTexte: (lien: string) => `Create your account with this e-mail address: ${lien}`,
+    creerLien: "Create my account",
+    creerSuite: "with this e-mail address.",
+    validite: (date: string) =>
+      `This link is personal and valid until ${date}. If you do not know this organisation, please ignore this message.`,
+  },
+} satisfies Record<Langue, unknown>;
 
 type StatutEmail = "envoye" | "non_configure" | "echec";
 
@@ -30,7 +69,10 @@ function repondreAvec(statut: number, corps: Record<string, unknown>, cors: Reco
 }
 
 function base64Url(octets: Uint8Array): string {
-  return btoa(String.fromCharCode(...octets)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  return btoa(String.fromCharCode(...octets))
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/, "");
 }
 
 async function sha256Hex(texte: string): Promise<string> {
@@ -39,7 +81,10 @@ async function sha256Hex(texte: string): Promise<string> {
 }
 
 function echapperHtml(texte: string): string {
-  return texte.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+  return texte.replace(
+    /[&<>"']/g,
+    (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!,
+  );
 }
 
 type ParametresEmail = {
@@ -49,6 +94,7 @@ type ParametresEmail = {
   role: string;
   lien: string;
   expiration: Date;
+  langue: Langue;
 };
 
 async function envoyerEmail(p: ParametresEmail): Promise<StatutEmail> {
@@ -56,8 +102,9 @@ async function envoyerEmail(p: ParametresEmail): Promise<StatutEmail> {
   const expediteur = Deno.env.get("EMAIL_FROM");
   if (!cle || !expediteur || !Deno.env.get("APP_URL")) return "non_configure";
 
-  const date = p.expiration.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
-  const role = LIBELLES_ROLES[p.role] ?? p.role;
+  const t = TEXTES[p.langue];
+  const date = p.expiration.toLocaleDateString(t.locale, { day: "numeric", month: "long", year: "numeric" });
+  const role = t.roles[p.role] ?? p.role;
   const invitant = echapperHtml(p.invitant);
   const organisation = echapperHtml(p.organisation);
 
@@ -68,21 +115,23 @@ async function envoyerEmail(p: ParametresEmail): Promise<StatutEmail> {
       body: JSON.stringify({
         from: expediteur,
         to: [p.destinataire],
-        subject: `${p.invitant} vous invite à rejoindre ${p.organisation} sur Pilot M&E`,
+        subject: t.sujet(p.invitant, p.organisation),
         text: [
-          "Bonjour,",
+          t.bonjour,
           "",
-          `${p.invitant} vous invite à rejoindre « ${p.organisation} » sur Pilot M&E, en tant que ${role}.`,
+          t.invitation(p.invitant, p.organisation, role),
           "",
-          `Créez votre compte avec cette adresse e-mail : ${p.lien}`,
+          t.creerTexte(p.lien),
           "",
-          `Ce lien est personnel et valable jusqu'au ${date}. Si vous ne connaissez pas cette organisation, ignorez ce message.`,
+          t.validite(date),
         ].join("\n"),
         html:
-          `<p>Bonjour,</p>` +
-          `<p><strong>${invitant}</strong> vous invite à rejoindre <strong>« ${organisation} »</strong> sur Pilot M&amp;E, en tant que ${role}.</p>` +
-          `<p><a href="${p.lien}">Créer mon compte</a> avec cette adresse e-mail.</p>` +
-          `<p style="color:#55606B">Ce lien est personnel et valable jusqu'au ${date}. Si vous ne connaissez pas cette organisation, ignorez ce message.</p>`,
+          `<html lang="${p.langue}"><body>` +
+          `<p>${t.bonjour}</p>` +
+          `<p>${t.invitationHtml(invitant, organisation, role)}</p>` +
+          `<p><a href="${p.lien}">${t.creerLien}</a> ${t.creerSuite}</p>` +
+          `<p style="color:#55606B">${t.validite(date)}</p>` +
+          `</body></html>`,
       }),
     });
     if (!reponse.ok) {
@@ -119,9 +168,12 @@ Deno.serve(async (requete) => {
   } catch {
     return repondre(400, { erreur: "REQUETE_INVALIDE" });
   }
-  const email = String(corps.email ?? "").trim().toLowerCase();
+  const email = String(corps.email ?? "")
+    .trim()
+    .toLowerCase();
   const role = String(corps.role ?? "");
-  if (email.length > 254 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return repondre(400, { erreur: "EMAIL_INVALIDE" });
+  if (email.length > 254 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))
+    return repondre(400, { erreur: "EMAIL_INVALIDE" });
   if (!(ROLES as readonly string[]).includes(role)) return repondre(400, { erreur: "REQUETE_INVALIDE" });
 
   // Une panne de base ne doit jamais passer pour un refus de droits : on la journalise et on répond 500.
@@ -217,15 +269,26 @@ Deno.serve(async (requete) => {
   const urlApp = (urlConfiguree ?? requete.headers.get("origin") ?? "").replace(/\/$/, "");
   const lien = `${urlApp}/inscription?invitation=${jeton}`;
 
-  const { data: profilInvitant } = await admin.from("profiles").select("nom").eq("id", auth.user.id).maybeSingle();
+  const { data: profilInvitant } = await admin
+    .from("profiles")
+    .select("nom, langue")
+    .eq("id", auth.user.id)
+    .maybeSingle();
+  const langue: Langue = profilInvitant?.langue === "en" ? "en" : "fr";
   const emailStatut = await envoyerEmail({
     destinataire: email,
     organisation: organisation.nom,
-    invitant: profilInvitant?.nom?.trim() || "Un administrateur",
+    invitant: profilInvitant?.nom?.trim() || TEXTES[langue].invitantParDefaut,
     role,
     lien,
     expiration,
+    langue,
   });
 
-  return repondre(200, { lien, emailStatut, emailEnvoye: emailStatut === "envoye", expiresAt: expiration.toISOString() });
+  return repondre(200, {
+    lien,
+    emailStatut,
+    emailEnvoye: emailStatut === "envoye",
+    expiresAt: expiration.toISOString(),
+  });
 });

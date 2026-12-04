@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { Logo } from "~/components/brand/Logo";
+import { SelecteurLangue } from "~/components/ui/SelecteurLangue";
 
 export function PageLegale({ titre, children }: { titre: string; children: ReactNode }) {
   const { t } = useTranslation();
@@ -11,6 +12,7 @@ export function PageLegale({ titre, children }: { titre: string; children: React
         <Link to="/" className="lift rounded-lg" aria-label={t("commun.accueil_logo")}>
           <Logo />
         </Link>
+        <SelecteurLangue />
       </header>
       <main id="contenu" className="mx-auto grid max-w-3xl gap-8 px-4 pb-20 sm:px-6">
         <div className="grid gap-2">
@@ -27,5 +29,21 @@ export function PageLegale({ titre, children }: { titre: string; children: React
 
 /** Valeur légale à compléter : visible, jamais déguisée en vraie donnée (voir PLACEHOLDERS.md). */
 export function ACompleter({ children }: { children: ReactNode }) {
-  return <mark className="rounded bg-status-warn/15 px-1 text-status-warn-ink">[{children} - à compléter]</mark>;
+  const { i18n } = useTranslation();
+  const suffixe = i18n.language?.startsWith("en") ? "to be completed" : "à compléter";
+  return (
+    <mark className="rounded bg-status-warn/15 px-1 text-status-warn-ink">
+      [{children} - {suffixe}]
+    </mark>
+  );
+}
+
+/** En tête des versions anglaises : la traduction est donnée par commodité, la version française fait foi. */
+export function NoteTraduction() {
+  return (
+    <p className="rounded-xl bg-subtle px-4 py-3 text-sm text-muted-foreground">
+      This English translation is provided for convenience. In the event of any discrepancy, the French version
+      prevails.
+    </p>
+  );
 }

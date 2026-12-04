@@ -6,7 +6,13 @@ import { Sparkline } from "~/components/app/kpi/Sparkline";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import type { Kpi } from "~/lib/donnees";
-import { formaterEcart, formaterNombre, formaterPourcentage, formaterValeur } from "~/lib/format";
+import {
+  formaterEcart,
+  formaterEcartPourcentage,
+  formaterNombre,
+  formaterPourcentage,
+  formaterValeur,
+} from "~/lib/format";
 import type { Evaluation, PointSerie } from "~/lib/kpi";
 
 /** Un indicateur dit trois choses : où nous en sommes, l'écart, quoi faire. */
@@ -74,7 +80,7 @@ export function CarteKpi({
           <li className="flex items-center gap-1.5 text-muted-foreground">
             <IconeVariation className="size-4 shrink-0" aria-hidden />
             {t("kpi.carte.variation", { variation: formaterEcart(delta.valeur) })}
-            {delta.pourcent !== null && <> ({formaterEcart(Math.round(delta.pourcent))} %)</>}
+            {delta.pourcent !== null && <> ({formaterEcartPourcentage(delta.pourcent)})</>}
           </li>
         )}
         {evaluation.retardSaisie && (

@@ -349,7 +349,8 @@
       "unites": "Unités personnalisées",
       "unites_aide": "Séparées par des virgules, 40 caractères au plus chacune, 30 unités au maximum. Elles sont proposées à la création d’un indicateur.",
       "unites_invalides": "30 unités au maximum, de 40 caractères chacune.",
-      "devise_note": "La devise par défaut se règle dans la carte « Organisation »."
+      "devise_note": "La devise par défaut se règle dans la carte « Organisation ».",
+      "unites_exemple": "forages, comités, ménages"
     },
     "logo": {
       "titre": "Logo de l’organisation",
@@ -388,7 +389,8 @@
     "confidentialite": "Politique de confidentialité",
     "confidentialite_meta": "Politique de confidentialité - Pilot M&E",
     "conditions": "Conditions d’utilisation",
-    "conditions_meta": "Conditions générales d’utilisation - Pilot M&E"
+    "conditions_meta": "Conditions générales d’utilisation - Pilot M&E",
+    "conditions_titre": "Conditions générales d’utilisation"
   },
   "erreurs": {
     "reseau": "Connexion impossible. Vérifiez votre réseau, puis réessayez.",
@@ -1655,7 +1657,8 @@
       "repere_4": {
         "titre": "Le rapport en un clic",
         "texte": "Le même tableau de bord, exporté en PDF avec votre logo et la période de votre choix."
-      }
+      },
+      "projet": "Accès à l’eau potable"
     },
     "pilotes": {
       "badge": "Bientôt",
@@ -2070,6 +2073,13 @@
       "validation": {
         "acteur": "Choisissez un acteur.",
         "role": "Indiquez un rôle de 1 à 120 caractères."
+      },
+      "suggestions": {
+        "bailleur_principal": "Bailleur principal",
+        "cofinanceur": "Cofinanceur",
+        "partenaire": "Partenaire de mise en œuvre",
+        "prestataire": "Prestataire",
+        "autorite_locale": "Autorité locale"
       }
     },
     "projet": {
@@ -2591,5 +2601,9 @@
         "point2": "La synthèse croise tranches d’âge et sexe, et totalise par catégorie."
       }
     }
+  },
+  "langue": {
+    "libelle": "Langue",
+    "aide": "La langue de l’interface, des rapports PDF et des e-mails que vous recevez."
   }
 }

@@ -1,8 +1,10 @@
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import i18n from "~/i18n";
 import { env } from "~/lib/env";
+import { langueCourante } from "~/lib/langue";
 import { CONSERVATION_DEMANDES_MOIS, DELAI_SUPPRESSION_JOURS } from "~/lib/legal";
-import { ACompleter, PageLegale } from "./PageLegale";
+import { ACompleter, NoteTraduction, PageLegale } from "./PageLegale";
 
 export const meta = () => [{ title: i18n.t("legal.confidentialite_meta") }];
 
@@ -10,7 +12,7 @@ function Contact() {
   return env.contactEmail ? (
     <a href={`mailto:${env.contactEmail}`}>{env.contactEmail}</a>
   ) : (
-    <ACompleter>e-mail de contact</ACompleter>
+    <ACompleter>{langueCourante() === "en" ? "contact e-mail" : "e-mail de contact"}</ACompleter>
   );
 }
 
@@ -21,8 +23,17 @@ function Contact() {
 // Sur demande (27 novembre 2026), la rubrique d'hébergement est réécrite dans le style de celle de Farata.net (« Partage des
 // données ») : elle ne parle plus du transfert hors du Sénégal ni de la déclaration à la CDP (voir DECISIONS.md, section 36).
 export default function Confidentialite() {
+  const { t } = useTranslation();
   return (
-    <PageLegale titre="Politique de confidentialité">
+    <PageLegale titre={t("legal.confidentialite")}>
+      {langueCourante() === "en" ? <ContenuEn /> : <ContenuFr />}
+    </PageLegale>
+  );
+}
+
+function ContenuFr() {
+  return (
+    <>
       <section>
         <h2>Qui est responsable de vos données ?</h2>
         <p>
@@ -156,7 +167,8 @@ export default function Confidentialite() {
           conserve votre session dans le stockage local de votre navigateur ; elle s’efface quand vous vous déconnectez.
           Si la vérification anti-robot Turnstile est activée, Cloudflare peut déposer des données techniques dans votre
           navigateur le temps de cette vérification, nécessaire à l’envoi du formulaire ; vous pouvez à la place nous
-          écrire par e-mail ou par WhatsApp.
+          écrire par e-mail ou par WhatsApp. Votre choix de langue (français ou anglais) est aussi gardé dans le
+          stockage local de votre navigateur.
         </p>
         <p>
           Pour que la saisie d’indicateurs reste possible sans réseau, l’application garde aussi, sur l’appareil et dans
@@ -226,6 +238,203 @@ export default function Confidentialite() {
           L’éditeur conserve les versions successives.
         </p>
       </section>
-    </PageLegale>
+    </>
+  );
+}
+
+/** Traduction de courtoisie : la version française fait foi (DECISIONS.md section 45). */
+function ContenuEn() {
+  return (
+    <>
+      <NoteTraduction />
+      <section>
+        <h2>Who is responsible for your data?</h2>
+        <p>
+          {env.editeur ?? <ACompleter>company name</ACompleter>}, publisher of Pilot M&amp;E (see the{" "}
+          <Link to="/mentions-legales">legal notice</Link>), is the controller of the account and contact data described
+          below. Contact for any question: <Contact />.
+        </p>
+        <p>
+          For the personal data your organisation enters in its projects (for example the name of a manager, a partner
+          or a beneficiary), the organisation is the data controller. Pilot M&amp;E processes it on the organisation’s
+          behalf, as a processor, under the conditions described in the{" "}
+          <Link to="/conditions-utilisation">general terms of use</Link>.
+        </p>
+      </section>
+      <section>
+        <h2>What data, and why?</h2>
+        <p>
+          The information requested at sign-up (name, e-mail address, password, organisation name) is mandatory: without
+          it, the account cannot be created. The phone number and the logo are optional.
+        </p>
+        <ul>
+          <li>
+            <strong>Account and organisation</strong>: name, e-mail address, optional phone number, password (stored in
+            encrypted form), the organisation’s name, country, currency, optional logo and plan, members and roles,
+            pending invitations (e-mail address and role of the invited person). Purpose: to provide the service
+            (performance of the contract).
+          </li>
+          <li>
+            <strong>Steering data</strong>: programmes, projects, indicators, values and comments, logical framework,
+            work plan, phases and milestones, achievements, next steps, progress reports, tags, and uploaded documents
+            (with name, category, size and uploader), the stakeholder directory (name of an organisation and, if the
+            organisation enters them, the job title, e-mail address and phone number of a contact person) and, for
+            beneficiaries, <strong>aggregated counts</strong> (number of people by period, category, sex and age group):
+            Pilot M&amp;E stores no named beneficiary records. <strong>Locations</strong> (name, level, parent and,
+            optionally, coordinates of a place: village, neighbourhood, municipality) designate places of intervention,
+            not people. A “person responsible” named in these screens is simply a name entered freely: it is not
+            necessarily a user. Purpose: to provide the service (performance of the contract).
+          </li>
+          <li>
+            <strong>Change history</strong>: who changed what, and when. Purpose: to ensure the security and
+            traceability of data, which the law requires the controller to implement.
+          </li>
+          <li>
+            <strong>Monitoring report by e-mail</strong>, if you request it in your profile: the chosen frequency (every
+            week or every month) and the dates of the next and last sending. The message is sent to your account address
+            and summarises your organisation’s progress. Purpose: to send you the report you asked for (consent). You
+            can stop it at any time in your profile; the entry is then deleted.
+          </li>
+          <li>
+            <strong>Contact requests</strong> (demo, pilot customer, Enterprise offer): name, organisation, e-mail and
+            stated needs, as well as a non-reversible fingerprint of the IP address, kept only to limit abusive sending
+            (the address itself is never stored). Purpose: to answer your request, which you send voluntarily (consent
+            and pre-contractual measures).
+          </li>
+        </ul>
+        <p>
+          No data is sold, rented or used for advertising, and no marketing is sent without your prior consent. Pilot
+          M&amp;E is not designed for sensitive data (health, opinions, trade union membership, sex life, ethnic origin,
+          genetic data).
+        </p>
+      </section>
+      <section>
+        <h2>Who receives your data?</h2>
+        <p>
+          An organisation’s data is visible only to its members, according to their role. To run the service, the
+          publisher relies on processors, chosen for their security guarantees and bound by confidentiality commitments:
+        </p>
+        <ul>
+          <li>Supabase: database, authentication and file storage (European Union, Ireland).</li>
+          <li>Vercel: delivery of the website and the application.</li>
+          <li>Resend: sending invitation and notification e-mails, and the monitoring report you choose to receive.</li>
+          <li>Plausible Analytics: cookie-free audience measurement, designed not to identify visitors, if enabled.</li>
+          <li>Cloudflare Turnstile: anti-bot check on the contact form, if enabled.</li>
+          <li>
+            OpenStreetMap (OpenStreetMap Foundation): base map images, loaded only when the map of a project’s areas of
+            intervention is displayed. Your browser requests them directly from its servers: your IP address and your
+            browser’s characteristics are visible to it, but neither your steering data nor the coordinates of your
+            locations are sent to it, apart from the map area displayed.
+          </li>
+        </ul>
+        <p>Data may also be disclosed to an authority, upon legal request.</p>
+      </section>
+      <section>
+        <h2>Where is it hosted?</h2>
+        <p>We never sell your data. It is hosted in the European Union (Ireland) and shared only with:</p>
+        <ul>
+          <li>
+            <strong>Technical providers</strong>: hosting (Vercel), database, authentication and files (Supabase),
+            e-mails (Resend), as well as the services mentioned above when they are enabled.
+          </li>
+          <li>
+            <strong>Authorities</strong>: if the law requires it or to protect our rights and the safety of users.
+          </li>
+        </ul>
+        <p>Data is encrypted in transit.</p>
+      </section>
+      <section>
+        <h2>How is it protected?</h2>
+        <ul>
+          <li>The database itself prevents a member of one organisation from reading another organisation’s data.</li>
+          <li>Each person accesses only what their role allows (administrator, editor or viewer).</li>
+          <li>Passwords are stored in encrypted form and exchanges are encrypted (HTTPS).</li>
+          <li>
+            Files are stored in a private space and can only be downloaded through a temporary one-minute link, issued
+            to the organisation’s members.
+          </li>
+          <li>Changes are tracked in a history.</li>
+        </ul>
+        <p>
+          The publisher informs the organisation concerned without undue delay in the event of a security incident
+          affecting its data.
+        </p>
+      </section>
+      <section>
+        <h2>Cookies and local storage</h2>
+        <p>
+          Pilot M&amp;E uses no advertising or tracking cookies. To keep you signed in, the application keeps your
+          session in your browser’s local storage; it is cleared when you sign out. If the Turnstile anti-bot check is
+          enabled, Cloudflare may store technical data in your browser for the duration of this check, which is needed
+          to send the form; you can instead write to us by e-mail or WhatsApp. Your choice of language (French or
+          English) is also kept in your browser’s local storage.
+        </p>
+        <p>
+          So that indicator entry remains possible without a network, the application also keeps, on the device and in
+          your browser’s storage: the application shell (its files, through a “service worker”); what is needed to open
+          a project and enter data (your organisation, your projects, their indicators, their entries, the locations and
+          areas of intervention); and the values entered without a network that have not yet been sent. This data
+          belongs to your account alone. The content kept for opening without a network is cleared when you sign out. An
+          unsent entry is never deleted without your say-so: signing out asks you to send it or delete it; if your
+          session ends on its own, it remains on the device, available to your account alone, until it is sent. This
+          data is not encrypted beyond the device’s own protection: on a shared device, sign out after use.
+        </p>
+      </section>
+      <section>
+        <h2>How long?</h2>
+        <ul>
+          <li>
+            <strong>An organisation’s data</strong>: as long as its account is active. At the end of the trial, the
+            organisation becomes read-only: its data can still be viewed and exported until a plan is activated. After
+            the account is closed, it is deleted, files included, within {DELAI_SUPPRESSION_JOURS} days, or sooner at
+            the administrator’s written request.
+          </li>
+          <li>
+            <strong>Contact requests</strong>: {CONSERVATION_DEMANDES_MOIS} months from the last exchange.
+          </li>
+          <li>
+            <strong>Change history</strong>: kept with the organisation’s data, and deleted along with it.
+          </li>
+        </ul>
+      </section>
+      <section>
+        <h2>Your rights</h2>
+        <p>
+          In accordance with Senegalese Law No. 2008-12 on the protection of personal data, you have the following
+          rights:
+        </p>
+        <ul>
+          <li>
+            <strong>Access</strong>: obtain confirmation that your data is being processed, and request a copy.
+          </li>
+          <li>
+            <strong>Rectification</strong>: correct inaccurate or incomplete information.
+          </li>
+          <li>
+            <strong>Deletion</strong>: request the deletion of your account and your data.
+          </li>
+          <li>
+            <strong>Portability</strong>: receive your data in a structured, readable format.
+          </li>
+          <li>
+            <strong>Objection</strong>: object, on legitimate grounds, to certain processing, and at no cost to any
+            marketing. You can also ask to be removed from a file.
+          </li>
+        </ul>
+        <p>
+          To exercise them, write to <Contact />, providing proof of your identity. Rectification or deletion is carried
+          out free of charge, within one month of the request being recorded; we answer an access request within the
+          same period. If your data appears in a client organisation’s projects, we direct you to that organisation,
+          which is responsible for it, and help it respond.
+        </p>
+      </section>
+      <section>
+        <h2>Updates to this policy</h2>
+        <p>
+          This policy may change with the product: the version in force is the one published on this page. The publisher
+          keeps the successive versions.
+        </p>
+      </section>
+    </>
   );
 }

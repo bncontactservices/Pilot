@@ -1,7 +1,6 @@
 import type { Enums } from "./database.types";
 
 export const NOM_PRODUIT = "Pilot M&E";
-export const BASELINE = "Pilotez vos projets avec des données fiables, en temps réel.";
 
 /** Durée de l'essai (variable {{TRIAL_DAYS}}). À garder égale à private.duree_essai_jours(). */
 export const DUREE_ESSAI_JOURS = 14;
