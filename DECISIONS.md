@@ -1387,8 +1387,12 @@ Elles viennent de ce poste, avec une charge entre 4 et 15, et restent donc bruit
   - pendant que d'autres applications occupaient le processeur (charge 6 à 13) : 76, 75, 68.
 - Premier affichage et LCP : 1,4 à 1,6 s, CLS 0.
 
+### PageSpeed Insights (5 décembre 2026)
+- Relancé une fois le quota rétabli, sur `www.pilotme.org` en mobile (Moto G Power émulé, 4G lente, Lighthouse 13.6.0), après la vraie 404 (section 50) : **100** en performances, 100 en accessibilité, 100 en bonnes pratiques, 100 en SEO.
+- Premier affichage et LCP 1,1 s, temps de blocage 0 ms, CLS 0.004, Speed Index 1,3 s.
+- Une seule mesure, faite depuis les serveurs de Google : elle confirme le gain, sans remplacer la médiane de 88 mesurée depuis ce poste, plus lent. Pistes signalées sans effet sur la note : 53 Kio de JavaScript inutilisé, une animation non composée (celle de l'accueil), 150 ms de requêtes bloquant le rendu.
+
 ### Non vérifié
-- PageSpeed Insights (à relancer quand le quota sera rétabli).
 - Safari.
 
 ### Search Console (5 décembre 2026)
