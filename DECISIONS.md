@@ -1424,3 +1424,27 @@ Demande : « Je tente le vrai statut 404 », l'option laissée en suspens à la 
 - Sur `www.pilotme.org`, les 16 pages publiques, les quatre pages de connexion, `/app`, `/app/projets/x`, `/deck`, `sitemap.xml` (16 adresses), `robots.txt` (avec sa ligne Sitemap), `sw.js`, le manifeste, les icônes et les modules répondent 200.
 - `/une-page-inexistante`, `/en/inconnue`, `/guides/absent`, `/application` et `/assets/absent.js` répondent **404**. Dans un navigateur, `/guides/absent` affiche « Page introuvable » avec `noindex`, sans erreur.
 - L'accueil s'hydrate sans erreur dans la console. `pilotme.org` et l'adresse vercel.app redirigent toujours (308) vers `www.pilotme.org`.
+
+## 51. Vérification anti-robot Turnstile activée sur le formulaire de contact (5 décembre 2026)
+
+Demande : « Pour le point 2, comment procéder », puis la pose des clés par vous, guidée pas à pas.
+
+### Ce qui était déjà en place
+- Le code (composant `Turnstile.tsx`, contrôle serveur dans `submit-lead`), la CSP (`challenges.cloudflare.com` en script et en cadre) et la politique de confidentialité (Cloudflare Turnstile cité, en français et en anglais) prévoyaient Turnstile depuis le Lot 1. Aucun code n'a changé.
+- Resend était déjà prêt, contrairement à ce que disaient encore mes notes : domaine `mail.pilotme.org` vérifié le 30 novembre, expéditeur `Pilot M&E <no-reply@mail.pilotme.org>`, SMTP de Resend branché dans Supabase Auth (une confirmation d'inscription et un exemple de rapport délivrés le 30 novembre à une autre adresse que celle du compte Resend).
+
+### Ce que vous avez fait
+- Cloudflare : widget « Pilot M&E - contact », mode Managed, sans pré-autorisation, noms de domaine `pilotme.org` et `www.pilotme.org`. Un doublon créé par erreur a été supprimé.
+- Vercel : variable `VITE_TURNSTILE_SITE_KEY` de type Config (Vercel refuse le type Secret pour une variable `VITE_`, publiée dans le site), en Production et Preview, puis redéploiement.
+- Supabase : secret `TURNSTILE_SECRET_KEY` dans Edge Functions > Secrets du projet Pilot M&E. Il avait d'abord été posé dans un autre projet de votre compte, où la fonction ne le voyait pas ; vous l'y avez retiré.
+
+### Vérifié en ligne
+- La clé de site publiée dans `www.pilotme.org` est celle du widget gardé. Au premier contact avec le formulaire, la vérification Cloudflare s'affiche en français au-dessus du bouton d'envoi ; en mode Managed elle se valide le plus souvent seule.
+- Une demande avec un faux jeton reçoit **403 « CAPTCHA »**, sans ligne dans `leads` ni e-mail (21 h 11 UTC).
+- Une vraie demande envoyée par vous depuis le site, coche validée, est acceptée (200), enregistrée, et sa notification est délivrée à l'adresse de contact par Resend (21 h 13 UTC).
+- Avant la pose du secret dans le bon projet, deux demandes de ma part avec un faux jeton avaient été acceptées : c'est ce qui a révélé l'erreur de projet. Elles ont créé deux lignes et deux notifications d'essai.
+- Les quatre demandes d'essai (vos deux, mes deux) ont été supprimées de `leads` avec votre accord ; la table est de nouveau vide. Les e-mails de notification restent dans votre boîte.
+
+### Reste
+- Les modèles d'e-mail de Supabase Auth (confirmation d'inscription, mot de passe oublié) sont ceux de Supabase, en anglais.
+- Cloudflare devient un sous-traitant : son contrat de traitement des données s'ajoute à ceux de Supabase, Vercel et Resend (`PLACEHOLDERS.md`).

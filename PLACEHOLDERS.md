@@ -19,7 +19,7 @@ Tout contenu manquant ou provisoire. Règle d’or 2 du brief : aucune preuve in
 | `VITE_WHATSAPP_NUMBER` | **fourni** | Les boutons WhatsApp ne sont pas affichés |
 | `VITE_SITE_URL` | **vide : adresse publique à fournir** | Pas de sitemap, de `canonical`, de `og:url` ni d'`og:image` (adresses absolues obligatoires) |
 | `VITE_PLAUSIBLE_DOMAIN` | vide : compte Plausible à créer | Aucune mesure d'audience |
-| `VITE_TURNSTILE_SITE_KEY` | vide : facultatif | Pas de vérification anti-robot (le champ piège et la limite de débit restent actifs) |
+| `VITE_TURNSTILE_SITE_KEY` | **fourni** (5 décembre 2026 : widget Cloudflare « Pilot M&E - contact », mode Managed, `pilotme.org` et `www.pilotme.org`) | Pas de vérification anti-robot (le champ piège et la limite de débit restent actifs) |
 | `VITE_DEMO_URL` | vide | Sans effet : la démo de la landing est le tableau de bord animé |
 
 Ces trois variables fournies doivent aussi être définies **dans Vercel** : elles sont lues à la construction. Le compte Vercel existe ; l'état du projet (déploiement, domaine, variables) n'est pas vérifié : le connecteur n'a pas encore l'autorisation d'accéder à votre équipe Vercel.
@@ -28,9 +28,9 @@ Ces trois variables fournies doivent aussi être définies **dans Vercel** : ell
 
 | Secret | État | Effet tant qu'il est vide |
 |---|---|---|
-| `RESEND_API_KEY`, `EMAIL_FROM` (invitations, **et rapport de suivi par e-mail du Lot 4b**) | Compte Resend créé, mais **aucun domaine n'y est enregistré** (vérifié le 25 novembre 2026). À faire : ajouter le domaine d'envoi chez Resend, poser les enregistrements DNS demandés, attendre « Verified », puis poser la clé et l'expéditeur dans les secrets. Je ne peux pas voir les secrets Supabase : leur présence n'est pas vérifiée | Ni invitation, ni notification de demande, ni rapport de suivi par e-mail (la carte « Rapport de suivi par e-mail » reste masquée). Pour un premier essai : `EMAIL_FROM` = `Pilot M&E <onboarding@resend.dev>`, qui ne livre qu'à l'adresse du propriétaire du compte Resend |
-| `CONTACT_EMAIL` | à poser (adresse de réception des demandes) | Les demandes sont seulement enregistrées dans la table `leads` |
-| `TURNSTILE_SECRET_KEY`, `IP_HASH_SALT` | facultatifs | Pas de vérification Turnstile ; l'empreinte des IP utilise la clé service |
+| `RESEND_API_KEY`, `EMAIL_FROM` (invitations, **et rapport de suivi par e-mail du Lot 4b**) | **Posés.** Domaine `mail.pilotme.org` vérifié chez Resend le 30 novembre 2026 ; expéditeur `Pilot M&E <no-reply@mail.pilotme.org>`, vu dans les e-mails envoyés (exemple de rapport et notifications de demande délivrés, voir DECISIONS §51) | Ni invitation, ni notification de demande, ni rapport de suivi par e-mail (la carte « Rapport de suivi par e-mail » reste masquée). Pour un premier essai : `EMAIL_FROM` = `Pilot M&E <onboarding@resend.dev>`, qui ne livre qu'à l'adresse du propriétaire du compte Resend |
+| `CONTACT_EMAIL` | **posé** (notifications de demande reçues le 5 décembre 2026) | Les demandes sont seulement enregistrées dans la table `leads` |
+| `TURNSTILE_SECRET_KEY`, `IP_HASH_SALT` | `TURNSTILE_SECRET_KEY` **posé** le 5 décembre 2026 (un faux jeton est refusé, DECISIONS §51) ; `IP_HASH_SALT` facultatif | Pas de vérification Turnstile ; l'empreinte des IP utilise la clé service |
 
 ## Identité et preuves
 
@@ -85,7 +85,7 @@ Trois pages, rédigées en entier sur la base de la loi sénégalaise n° 2008-1
 ### Démarches à accomplir par vous (je ne peux pas les faire)
 
 1. **Déclarer le traitement à la CDP avant l'ouverture au public** (loi 2008-12, art. 18 et 22) : seul le récépissé autorise la mise en œuvre ; la déclaration doit mentionner le transfert vers un pays tiers (ici l'Irlande). Le numéro du récépissé alimente la politique de confidentialité.
-2. **Accepter les contrats de traitement des données** (DPA) proposés par Supabase, Vercel et Resend : la loi exige un contrat écrit avec chaque sous-traitant (art. 39 et 70).
+2. **Accepter les contrats de traitement des données** (DPA) proposés par Supabase, Vercel, Resend et Cloudflare (Turnstile, depuis le 5 décembre 2026) : la loi exige un contrat écrit avec chaque sous-traitant (art. 39 et 70).
 3. **Faire valider les textes par un juriste sénégalais** (voir ci-dessous).
 
 ### Choix proposés par défaut, à confirmer
