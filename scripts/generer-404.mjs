@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// Produit build/client/404.html (étape « postbuild », avant la CSP) : la dernière réécriture de vercel.json l'envoie pour
-// toute adresse qui n'est ni un fichier, ni une page pré-rendue, ni une route de l'application. Sans cette réécriture, le
-// préréglage React Router de Vercel servirait la page d'accueil (index.html) à ces adresses, et React Router l'hydraterait
-// en page « introuvable » (erreur n° 418). Le statut reste 200 : Vercel ne sert 404.html avec le statut 404 que pour un
-// projet sans framework (DECISIONS.md, section 47).
+// Produit build/client/404.html (étape « postbuild », avant la CSP) : Vercel la sert, avec le statut 404, à toute adresse
+// qui n'est ni un fichier, ni une page pré-rendue, ni une route de l'application (réécritures de vercel.json). Il ne le
+// fait que pour un projet sans préréglage (« framework »: null dans vercel.json) : celui de React Router servait la page
+// d'accueil (index.html) à ces adresses, que React Router hydratait en page « introuvable » (erreur n° 418)
+// (DECISIONS.md, sections 47 et 50).
 //
 // C'est une copie de la page de repli de l'application : une fois chargée, React Router reconnaît l'adresse inconnue et
 // affiche la page « introuvable » (balise noindex). Une page pré-rendue ne conviendrait pas : servie à une autre adresse

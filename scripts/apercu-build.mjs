@@ -72,9 +72,8 @@ function relayer(requete, reponse) {
 createServer((requete, reponse) => {
   if (AMONT && requete.url?.startsWith("/supabase/")) return relayer(requete, reponse);
   const chemin = new URL(requete.url, "http://localhost").pathname;
-  // Comme Vercel : un fichier (ou une page pré-rendue), sinon une réécriture de vercel.json (routes de l'application, puis
-  // 404.html pour toute autre adresse, avec le statut 200 comme en production). Sans réécriture qui corresponde, 404.html
-  // avec le statut 404.
+  // Comme Vercel : un fichier (ou une page pré-rendue), sinon une réécriture de vercel.json (routes de l'application).
+  // Sans réécriture qui corresponde, 404.html avec le statut 404.
   let fichier = fichierPour(chemin);
   let statut = 200;
   if (!fichier) {

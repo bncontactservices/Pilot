@@ -19,6 +19,7 @@ function adresses(entrees: Entree[], parent = ""): string[] {
 }
 
 const vercel = JSON.parse(readFileSync(path.resolve(process.cwd(), "vercel.json"), "utf8")) as {
+  framework?: string | null;
   rewrites: { source: string; destination: string }[];
 };
 // Même lecture des motifs que scripts/apercu-build.mjs : « /prefixe/(.*) » ou un chemin exact ; la première qui
@@ -59,13 +60,15 @@ describe("adresses des pages publiques", () => {
     for (const chemin of CHEMINS_PRE_RENDUS) expect(declarees).toContain(chemin);
   });
 
-  it("sert la page de repli à toute autre route de l'application, et la page introuvable au reste", () => {
+  it("sert la page de repli à toute autre route de l'application, et laisse le reste en vraie 404", () => {
     const autres = adresses(routes as Entree[])
       .filter((chemin) => chemin !== "/*" && !CHEMINS_PRE_RENDUS.includes(chemin))
       .map((chemin) => chemin.replace(/:[^/]+/g, "x"));
     expect(autres.length).toBeGreaterThan(20);
     for (const chemin of autres) expect(destination(chemin), chemin).toBe("/__spa-fallback.html");
-    // Jamais l'accueil (index.html), que le préréglage React Router de Vercel servirait sinon aux adresses inconnues.
+    // Aucune réécriture pour une adresse inconnue : Vercel répond alors 404 avec build/client/404.html. Cela suppose un
+    // projet sans préréglage (« framework »: null) : celui de React Router servirait l'accueil (index.html) à la place.
+    expect(vercel.framework).toBeNull();
     for (const chemin of [
       "/une-page-inexistante",
       "/en/inconnue",
@@ -73,7 +76,7 @@ describe("adresses des pages publiques", () => {
       "/assets/absent.js",
       "/guides/absent",
     ]) {
-      expect(destination(chemin), chemin).toBe("/404.html");
+      expect(destination(chemin), chemin).toBeUndefined();
     }
   });
 });
