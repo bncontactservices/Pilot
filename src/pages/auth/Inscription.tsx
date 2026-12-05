@@ -252,6 +252,13 @@ function VerifierBoiteMail({ email }: { email: string }) {
         <p className="text-muted-foreground">{t("auth.verifier.texte", { email })}</p>
       </div>
       <Bandeau>{t("auth.verifier.astuce")}</Bandeau>
+      {/* Adresse déjà inscrite et confirmée : Supabase n'envoie rien et ne le dit pas (il ne révèle pas qui est inscrit). */}
+      <p className="text-sm text-muted-foreground">
+        {t("auth.verifier.deja_inscrit")}{" "}
+        <Link to="/mot-de-passe-oublie" className="font-semibold text-accent-ink hover:underline">
+          {t("auth.verifier.mot_de_passe_oublie")}
+        </Link>
+      </p>
       <div className="flex flex-wrap gap-3">
         <Button variante="contour" onClick={renvoyer} chargement={etat === "envoi"} disabled={etat === "envoye"}>
           {etat === "envoye" ? t("auth.confirmation_renvoyee") : t("auth.renvoyer_confirmation")}

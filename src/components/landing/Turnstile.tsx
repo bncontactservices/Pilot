@@ -42,6 +42,9 @@ export function Turnstile({ siteKey, onJeton }: { siteKey: string; onJeton: (jet
         id = window.turnstile.render(conteneur.current, {
           sitekey: siteKey,
           language: "fr",
+          // Le site n'a pas de thème sombre : sans cette option, la case suit le réglage du système et s'affiche en
+          // noir sur le formulaire blanc.
+          theme: "light",
           callback: (jeton: string) => onJeton(jeton),
           "expired-callback": () => onJeton(null),
           "error-callback": () => onJeton(null),

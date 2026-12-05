@@ -28,8 +28,8 @@ const LIVRE = [
   "rapport_programme",
   "carte",
   "hors_ligne",
+  "rapports_programmes",
 ] as const;
-const BIENTOT = ["rapports_programmes"] as const;
 
 export function Solution() {
   const { t } = useTranslation();
@@ -145,34 +145,20 @@ export function Solution() {
           ))}
         </ol>
 
-        <div className="mt-16 grid gap-4">
-          {(
-            [
-              { cle: "livre", variante: "ok", elements: LIVRE },
-              { cle: "bientot", variante: "marque", elements: BIENTOT },
-            ] as const
-          ).map(({ cle, variante, elements }) => (
-            <div
-              key={cle}
-              className="flex flex-col gap-4 rounded-[2rem] border border-dashed border-navy/25 bg-card/60 p-6 sm:flex-row sm:items-center sm:gap-6"
-            >
-              <div className="grid gap-1.5 sm:w-64 sm:shrink-0">
-                <Badge variante={variante} className="w-fit">
-                  {t(`landing.solution.${cle}.titre`)}
-                </Badge>
-                {cle === "livre" && (
-                  <p className="text-sm text-muted-foreground">{t("landing.solution.livre.texte")}</p>
-                )}
-              </div>
-              <ul className="flex flex-wrap gap-2">
-                {elements.map((element) => (
-                  <li key={element} className="rounded-full bg-subtle px-3.5 py-1.5 text-sm font-semibold text-navy">
-                    {t(`landing.solution.${cle}.elements.${element}`)}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+        <div className="mt-16 flex flex-col gap-4 rounded-[2rem] border border-dashed border-navy/25 bg-card/60 p-6 sm:flex-row sm:items-center sm:gap-6">
+          <div className="grid gap-1.5 sm:w-64 sm:shrink-0">
+            <Badge variante="ok" className="w-fit">
+              {t("landing.solution.livre.titre")}
+            </Badge>
+            <p className="text-sm text-muted-foreground">{t("landing.solution.livre.texte")}</p>
+          </div>
+          <ul className="flex flex-wrap gap-2">
+            {LIVRE.map((element) => (
+              <li key={element} className="rounded-full bg-subtle px-3.5 py-1.5 text-sm font-semibold text-navy">
+                {t(`landing.solution.livre.elements.${element}`)}
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </section>

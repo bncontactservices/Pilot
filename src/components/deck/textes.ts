@@ -5,7 +5,6 @@
 import { type Langue, langueCourante } from "~/lib/langue";
 
 const FR = {
-  bientot: "Bientôt",
   donneesDemo: "Données de démonstration",
   titre: {
     etiquette: "Présentation",
@@ -86,7 +85,7 @@ const FR = {
       },
     ],
     rapportEmail: "Rapport de suivi par e-mail",
-    note: "Tout ce qui figure ici fonctionne aujourd’hui dans l’application, sauf la mention « Bientôt ».",
+    note: "Tout ce qui figure ici fonctionne aujourd’hui dans l’application.",
   },
   piloter: {
     etiquette: "Piloter",
@@ -341,7 +340,6 @@ const FR = {
 export type TextesDeck = typeof FR;
 
 const EN: TextesDeck = {
-  bientot: "Coming soon",
   donneesDemo: "Demo data",
   titre: {
     etiquette: "Presentation",
@@ -416,7 +414,7 @@ const EN: TextesDeck = {
       },
     ],
     rapportEmail: "Monitoring report by e-mail",
-    note: "Everything shown here works in the application today, except items marked “Coming soon”.",
+    note: "Everything shown here works in the application today.",
   },
   piloter: {
     etiquette: "Steer",

@@ -1,7 +1,7 @@
 // Les douze diapositives de la présentation client. Leurs textes, en français et en anglais, sont dans textes.ts : une
 // présentation est un document éditorial, pas une interface. Elle s'adresse à une directrice de programme d'ONG, une
 // unité de gestion de projet, un cabinet de suivi-évaluation ou une fondation : ce qui fonctionne aujourd'hui, comment
-// démarrer, ce que ça coûte. Aucune fonction n'y figure si elle n'est pas livrée (sinon : « Bientôt »), aucune donnée
+// démarrer, ce que ça coûte. Aucune fonction n'y figure si elle n'est pas livrée et jouée en réel, aucune donnée
 // n'y est présentée comme mesurée, et les visuels sont les vrais composants de l'application sur le projet exemple.
 
 import {
@@ -41,20 +41,6 @@ type Props = { actif: boolean; date: string; pour: string | null };
 const accent = "font-serif font-semibold text-accent italic";
 
 const fcfa = (n: number) => textesDeck().offre.fcfa(new Intl.NumberFormat(localeIntl()).format(n));
-
-/** Mention « Bientôt » : une fonction annoncée, pas encore livrée (même règle que la landing). */
-function Bientot({ surSombre = false }: { surSombre?: boolean }) {
-  return (
-    <span
-      className={cn(
-        "ml-[0.4rem] inline-flex rounded-full px-[0.5rem] py-[0.05rem] align-middle font-mono text-[0.65rem] font-semibold uppercase",
-        surSombre ? "bg-white/15 text-white" : "bg-subtle text-navy ring-1 ring-border",
-      )}
-    >
-      {textesDeck().bientot}
-    </span>
-  );
-}
 
 /** 1. Titre */
 function Titre({ actif, date, pour }: Props) {
@@ -130,16 +116,7 @@ function Cycle({ actif }: Props) {
   const x = textesDeck().cycle;
   const etapes: { verbe: string; elements: ReactNode[] }[] = x.etapes.map((e, i) => ({
     verbe: e.verbe,
-    elements:
-      i === x.etapes.length - 1
-        ? [
-            ...e.elements,
-            <>
-              {x.rapportEmail}
-              <Bientot />
-            </>,
-          ]
-        : e.elements,
+    elements: i === x.etapes.length - 1 ? [...e.elements, x.rapportEmail] : e.elements,
   }));
   return (
     <Diapo n={3} etiquette={x.etiquette} actif={actif} titre={x.titreLu}>
@@ -342,12 +319,7 @@ function RendreCompte({ actif }: Props) {
   const points: { titre: ReactNode; texte: string }[] = [
     ...x.points,
     {
-      titre: (
-        <>
-          {x.rapportEmail}
-          <Bientot />
-        </>
-      ),
+      titre: x.rapportEmail,
       texte: x.rapportEmailTexte,
     },
   ];

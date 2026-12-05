@@ -71,3 +71,17 @@ describe("Inscription : acceptation des conditions", () => {
     expect(options.data).not.toHaveProperty("conditions_acceptees_le");
   });
 });
+
+describe("Inscription : écran « Vérifiez votre boîte mail »", () => {
+  it("dit quoi faire si l'adresse a déjà un compte, sans affirmer qu'elle en a un", async () => {
+    afficher();
+    remplir();
+    fireEvent.click(screen.getByRole("checkbox", { name: /J’ai lu et j’accepte/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Créer mon espace" }));
+    expect(await screen.findByRole("heading", { name: "Vérifiez votre boîte mail" })).toBeInTheDocument();
+    // Supabase ne renvoie rien pour une adresse déjà inscrite et confirmée : la phrase couvre ce cas sans le trancher.
+    expect(screen.getByText(/Vous avez déjà un compte actif avec cette adresse/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Mot de passe oublié ?" })).toHaveAttribute("href", "/mot-de-passe-oublie");
+    expect(screen.getByRole("link", { name: "Se connecter" })).toHaveAttribute("href", "/connexion");
+  });
+});

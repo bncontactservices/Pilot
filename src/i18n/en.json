@@ -104,7 +104,9 @@
     "verifier": {
       "titre": "Check your inbox",
       "texte": "We sent a confirmation link to {{email}}. Open it to activate your account.",
-      "astuce": "Nothing after a few minutes? Look in your spam folder, then resend the email."
+      "astuce": "Nothing after a few minutes? Look in your spam folder, then resend the email.",
+      "deja_inscrit": "Already have an active account with this address? No email will be sent: sign in, or request a new password.",
+      "mot_de_passe_oublie": "Forgot your password?"
     },
     "oubli": {
       "meta": "Forgotten password - Pilot M&E",
@@ -1664,13 +1666,8 @@
           "beneficiaires": "Beneficiary numbers by sex and age",
           "rapport_programme": "Consolidated programme PDF report",
           "carte": "Locations, areas of intervention and map",
-          "hors_ligne": "Offline indicator entry, sent when the network returns"
-        }
-      },
-      "bientot": {
-        "titre": "Coming soon",
-        "elements": {
-          "rapports_programmes": "Scheduled automatic reports"
+          "hors_ligne": "Offline indicator entry, sent when the network returns",
+          "rapports_programmes": "Automatic monitoring report by e-mail, weekly or monthly"
         }
       }
     },
@@ -1738,15 +1735,14 @@
         "utilisateurs_other": "{{count}} users",
         "roles": "Invitations and roles",
         "sur_mesure": "Tailored projects, KPIs and users",
-        "echange": "Direct contact with the team",
-        "programmes": "Scheduled automatic reports"
+        "echange": "Direct contact with the team"
       },
-      "bientot": "Coming soon",
       "tous": {
         "titre": "Included in all plans",
         "pdf": "One-click PDF export",
         "import": "Excel and CSV import",
-        "temps_reel": "Real-time dashboard"
+        "temps_reel": "Real-time dashboard",
+        "rapports": "Automatic monitoring report by e-mail"
       },
       "commencer": "Get started",
       "parler": "Talk to the team",

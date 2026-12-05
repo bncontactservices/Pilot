@@ -11,18 +11,11 @@ import { formaterNombre } from "~/lib/format";
 import { formaterEuros, type PlanPayant, prixAffiche, REMISE_ANNUELLE_MAX_POURCENT } from "~/lib/tarifs";
 import { cn } from "~/lib/utils";
 
-function Coche({ children, bientot }: { children: string; bientot?: string }) {
+function Coche({ children }: { children: string }) {
   return (
     <li className="flex items-start gap-2.5 text-sm">
       <Check className="mt-0.5 size-4 shrink-0 text-status-ok-ink" aria-hidden />
-      <span>
-        {children}
-        {bientot && (
-          <Badge variante="neutre" className="ml-2 align-middle">
-            {bientot}
-          </Badge>
-        )}
-      </span>
+      <span>{children}</span>
     </li>
   );
 }
@@ -77,9 +70,6 @@ function CartePayante({ plan, annuel, vedette }: { plan: PlanPayant; annuel: boo
         <Coche>{t("landing.tarifs.inclusions.kpis", { count: limites.kpis ?? 0 })}</Coche>
         <Coche>{t("landing.tarifs.inclusions.utilisateurs", { count: limites.users ?? 0 })}</Coche>
         {plan === "pro" && <Coche>{t("landing.tarifs.inclusions.roles")}</Coche>}
-        {plan === "pro" && (
-          <Coche bientot={t("landing.tarifs.bientot")}>{t("landing.tarifs.inclusions.programmes")}</Coche>
-        )}
       </ul>
       <Button asChild variante={vedette ? "accent" : "primaire"} taille="lg" className="mt-auto w-full">
         <Link to={`/inscription?plan=${plan}`}>{t("landing.tarifs.commencer")}</Link>
@@ -194,7 +184,7 @@ export function Tarifs() {
         <div className="mt-10 grid justify-items-center gap-4 rounded-[2rem] bg-card/70 p-6 text-center sm:flex sm:items-center sm:justify-center sm:gap-8">
           <p className="font-bold text-navy">{t("landing.tarifs.tous.titre")}</p>
           <ul className="flex flex-wrap justify-center gap-x-6 gap-y-2">
-            {(["pdf", "import", "temps_reel"] as const).map((cle) => (
+            {(["pdf", "import", "temps_reel", "rapports"] as const).map((cle) => (
               <Coche key={cle}>{t(`landing.tarifs.tous.${cle}`)}</Coche>
             ))}
           </ul>

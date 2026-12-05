@@ -71,8 +71,8 @@ describe("Landing : contenu et structure", () => {
       "Un dashboard en temps réel",
       "Des rapports en un clic",
     ]);
-    // « Disponible » : ce qui est dans l'application ; « Bientôt » : ce qui est annoncé sans date. Une fonction n'est
-    // jamais dans les deux, et ce qui est annoncé n'existe pas encore.
+    // « Disponible » : ce qui est dans l'application. Plus rien n'est annoncé « Bientôt » depuis que le rapport de suivi
+    // automatique par e-mail est passé en « Disponible » (DECISIONS §53).
     const bloc = (titre: string) =>
       within(within(solution).getByText(titre, { selector: "span" }).closest("div")!.parentElement!);
     const livre = bloc("Disponible");
@@ -92,20 +92,12 @@ describe("Landing : contenu et structure", () => {
       "Rapport PDF consolidé d’un programme",
       "Localités, zones d’intervention et carte",
       "Saisie d’indicateurs hors ligne, envoyée au retour du réseau",
+      "Rapport de suivi automatique par e-mail, hebdomadaire ou mensuel",
     ]) {
       expect(livre.getByText(item)).toBeInTheDocument();
     }
-    const bientot = bloc("Bientôt");
-    expect(bientot.getByText("Rapports automatiques programmés")).toBeInTheDocument();
-    // La saisie hors ligne est livrée et jouée en réel : elle n'est plus annoncée « Bientôt ».
-    expect(bientot.queryByText(/hors ligne/i)).not.toBeInTheDocument();
-    expect(bientot.queryByText("Cadre logique")).not.toBeInTheDocument();
-    expect(bientot.queryByText("Plan de travail annuel")).not.toBeInTheDocument();
-    expect(bientot.queryByText("Budget, dépenses et taux financier")).not.toBeInTheDocument();
-    // Le rapport PDF d'un programme est livré ; l'envoi automatique programmé, lui, ne l'est pas.
-    expect(bientot.queryByText("Rapport PDF consolidé d’un programme")).not.toBeInTheDocument();
-    // La carte des zones d'intervention est livrée : elle n'est plus annoncée « Bientôt ».
-    expect(bientot.queryByText(/carte/i)).not.toBeInTheDocument();
+    expect(within(solution).queryByText("Bientôt")).not.toBeInTheDocument();
+    expect(within(solution).queryByText("Rapports automatiques programmés")).not.toBeInTheDocument();
   });
 
   it("les données de démonstration sont étiquetées comme telles, partout où elles apparaissent", async () => {
@@ -192,10 +184,14 @@ describe("Landing : tarifs", () => {
     expect(t.getByRole("link", { name: "Parler à l’équipe" })).toHaveAttribute("href", "#contact");
   });
 
-  it("annonce « Bientôt » les rapports programmés et dit que le paiement en ligne n'existe pas", async () => {
+  it("range le rapport de suivi par e-mail dans tous les plans, sans « Bientôt », et dit que le paiement en ligne n'existe pas", async () => {
     await monter();
     const t = within(tarifs());
-    expect(t.getByText("Rapports automatiques programmés").parentElement).toHaveTextContent("Bientôt");
+    // Le rapport est ouvert à toute organisation dont l'essai n'est pas terminé, pas seulement au plan Pro.
+    const tous = within(t.getByText("Inclus dans tous les plans").parentElement!);
+    expect(tous.getByText("Rapport de suivi automatique par e-mail")).toBeInTheDocument();
+    expect(t.queryByText("Bientôt")).not.toBeInTheDocument();
+    expect(t.queryByText("Rapports automatiques programmés")).not.toBeInTheDocument();
     expect(t.getByText(/Le paiement en ligne n’existe pas encore/)).toBeInTheDocument();
   });
 });

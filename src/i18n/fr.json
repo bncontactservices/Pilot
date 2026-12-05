@@ -104,7 +104,9 @@
     "verifier": {
       "titre": "Vérifiez votre boîte mail",
       "texte": "Nous avons envoyé un lien de confirmation à {{email}}. Ouvrez-le pour activer votre compte.",
-      "astuce": "Rien reçu après quelques minutes ? Regardez dans les courriers indésirables, puis renvoyez l’e-mail."
+      "astuce": "Rien reçu après quelques minutes ? Regardez dans les courriers indésirables, puis renvoyez l’e-mail.",
+      "deja_inscrit": "Vous avez déjà un compte actif avec cette adresse ? Aucun e-mail ne vous sera envoyé : connectez-vous, ou demandez un nouveau mot de passe.",
+      "mot_de_passe_oublie": "Mot de passe oublié ?"
     },
     "oubli": {
       "meta": "Mot de passe oublié - Pilot M&E",
@@ -1664,13 +1666,8 @@
           "beneficiaires": "Effectifs de bénéficiaires par sexe et âge",
           "rapport_programme": "Rapport PDF consolidé d’un programme",
           "carte": "Localités, zones d’intervention et carte",
-          "hors_ligne": "Saisie d’indicateurs hors ligne, envoyée au retour du réseau"
-        }
-      },
-      "bientot": {
-        "titre": "Bientôt",
-        "elements": {
-          "rapports_programmes": "Rapports automatiques programmés"
+          "hors_ligne": "Saisie d’indicateurs hors ligne, envoyée au retour du réseau",
+          "rapports_programmes": "Rapport de suivi automatique par e-mail, hebdomadaire ou mensuel"
         }
       }
     },
@@ -1738,15 +1735,14 @@
         "utilisateurs_other": "{{count}} utilisateurs",
         "roles": "Invitations et rôles",
         "sur_mesure": "Projets, KPI et utilisateurs sur mesure",
-        "echange": "Échange direct avec l’équipe",
-        "programmes": "Rapports automatiques programmés"
+        "echange": "Échange direct avec l’équipe"
       },
-      "bientot": "Bientôt",
       "tous": {
         "titre": "Inclus dans tous les plans",
         "pdf": "Export PDF en un clic",
         "import": "Import Excel et CSV",
-        "temps_reel": "Dashboard en temps réel"
+        "temps_reel": "Dashboard en temps réel",
+        "rapports": "Rapport de suivi automatique par e-mail"
       },
       "commencer": "Commencer",
       "parler": "Parler à l’équipe",

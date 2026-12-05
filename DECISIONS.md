@@ -1474,3 +1474,25 @@ Demande : « Oui, prépare-les », sur ma proposition de remplacer les modèles 
 
 ### Non vérifié
 - Le rendu dans les autres applications de messagerie (Outlook, Apple Mail, téléphones) : l'e-mail de confirmation a seulement été ouvert dans Gmail.
+
+## 53. Case anti-robot claire, aide pour une adresse déjà inscrite, rapport de suivi automatique « Disponible » (5 décembre 2026)
+
+Demande : « Fais les 2 petites améliorations et passe en "Disponible" sur le rapport automatique / Puis si tout est OK, MAJ le github ».
+
+### Case Turnstile en thème clair
+- `src/components/landing/Turnstile.tsx` passe `theme: "light"` au widget. Sans cette option, la case suit le réglage du système : sur un appareil en mode sombre, elle s'affichait en noir sur le formulaire blanc. Le site n'a pas de thème sombre.
+- Ne se vérifie pas en local : la clé de site de production n'accepte que `pilotme.org` et `www.pilotme.org`.
+
+### Adresse déjà inscrite
+- Écran « Vérifiez votre boîte mail » (`src/pages/auth/Inscription.tsx`) : une ligne de plus, « Vous avez déjà un compte actif avec cette adresse ? Aucun e-mail ne vous sera envoyé : connectez-vous, ou demandez un nouveau mot de passe. », avec le lien « Mot de passe oublié ? » vers `/mot-de-passe-oublie` (le lien « Se connecter » existait déjà). Traduite en anglais.
+- C'est le cas rencontré en section 52 : Supabase n'envoie rien pour une adresse déjà confirmée et ne le dit pas, pour ne pas révéler qui est inscrit. Le texte reste vrai dans les deux cas et ne révèle rien non plus : il s'affiche à tout le monde.
+
+### Rapport de suivi automatique : « Disponible »
+- Décision prise par vous, alors que la règle était de n'afficher « Disponible » qu'une fois la fonction livrée **et** jouée en réel. Ce qui a été joué : l'exemple de rapport, envoyé depuis le site en ligne le 27 novembre (adresse du compte Resend) puis le 30 novembre à une autre adresse, depuis `mail.pilotme.org` (section 51) ; la chaîne `pg_cron` → `pg_net` → fonction, qui passe toutes les heures (48 passages réussis sur les 48 dernières heures, réponse 200, constaté le 5 décembre vers 22 h 30 UTC en lecture sur la base). L'envoi programmé et l'exemple passent par le même code : même composition du message (`composerRapport`) et même fonction d'envoi (`envoyer`, `supabase/functions/_shared/rapports.ts`) ; seuls le destinataire, la cadence et la clé d'idempotence changent. La réservation des envois dus est couverte par 53 assertions pgTAP (section 29).
+- **Ce qui n'a pas encore été vu** : un vrai envoi programmé reçu par un abonné. Aucun membre n'est abonné aujourd'hui (table `rapports_abonnes` vide), donc aucun passage n'a encore eu d'envoi à faire.
+- Landing : l'élément quitte le bloc « Bientôt » (supprimé, il n'en restait aucun autre) pour la liste « Disponible » : « Rapport de suivi automatique par e-mail, hebdomadaire ou mensuel ». Dans les tarifs, il quitte la colonne Pro, où il était marqué « Bientôt », pour « Inclus dans tous les plans » : la base l'ouvre à toute organisation en essai en cours ou abonnée, pas au seul plan Pro. Le seul « Bientôt » restant sur la landing est le badge du programme pilote, voulu.
+- Présentation `/deck` : diapositive 3 (cycle complet), le rapport par e-mail rejoint « Rendre compte » ; diapositive 7, il perd sa mention « Bientôt ». La note de bas de page devient « Tout ce qui figure ici fonctionne aujourd'hui dans l'application. »
+
+### Vérifié
+- Types, lint, Prettier ; 978 tests Vitest (dont un nouveau sur l'écran « Vérifiez votre boîte mail », et ceux de la landing réécrits : plus de « Bientôt » dans la solution ni dans les tarifs, le rapport dans « Inclus dans tous les plans ») ; construction, pages française et anglaise pré-rendues avec les nouveaux textes.
+- Aperçu local de la construction : bloc « Disponible » et encadré « Inclus dans tous les plans » affichés ; diapositives 3 et 7 sans « Bientôt » ; aucune erreur dans la console.
