@@ -1396,3 +1396,22 @@ Elles viennent de ce poste, avec une charge entre 4 et 15, et restent donc bruit
 - Sitemap `https://www.pilotme.org/sitemap.xml` envoyé et lu par Google le jour même : « Opération effectuée », 16 pages découvertes.
 - Bing Webmaster Tools (5 décembre 2026) : site `pilotme.org` importé par vous depuis la Search Console, avec l'adresse qui y a le rôle d'administrateur. Sitemap `https://www.pilotme.org/sitemap.xml` soumis, en cours de traitement à la soumission. Bing couvre aussi Yahoo, DuckDuckGo, Ecosia et en partie Qwant.
 - Petal Search, le moteur des téléphones Huawei (5 décembre 2026) : site déclaré par vous dans UniBox OpenWeb, son outil pour les webmasters, dans les catégories Tool service, Business et Education. Vérification par un CNAME `51394444b6.pilotme.org` → `webmaster.petalsearch.com`, ajouté par vous dans le DNS Vercel et visible en ligne chez Vercel, Google et Cloudflare. Site marqué « Verified », sitemap soumis. **À garder, comme le TXT de Google.**
+
+## 50. Vraie réponse 404 pour les adresses inconnues (5 décembre 2026)
+
+Demande : « Je tente le vrai statut 404 », l'option laissée en suspens à la section 47.
+
+### Ce qui change
+- `vercel.json` : `"framework": null`. Le projet est construit et servi par Vercel sans préréglage, avec la même commande (`npm run build`) et le même dossier (`build/client`), comme un site statique. Le préréglage React Router renvoyait l'accueil à toute adresse inconnue : c'est ce qui nous obligeait à le contourner.
+- La dernière réécriture (`/(.*)` → `/404.html`) est retirée. Une adresse qui n'est ni un fichier, ni une page pré-rendue, ni une route de l'application (les réécritures vers `__spa-fallback.html`) reçoit `404.html` avec le statut 404. Le contenu ne change pas : page « Page introuvable », balise `noindex`.
+- Le test de `pages-publiques.test.ts` exige maintenant `framework: null` et aucune réécriture pour une adresse inconnue. Les commentaires de `scripts/generer-404.mjs` et `scripts/apercu-build.mjs` suivent. L'aperçu local servait déjà 404 sans réécriture correspondante.
+
+### Vérifié
+- Vitest complet (84 fichiers, 977 tests), types, lint, Prettier, build.
+- Aperçu local : les pages publiques, `/connexion`, `/app/…`, `/deck` et les fichiers techniques répondent 200 ; les adresses inconnues répondent 404.
+- **Déploiement de prévisualisation Vercel** (branche `essai-vraie-404`, commit 4c5e710), consulté avec votre accord d'accès au compte Vercel :
+  - les 16 pages publiques (avec ou sans barre finale), les quatre pages de connexion, `/app`, `/app/projets/x`, `/deck`, `robots.txt`, `sw.js`, le manifeste, les icônes et les modules répondent 200, chacun avec le bon titre ;
+  - `/une-page-inexistante`, `/en/inconnue`, `/guides/absent`, `/application` et `/assets/absent.js` répondent **404** ;
+  - dans un navigateur, `/guides/absent` affiche « Page introuvable », avec `noindex` et sans erreur de l'application ; les seules erreurs de la console viennent de la barre d'outils que Vercel injecte dans les prévisualisations, bloquée par la CSP ;
+  - en-têtes inchangés : CSP, cache d'un an sur `/assets/`, `no-cache` sur `sw.js`, `noindex, nofollow` sur `/app`.
+- `sitemap.xml` est absent de la prévisualisation : `VITE_SITE_URL` n'y est pas défini, et le sitemap n'est produit qu'avec lui. Cela ne vient pas de ce changement.
