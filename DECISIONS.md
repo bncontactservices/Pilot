@@ -1448,3 +1448,29 @@ Demande : « Pour le point 2, comment procéder », puis la pose des clés par v
 ### Reste
 - Les modèles d'e-mail de Supabase Auth (confirmation d'inscription, mot de passe oublié) sont ceux de Supabase, en anglais.
 - Cloudflare devient un sous-traitant : son contrat de traitement des données s'ajoute à ceux de Supabase, Vercel et Resend (`PLACEHOLDERS.md`).
+
+## 52. E-mails d'inscription et de mot de passe oublié en français (5 décembre 2026)
+
+Demande : « Oui, prépare-les », sur ma proposition de remplacer les modèles anglais de Supabase Auth (« Confirm your email address »).
+
+### Ce qui change
+- Deux modèles dans `supabase/templates/` : `confirmation.html` (« Confirm signup ») et `recuperation.html` (« Reset password »). Ce sont les deux seuls e-mails d'Auth que l'application déclenche : `signUp` et `resend` (inscription), `resetPasswordForEmail` (mot de passe oublié). Les invitations passent par Resend depuis `invite-member`, avec leur propre texte ; aucun écran ne change l'adresse e-mail ni ne demande de réauthentification.
+- Mise en page des e-mails déjà envoyés par l'application (rapport de suivi) : bandeau marine, bouton arrondi, lien de secours à copier, mention que le lien ne sert qu'une fois et expire.
+- Français d'abord, puis un court paragraphe en anglais. La langue choisie dans l'application n'est connue que du navigateur (`pilot.langue`), pas de Supabase : un e-mail bilingue évite d'envoyer du français seul à une personne qui utilise l'anglais. Objets : « Confirmez votre adresse e-mail / Confirm your email address » et « Réinitialisez votre mot de passe / Reset your password ».
+- Lien inchangé : `{{ .ConfirmationURL }}`, le même que le modèle d'origine, dont le parcours a été constaté en ligne le 30 novembre.
+- Ni nom ni organisation dans le texte : n'importe qui peut s'inscrire avec l'adresse d'un tiers, et ce qu'il aurait saisi arriverait chez ce tiers.
+- Les lettres accentuées sont écrites en entités HTML (`&#233;` pour « é ») : le fichier ne contient que des caractères ASCII. Un premier collage dans le tableau de bord, passé par le presse-papiers, avait transformé les accents en signes illisibles (« √© ») ; ainsi encodé, le modèle ne dépend plus de la façon dont il est copié.
+- `supabase/config.toml` déclare ces modèles pour l'environnement local. En ligne, ils se posent dans le tableau de bord (Authentication > Emails > Templates).
+
+### Vérifié
+- Rendu des deux modèles dans Chrome, en largeur téléphone (390 px) et ordinateur (760 px), avec un lien d'exemple : texte lisible, bouton et lien de secours présents, aucune balise de modèle restante.
+
+### Vérifié en ligne
+- Les deux modèles ont été posés par vous dans le tableau de bord du projet Pilot M&E, avec leurs objets.
+- Mot de passe oublié, demandé par vous sur `www.pilotme.org` pour votre propre compte (21 h 35 UTC) : e-mail délivré par Resend, expéditeur `Pilot M&E <no-reply@mail.pilotme.org>`, objet « Réinitialisez votre mot de passe / Reset your password », accents corrects, lien de type `recovery` vers `https://www.pilotme.org/reinitialiser-mot-de-passe`, présent dans le bouton, le lien de secours et le paragraphe anglais.
+
+- Confirmation d'inscription : une première inscription avec une adresse qui avait déjà un compte confirmé (créé le 30 novembre) n'a rien envoyé. C'est le comportement de Supabase : il ne révèle pas qu'une adresse est inscrite, et l'écran « Vérifiez votre boîte mail » s'affiche quand même. Avec votre accord, ce compte et son organisation « Test », vide (aucun projet, abonnement, fichier ni historique), ont été supprimés, et l'absence de reste vérifiée table par table. Nouvelle inscription par vous (21 h 52 UTC) : compte créé avec son organisation d'essai, e-mail délivré, objet « Confirmez votre adresse e-mail / Confirm your email address », accents corrects, lien de type `signup` vers `https://www.pilotme.org/app`. Ouvert dans Gmail et cliqué par vous : adresse confirmée (21 h 53 UTC), arrivée connectée sur la liste des projets de l'organisation « TEST2 » (essai, 14 jours restants), visite guidée affichée.
+- Le compte d'essai `bnurgences@gmail.com` et son organisation « TEST2 », restée vide, ont ensuite été supprimés à votre demande ; il n'en reste rien (compte, sessions, profil, rattachement, réglages, historique).
+
+### Non vérifié
+- Le rendu dans les autres applications de messagerie (Outlook, Apple Mail, téléphones) : l'e-mail de confirmation a seulement été ouvert dans Gmail.
