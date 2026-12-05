@@ -1415,3 +1415,8 @@ Demande : « Je tente le vrai statut 404 », l'option laissée en suspens à la 
   - dans un navigateur, `/guides/absent` affiche « Page introuvable », avec `noindex` et sans erreur de l'application ; les seules erreurs de la console viennent de la barre d'outils que Vercel injecte dans les prévisualisations, bloquée par la CSP ;
   - en-têtes inchangés : CSP, cache d'un an sur `/assets/`, `no-cache` sur `sw.js`, `noindex, nofollow` sur `/app`.
 - `sitemap.xml` est absent de la prévisualisation : `VITE_SITE_URL` n'y est pas défini, et le sitemap n'est produit qu'avec lui. Cela ne vient pas de ce changement.
+
+### Vérifié en ligne (commit fa20962)
+- Sur `www.pilotme.org`, les 16 pages publiques, les quatre pages de connexion, `/app`, `/app/projets/x`, `/deck`, `sitemap.xml` (16 adresses), `robots.txt` (avec sa ligne Sitemap), `sw.js`, le manifeste, les icônes et les modules répondent 200.
+- `/une-page-inexistante`, `/en/inconnue`, `/guides/absent`, `/application` et `/assets/absent.js` répondent **404**. Dans un navigateur, `/guides/absent` affiche « Page introuvable » avec `noindex`, sans erreur.
+- L'accueil s'hydrate sans erreur dans la console. `pilotme.org` et l'adresse vercel.app redirigent toujours (308) vers `www.pilotme.org`.
