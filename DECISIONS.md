@@ -1496,3 +1496,9 @@ Demande : « Fais les 2 petites améliorations et passe en "Disponible" sur le r
 ### Vérifié
 - Types, lint, Prettier ; 978 tests Vitest (dont un nouveau sur l'écran « Vérifiez votre boîte mail », et ceux de la landing réécrits : plus de « Bientôt » dans la solution ni dans les tarifs, le rapport dans « Inclus dans tous les plans ») ; construction, pages française et anglaise pré-rendues avec les nouveaux textes.
 - Aperçu local de la construction : bloc « Disponible » et encadré « Inclus dans tous les plans » affichés ; diapositives 3 et 7 sans « Bientôt » ; aucune erreur dans la console.
+
+### Vérifié en ligne (commit 58af211, déploiement Vercel prêt)
+- `www.pilotme.org` et `/en` : le rapport figure dans « Disponible » et dans « Inclus dans tous les plans » (« Automatic monitoring report by e-mail » en anglais) ; le seul « Bientôt » / « Coming soon » restant est le badge du programme pilote.
+- `/deck`, diapositives 3 et 7 : « Rapport de suivi par e-mail », sans « Bientôt » ; aucune erreur dans la console.
+- Case Turnstile du formulaire de contact, navigateur réglé en mode sombre : fond clair, texte foncé (« Vérifiez que vous êtes humain. »). Le curseur a seulement été placé dans un champ pour l'afficher : rien saisi, case non cochée, aucune demande envoyée.
+- Non vu en ligne : la nouvelle ligne de l'écran « Vérifiez votre boîte mail ». Il aurait fallu créer un compte ; elle est couverte par un test.
