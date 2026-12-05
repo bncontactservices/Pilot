@@ -86,6 +86,8 @@ Trois pages, rédigées en entier sur la base de la loi sénégalaise n° 2008-1
 
 1. **Déclarer le traitement à la CDP avant l'ouverture au public** (loi 2008-12, art. 18 et 22) : seul le récépissé autorise la mise en œuvre ; la déclaration doit mentionner le transfert vers un pays tiers (ici l'Irlande). Le numéro du récépissé alimente la politique de confidentialité.
 2. **Accepter les contrats de traitement des données** (DPA) proposés par Supabase, Vercel, Resend et Cloudflare (Turnstile, depuis le 5 décembre 2026) : la loi exige un contrat écrit avec chaque sous-traitant (art. 39 et 70).
+   - **Cloudflare** (vérifié le 5 décembre 2026 sur ses pages officielles) : rien à signer. Son DPA est intégré par référence au « Self-Serve Subscription Agreement », accepté à la création du compte, et inclut les clauses contractuelles types de l'UE pour les transferts hors d'Europe. Dernière version trouvée : v6.4 du 3 avril 2026, à télécharger depuis https://www.cloudflare.com/trust-hub/gdpr/ et à garder avec les autres contrats, comme preuve. Une case d'acceptation existerait dans les réglages du compte (« Configurations » > « Preferences », d'après la communauté, non officiel) : à cocher si elle est présente. Un exemplaire signé n'est à demander à Cloudflare que si un contrôle l'exige.
+   - Données traitées par Cloudflare : adresse IP et données techniques du navigateur, le temps de la vérification anti-robot du formulaire de contact. Cloudflare est une société américaine au réseau mondial : à citer aussi parmi les transferts dans la déclaration à la CDP (point 1). La politique de confidentialité le mentionne déjà.
 3. **Faire valider les textes par un juriste sénégalais** (voir ci-dessous).
 
 ### Choix proposés par défaut, à confirmer
