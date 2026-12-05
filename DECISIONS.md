@@ -1379,6 +1379,20 @@ Elles viennent de ce poste, avec une charge entre 4 et 15, et restent donc bruit
 - Dans l'aperçu du build : les neuf sections hydratées sans erreur dans la console, FAQ ouverte au clic, courbe de démonstration en français.
 - Sans JavaScript, `/` et `/en` affichent toutes leurs sections et le pied de page (avant : tous cachés).
 
+### Vérifié en ligne (commit 2a10e40)
+- `/`, `/en` et deux guides répondent 200, sans aucun bloc caché. Sans JavaScript, `/` et `/en` affichent toutes leurs sections et le pied de page.
+- Les neuf sections de la landing s'hydratent de 0 à 320 ms après la page, sans erreur dans la console (trois chargements).
+- Lighthouse mobile lancé depuis ce poste (PageSpeed refusé, quota du jour épuisé) :
+  - avec une charge redescendue vers 3-4 : 74, 90, 88, soit une médiane de 88, contre 76 avant (72, 76, 80). Le temps de blocage descend à 387-448 ms sur les deux meilleures passes ;
+  - pendant que d'autres applications occupaient le processeur (charge 6 à 13) : 76, 75, 68.
+- Premier affichage et LCP : 1,4 à 1,6 s, CLS 0.
+
 ### Non vérifié
-- En ligne (rien n'est commité).
+- PageSpeed Insights (à relancer quand le quota sera rétabli).
 - Safari.
+
+### Search Console (5 décembre 2026)
+- Propriété « Domaine » `pilotme.org` créée par vous dans Google Search Console. Elle est validée par un enregistrement TXT `google-site-verification=…` ajouté par vous dans le DNS Vercel, que j'ai vu en ligne chez Vercel, Google et Cloudflare. **Cet enregistrement doit rester en place.**
+- Sitemap `https://www.pilotme.org/sitemap.xml` envoyé et lu par Google le jour même : « Opération effectuée », 16 pages découvertes.
+- Bing Webmaster Tools (5 décembre 2026) : site `pilotme.org` importé par vous depuis la Search Console, avec l'adresse qui y a le rôle d'administrateur. Sitemap `https://www.pilotme.org/sitemap.xml` soumis, en cours de traitement à la soumission. Bing couvre aussi Yahoo, DuckDuckGo, Ecosia et en partie Qwant.
+- Petal Search, le moteur des téléphones Huawei (5 décembre 2026) : site déclaré par vous dans UniBox OpenWeb, son outil pour les webmasters, dans les catégories Tool service, Business et Education. Vérification par un CNAME `51394444b6.pilotme.org` → `webmaster.petalsearch.com`, ajouté par vous dans le DNS Vercel et visible en ligne chez Vercel, Google et Cloudflare. Site marqué « Verified », sitemap soumis. **À garder, comme le TXT de Google.**
