@@ -6,6 +6,8 @@ export const NOM_PRODUIT = "Pilot M&E";
 export const DUREE_ESSAI_JOURS = 14;
 /** Bandeau de compte à rebours affiché à partir de J-3. */
 export const ALERTE_FIN_ESSAI_JOURS = 3;
+/** Une période payée en ligne (sans prélèvement automatique) est annoncée à tous les membres à partir de J-7. */
+export const ALERTE_ECHEANCE_JOURS = 7;
 
 type Ressource = "projects" | "kpis" | "users";
 

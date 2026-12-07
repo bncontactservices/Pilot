@@ -6,7 +6,7 @@ import { useOrg } from "~/hooks/useContexteOrg";
 import { ALERTE_FIN_ESSAI_JOURS } from "~/lib/constants";
 import { lienEmailEquipe, lienWhatsAppEquipe } from "~/lib/contact";
 import { formaterDate } from "~/lib/format";
-import { useEtatPaiement } from "~/lib/paiement";
+import { useAccesPaye, useEtatPaiement } from "~/lib/paiement";
 
 /** Compte à rebours à partir de J-3, puis bandeau permanent de lecture seule. */
 export function BandeauEssai() {
@@ -14,9 +14,12 @@ export function BandeauEssai() {
   const org = useOrg();
   // Le lien « Payer en ligne » n'apparaît que pour un administrateur, et seulement si le serveur confirme que c'est possible.
   const paiement = useEtatPaiement(org.estAdmin && org.enEssai);
+  // Une période payée en ligne échue remet aussi l'organisation au plan « essai » : on le dit sans parler d'essai.
+  const acces = useAccesPaye(org.organisation.id, org.enEssai && !org.peutEcrire);
   const jours = org.joursEssaiRestants;
   if (!org.enEssai || jours === null) return null;
   const termine = !org.peutEcrire;
+  const periodeTerminee = termine && acces.data?.expire === true ? acces.data : null;
   if (!termine && jours > ALERTE_FIN_ESSAI_JOURS) return null;
 
   const message = t("essai.message_contact", { organisation: org.organisation.nom });
@@ -28,11 +31,13 @@ export function BandeauEssai() {
     <Bandeau variante={termine ? "alerte" : "vigilance"} className="flex-wrap items-center">
       {termine ? <Lock aria-hidden /> : <CalendarClock aria-hidden />}
       <p className="min-w-0 flex-1">
-        {termine
-          ? t("essai.termine")
-          : jours === 0
-            ? t("essai.fin_aujourdhui")
-            : t("essai.fin_dans", { count: jours, date })}
+        {periodeTerminee
+          ? t("essai.periode_terminee", { plan: t(`plans.${periodeTerminee.plan}`) })
+          : termine
+            ? t("essai.termine")
+            : jours === 0
+              ? t("essai.fin_aujourdhui")
+              : t("essai.fin_dans", { count: jours, date })}
       </p>
       {paiement.data?.disponible && (
         <Link

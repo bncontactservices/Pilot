@@ -1,43 +1,64 @@
-// Logique des trois Edge Functions de paiement : stripe-checkout (état du paiement en ligne et début d'une souscription),
-// stripe-portal (portail client de Stripe) et stripe-webhook (événements d'abonnement). Ce fichier ne dépend ni de Deno ni
-// de supabase-js : la base, le réseau, les variables et l'heure arrivent par `Deps`, ce qui permet de tout tester
-// (src/lib/paiement.test.ts) avec une fausse API Stripe. Les fichiers index.ts des fonctions ne font que le branchement.
+// Logique des deux Edge Functions de paiement (DECISIONS §54) : bictorys-paiement (état du paiement en ligne, début d'un
+// paiement) et bictorys-webhook (confirmation d'un paiement par Bictorys). Ce fichier ne dépend ni de Deno ni de
+// supabase-js : la base, le réseau, les variables et l'heure arrivent par `Deps`, ce qui permet de tout tester
+// (src/lib/paiement.test.ts) avec une fausse API Bictorys. Les fichiers index.ts des fonctions ne font que le branchement.
 //
-// Garde-fous : le paiement en ligne n'est « disponible » que si la clé, l'adresse de l'application et au moins un prix valide
-// sont configurés, et que Stripe confirme ce prix ; sinon l'application n'en montre rien. Seul un administrateur de
-// l'organisation peut souscrire ou ouvrir le portail. Les redirections ne reposent que sur APP_URL (jamais sur la requête).
+// Garde-fous :
+//   - Le paiement en ligne n'est « disponible » que si la clé, le mode et l'adresse de l'application sont configurés ; en
+//     mode test, seulement pour les organisations listées dans BICTORYS_ORGS_TEST. Sinon l'application n'en montre rien.
+//   - Seul un administrateur paie. Le montant vient du serveur (PRIX_XOF), jamais du navigateur, et il est enregistré avant
+//     d'aller chez Bictorys : un paiement confirmé pour un autre montant n'active rien.
+//   - Une notification n'est crue que si elle porte le secret (X-Secret-Key), ET si Bictorys confirme la transaction quand
+//     on la lui redemande. Les redirections ne reposent que sur APP_URL (jamais sur la requête).
 
-import { entetesCors } from "./cors.ts";
 import {
-  type AbonnementNormalise,
-  adresseApp,
-  appelerStripe,
-  cleStripe,
-  ErreurStripe,
-  type Env,
-  type Fetch,
-  normaliserEvenement,
+  appelerBictorys,
+  configBictorys,
+  DEVISE,
+  ErreurBictorys,
+  estUrlBictorys,
+  issueDuStatut,
+  lireTransaction,
   PERIODICITES,
   type Periodicite,
   PLANS,
   type Plan,
-  prixConfigures,
-  prixDepuisChoix,
-  secretWebhook,
-  verifierSignature,
-} from "./stripe.ts";
+  PRIX_XOF,
+  proposeA,
+  secretNotifications,
+} from "./bictorys.ts";
+import { adresseApp, egalesEnTempsConstant, type Env, type Fetch } from "./commun.ts";
+import { entetesCors } from "./cors.ts";
 
 export type Membre = { orgId: string; role: string; orgNom: string; plan: string };
-export type EtatAbonnement = { client: string; abonnement: string | null; statut: string };
+export type AccesPaye = { plan: Plan; periodicite: Periodicite; periodeFin: string; expire: boolean };
+export type NouveauPaiement = {
+  orgId: string;
+  plan: Plan;
+  periodicite: Periodicite;
+  montant: number;
+  devise: string;
+  mode: "test" | "live";
+  userId: string;
+};
+export type Confirmation = {
+  paiementId: string;
+  transactionId: string;
+  reussi: boolean;
+  montant: number | null;
+  devise: string | null;
+};
 
 /** Ce que les fonctions demandent à la base ; l'implémentation (supabase-js) est dans _shared/base.ts. */
 export type Base = {
   utilisateur(jwt: string): Promise<{ id: string; email: string | null } | null>;
   membre(userId: string): Promise<Membre | null>;
-  abonnement(orgId: string): Promise<EtatAbonnement | null>;
-  /** Lie un client Stripe à l'organisation ; renvoie le client retenu (le premier lié l'emporte). */
-  lierClient(orgId: string, client: string): Promise<string>;
-  appliquer(abonnement: AbonnementNormalise): Promise<string>;
+  acces(orgId: string): Promise<AccesPaye | null>;
+  /** Enregistre un paiement en attente ; renvoie son identifiant, qui sert de référence chez Bictorys. */
+  creerPaiement(paiement: NouveauPaiement): Promise<string>;
+  lierCharge(paiementId: string, chargeId: string): Promise<void>;
+  /** bictorys_appliquer_paiement : applique | deja_traite | echoue | paiement_inconnu | transaction_deja_utilisee | montant_different */
+  appliquer(confirmation: Confirmation): Promise<string>;
 };
 
 export type Deps = {
@@ -45,7 +66,7 @@ export type Deps = {
   fetch: Fetch;
   base: Base;
   maintenant: () => number;
-  /** Journal des erreurs : jamais de clé ni de secret dans ce qu'on lui passe. */
+  /** Journal des erreurs : jamais de clé, de secret ni de donnée personnelle dans ce qu'on lui passe. */
   journal: (...elements: unknown[]) => void;
 };
 
@@ -57,7 +78,8 @@ function repondreAvec(statut: number, corps: Record<string, unknown>, cors: Reco
   });
 }
 
-type Authentification = { ok: true; email: string | null; membre: Membre } | { ok: false; reponse: Response };
+type Authentification =
+  { ok: true; userId: string; email: string | null; membre: Membre } | { ok: false; reponse: Response };
 
 /** L'appelant doit être un utilisateur connecté, administrateur de son organisation. */
 async function authentifierAdmin(requete: Request, deps: Deps): Promise<Authentification> {
@@ -71,63 +93,24 @@ async function authentifierAdmin(requete: Request, deps: Deps): Promise<Authenti
     const membre = await deps.base.membre(utilisateur.id);
     // Une panne de base ne doit jamais passer pour un refus de droits : elle lève, et on répond 500 plus bas.
     if (!membre || membre.role !== "admin") return { ok: false, reponse: repondre(403, { erreur: "ACCES_REFUSE" }) };
-    return { ok: true, email: utilisateur.email, membre };
+    return { ok: true, userId: utilisateur.id, email: utilisateur.email, membre };
   } catch (erreur) {
     deps.journal("paiement:authentification", String(erreur));
     return { ok: false, reponse: repondre(500, { erreur: "PAIEMENT_INDISPONIBLE" }) };
   }
 }
 
-const estUrlStripe = (valeur: unknown): valeur is string => {
-  if (typeof valeur !== "string") return false;
-  try {
-    const url = new URL(valeur);
-    return url.protocol === "https:" && (url.hostname === "stripe.com" || url.hostname.endsWith(".stripe.com"));
-  } catch {
-    return false;
-  }
-};
+const decrireErreur = (erreur: unknown) =>
+  erreur instanceof ErreurBictorys ? `${erreur.statut} ${erreur.code}` : String(erreur);
 
-// stripe-checkout ----------------------------------------------------------------------------------------------
+// bictorys-paiement ----------------------------------------------------------------------------------------------
 
 export type PlanProposable = { plan: Plan; periodicite: Periodicite; montant: number; devise: string };
 
-type PrixStripe = {
-  active?: boolean;
-  type?: string;
-  unit_amount?: number | null;
-  currency?: string;
-  recurring?: { interval?: string; interval_count?: number } | null;
-};
-
-/** Un prix n'est proposé que si Stripe le confirme : actif, récurrent, à la bonne période, avec un montant. */
-async function lirePrix(deps: Deps, cle: string, plan: Plan, periodicite: Periodicite, prixId: string) {
-  try {
-    const prix = await appelerStripe<PrixStripe>(deps.fetch, cle, "GET", `/prices/${prixId}`);
-    const intervalle = periodicite === "mensuelle" ? "month" : "year";
-    const valide =
-      prix.active === true &&
-      prix.type === "recurring" &&
-      prix.recurring?.interval === intervalle &&
-      (prix.recurring?.interval_count ?? 1) === 1 &&
-      Number.isInteger(prix.unit_amount) &&
-      (prix.unit_amount as number) > 0 &&
-      typeof prix.currency === "string";
-    if (!valide) {
-      deps.journal("paiement:prix_invalide", plan, periodicite);
-      return null;
-    }
-    return { plan, periodicite, montant: prix.unit_amount as number, devise: (prix.currency as string).toUpperCase() };
-  } catch (erreur) {
-    deps.journal(
-      "paiement:prix_illisible",
-      plan,
-      periodicite,
-      erreur instanceof ErreurStripe ? erreur.code : String(erreur),
-    );
-    return null;
-  }
-}
+export const plansProposables = (): PlanProposable[] =>
+  PLANS.flatMap((plan) =>
+    PERIODICITES.map((periodicite) => ({ plan, periodicite, montant: PRIX_XOF[plan][periodicite], devise: DEVISE })),
+  );
 
 export async function traiterPaiement(requete: Request, deps: Deps): Promise<Response> {
   const cors = entetesCors(requete, deps.env);
@@ -144,148 +127,138 @@ export async function traiterPaiement(requete: Request, deps: Deps): Promise<Res
     return repondre(400, { erreur: "REQUETE_INVALIDE" });
   }
 
-  const cle = cleStripe(deps.env);
+  const config = configBictorys(deps.env);
   const app = adresseApp(deps.env);
+  const { membre } = auth;
+  const configure = config !== null && app !== null && proposeA(config, membre.orgId);
 
   if (corps.action === "etat") {
-    const prix = prixConfigures(deps.env);
-    if (!cle || !app || prix.length === 0) return repondre(200, { disponible: false });
-    const lus = await Promise.all(prix.map((p) => lirePrix(deps, cle.cle, p.plan, p.periodicite, p.prixId)));
-    const plans = lus.filter((p): p is PlanProposable => p !== null);
-    if (plans.length === 0) return repondre(200, { disponible: false });
-    return repondre(200, { disponible: true, mode: cle.mode, plans });
+    if (!configure) return repondre(200, { disponible: false });
+    return repondre(200, { disponible: true, mode: config.mode, plans: plansProposables() });
   }
 
-  if (corps.action !== "souscrire") return repondre(400, { erreur: "REQUETE_INVALIDE" });
+  if (corps.action !== "payer") return repondre(400, { erreur: "REQUETE_INVALIDE" });
   const plan = (PLANS as readonly unknown[]).includes(corps.plan) ? (corps.plan as Plan) : null;
   const periodicite = (PERIODICITES as readonly unknown[]).includes(corps.periodicite)
     ? (corps.periodicite as Periodicite)
     : null;
   if (!plan || !periodicite) return repondre(400, { erreur: "REQUETE_INVALIDE" });
-  const prixId = prixDepuisChoix(deps.env, plan, periodicite);
-  if (!cle || !app || !prixId) return repondre(503, { erreur: "PAIEMENT_NON_CONFIGURE" });
-  const { membre } = auth;
-  // Un plan activé à la main (enterprise) ne se remplace pas par un abonnement en ligne.
+  if (!configure) return repondre(503, { erreur: "PAIEMENT_NON_CONFIGURE" });
+  // Un plan activé à la main (enterprise) ne se remplace pas par un paiement en ligne.
   if (membre.plan === "enterprise") return repondre(409, { erreur: "PLAN_ENTERPRISE" });
 
   try {
-    const existant = await deps.base.abonnement(membre.orgId);
-    if (existant && ["active", "trialing", "past_due"].includes(existant.statut)) {
-      return repondre(409, { erreur: "ABONNEMENT_EXISTE" });
+    // Pendant une période payée, on la prolonge avec le même plan ; changer de plan passe par l'équipe.
+    const acces = await deps.base.acces(membre.orgId);
+    if (acces && !acces.expire && Date.parse(acces.periodeFin) > deps.maintenant() && acces.plan !== plan) {
+      return repondre(409, { erreur: "CHANGEMENT_PLAN" });
     }
-    let client = existant?.client;
-    if (!client) {
-      const cree = await appelerStripe<{ id?: string }>(deps.fetch, cle.cle, "POST", "/customers", {
-        email: auth.email,
-        name: membre.orgNom,
-        metadata: { org_id: membre.orgId },
-      });
-      if (!cree.id) throw new Error("Client Stripe sans identifiant");
-      client = await deps.base.lierClient(membre.orgId, cree.id);
-    }
-    const session = await appelerStripe<{ url?: string }>(deps.fetch, cle.cle, "POST", "/checkout/sessions", {
-      mode: "subscription",
-      customer: client,
-      client_reference_id: membre.orgId,
-      line_items: [{ price: prixId, quantity: 1 }],
-      success_url: `${app}/app/parametres?paiement=succes`,
-      cancel_url: `${app}/app/parametres?paiement=annule`,
-      locale: "fr",
-      billing_address_collection: "auto",
-      metadata: { org_id: membre.orgId },
-      subscription_data: { metadata: { org_id: membre.orgId, plan, periodicite } },
+    const montant = PRIX_XOF[plan][periodicite];
+    const id = await deps.base.creerPaiement({
+      orgId: membre.orgId,
+      plan,
+      periodicite,
+      montant,
+      devise: DEVISE,
+      mode: config.mode,
+      userId: auth.userId,
     });
-    if (!estUrlStripe(session.url)) throw new Error("Adresse de paiement inattendue");
-    return repondre(200, { url: session.url });
-  } catch (erreur) {
-    deps.journal(
-      "paiement:souscrire",
-      erreur instanceof ErreurStripe ? `${erreur.statut} ${erreur.code}` : String(erreur),
+    const charge = await appelerBictorys<{ link?: unknown; chargeId?: unknown }>(
+      deps.fetch,
+      config,
+      "POST",
+      "/pay/v1/charges",
+      {
+        amount: montant,
+        currency: DEVISE,
+        merchantReference: id,
+        paymentReference: id,
+        successRedirectUrl: `${app}/app/parametres?paiement=succes`,
+        errorRedirectUrl: `${app}/app/parametres?paiement=echec`,
+      },
     );
+    if (!estUrlBictorys(charge.link)) throw new Error("Adresse de paiement inattendue");
+    if (typeof charge.chargeId === "string" && charge.chargeId.length > 0 && charge.chargeId.length <= 200) {
+      // Sert seulement au suivi : la confirmation retrouve le paiement par sa référence.
+      await deps.base.lierCharge(id, charge.chargeId).catch((erreur) => deps.journal("paiement:lier", String(erreur)));
+    }
+    return repondre(200, { url: charge.link });
+  } catch (erreur) {
+    deps.journal("paiement:payer", decrireErreur(erreur));
     return repondre(502, { erreur: "PAIEMENT_INDISPONIBLE" });
   }
 }
 
-// stripe-portal ------------------------------------------------------------------------------------------------
-
-export async function traiterPortail(requete: Request, deps: Deps): Promise<Response> {
-  const cors = entetesCors(requete, deps.env);
-  const repondre = (statut: number, corps: Record<string, unknown>) => repondreAvec(statut, corps, cors);
-  if (requete.method === "OPTIONS") return new Response("ok", { headers: cors });
-  if (requete.method !== "POST") return repondre(405, { erreur: "METHODE_NON_AUTORISEE" });
-  const auth = await authentifierAdmin(requete, deps);
-  if (!auth.ok) return auth.reponse;
-
-  const cle = cleStripe(deps.env);
-  const app = adresseApp(deps.env);
-  if (!cle || !app) return repondre(503, { erreur: "PAIEMENT_NON_CONFIGURE" });
-
-  try {
-    const abonnement = await deps.base.abonnement(auth.membre.orgId);
-    if (!abonnement) return repondre(404, { erreur: "ABONNEMENT_INTROUVABLE" });
-    const session = await appelerStripe<{ url?: string }>(deps.fetch, cle.cle, "POST", "/billing_portal/sessions", {
-      customer: abonnement.client,
-      return_url: `${app}/app/parametres`,
-    });
-    if (!estUrlStripe(session.url)) throw new Error("Adresse du portail inattendue");
-    return repondre(200, { url: session.url });
-  } catch (erreur) {
-    deps.journal(
-      "paiement:portail",
-      erreur instanceof ErreurStripe ? `${erreur.statut} ${erreur.code}` : String(erreur),
-    );
-    // Tant que les réglages du portail ne sont pas enregistrés dans Stripe, il refuse de créer une session.
-    if (erreur instanceof ErreurStripe && erreur.statut === 400 && /portal/i.test(erreur.message)) {
-      return repondre(409, { erreur: "PORTAIL_NON_CONFIGURE" });
-    }
-    return repondre(502, { erreur: "PAIEMENT_INDISPONIBLE" });
-  }
-}
-
-// stripe-webhook -----------------------------------------------------------------------------------------------
+// bictorys-webhook -----------------------------------------------------------------------------------------------
 
 export async function traiterWebhook(requete: Request, deps: Deps): Promise<Response> {
-  // Appelé par Stripe, jamais par un navigateur : aucun en-tête CORS.
+  // Appelé par Bictorys, jamais par un navigateur : aucun en-tête CORS.
   const repondre = (statut: number, corps: Record<string, unknown>) => repondreAvec(statut, corps);
   if (requete.method !== "POST") return repondre(405, { erreur: "METHODE_NON_AUTORISEE" });
-  const secret = secretWebhook(deps.env);
-  if (!secret) return repondre(503, { erreur: "PAIEMENT_NON_CONFIGURE" });
+  const secret = secretNotifications(deps.env);
+  const config = configBictorys(deps.env);
+  if (!secret || !config) return repondre(503, { erreur: "PAIEMENT_NON_CONFIGURE" });
+  if (!egalesEnTempsConstant(requete.headers.get("X-Secret-Key") ?? "", secret)) {
+    return repondre(401, { erreur: "SECRET_INVALIDE" });
+  }
 
-  // Le corps brut, tel que reçu : la signature porte sur ces octets exacts.
-  const brut = await requete.text();
-  const valide = await verifierSignature(brut, requete.headers.get("stripe-signature"), secret, deps.maintenant());
-  if (!valide) return repondre(400, { erreur: "SIGNATURE_INVALIDE" });
-
-  let evenement: unknown;
+  let corps: unknown;
   try {
-    evenement = JSON.parse(brut);
+    corps = JSON.parse(await requete.text());
   } catch {
     return repondre(400, { erreur: "REQUETE_INVALIDE" });
   }
-  const normalise = normaliserEvenement(evenement, deps.env);
-  // Un type d'événement qui ne nous concerne pas est acquitté : Stripe n'a pas à le renvoyer.
-  if (!normalise.ok) {
-    if (normalise.raison === "evenement_invalide") deps.journal("webhook:evenement_invalide");
-    return repondre(200, { recu: true, traite: false, raison: normalise.raison });
+  // Une notification qui ne nous concerne pas (sans notre référence, par exemple un lien de paiement créé à la main dans
+  // le tableau de bord) est acquittée : Bictorys n'a pas à la renvoyer.
+  const ignorer = (raison: string) => repondre(200, { recu: true, traite: false, raison });
+  const notification = lireTransaction(corps);
+  if (!notification) {
+    deps.journal("webhook:illisible");
+    return ignorer("notification_illisible");
   }
-  const abonnement = normalise.valeur;
-  if (abonnement.prixInconnu && ["active", "trialing", "past_due"].includes(abonnement.statut)) {
-    // Abonnement valide dont le prix n'est dans aucun secret : le plan ne peut pas être déduit, on le dit dans le journal.
-    deps.journal("webhook:prix_inconnu", abonnement.abonnement);
-  }
+  if (!notification.reference) return ignorer("reference_absente");
+  if (issueDuStatut(notification.statut) === "en_cours") return ignorer("en_cours");
+
+  // Le secret seul ne suffit pas : on redemande la transaction à Bictorys, et c'est sa réponse qui fait foi.
+  let verifiee;
   try {
-    const resultat = await deps.base.appliquer(abonnement);
-    // Trace sans donnée personnelle ni secret : de quoi suivre un abonnement dans les journaux.
-    deps.journal(
-      "webhook:abonnement",
-      abonnement.type,
-      abonnement.statut,
-      `fin_planifiee=${abonnement.annuleEnFinDePeriode}`,
-      String(resultat),
+    const brut = await appelerBictorys(
+      deps.fetch,
+      config,
+      "GET",
+      `/pay/v1/transactions/${encodeURIComponent(notification.id)}`,
     );
+    verifiee = lireTransaction(brut);
+  } catch (erreur) {
+    // Bictorys renverra la notification : le paiement n'est pas perdu.
+    deps.journal("webhook:verification", decrireErreur(erreur));
+    return repondre(502, { erreur: "VERIFICATION_IMPOSSIBLE" });
+  }
+  if (!verifiee || verifiee.id !== notification.id) {
+    deps.journal("webhook:transaction_differente");
+    return ignorer("transaction_differente");
+  }
+  if (verifiee.reference && verifiee.reference !== notification.reference) {
+    deps.journal("webhook:reference_differente");
+    return ignorer("reference_differente");
+  }
+  const issue = issueDuStatut(verifiee.statut);
+  if (issue === "en_cours") return ignorer("en_cours");
+
+  const montant = verifiee.montant ?? notification.montant;
+  try {
+    const resultat = await deps.base.appliquer({
+      paiementId: notification.reference,
+      transactionId: verifiee.id,
+      reussi: issue === "reussi",
+      montant: montant !== null && Number.isInteger(montant) ? montant : null,
+      devise: verifiee.devise ?? notification.devise,
+    });
+    // Trace sans donnée personnelle ni secret : de quoi suivre un paiement dans les journaux.
+    deps.journal("webhook:paiement", issue, resultat);
     return repondre(200, { recu: true, traite: true, resultat });
   } catch (erreur) {
-    // Une panne de base : on répond 500 pour que Stripe renvoie l'événement.
+    // Une panne de base : on répond 500 pour que Bictorys renvoie la notification.
     deps.journal("webhook:application", String(erreur));
     return repondre(500, { erreur: "TRAITEMENT_IMPOSSIBLE" });
   }

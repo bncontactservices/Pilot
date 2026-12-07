@@ -161,7 +161,17 @@
     "activer": "Activate a plan",
     "message_contact": "Hello, I would like to activate a Pilot M&E plan for {{organisation}}.",
     "sujet_email": "Plan activation - {{organisation}}",
-    "payer_en_ligne": "Pay online"
+    "payer_en_ligne": "Pay online",
+    "periode_terminee": "Your paid period ({{plan}}) has ended: your data can still be viewed and exported. Pay for a new period to resume data entry.",
+    "periode_terminee_court": "period ended"
+  },
+  "echeance": {
+    "fin_aujourdhui": "Your {{plan}} plan ends today.",
+    "fin_dans_one": "Your {{plan}} plan ends tomorrow ({{date}}).",
+    "fin_dans_other": "Your {{plan}} plan ends in {{count}} days ({{date}}).",
+    "suite_admin": "Without a new payment, the organisation will become read-only; your data is kept.",
+    "suite_membre": "Without a new payment, the organisation will become read-only. An administrator can extend the plan from the settings.",
+    "prolonger": "Extend"
   },
   "limite": {
     "titre": "Your plan limit has been reached",
@@ -322,7 +332,9 @@
       "utilisateurs": "Users",
       "illimite": "∞",
       "souhaite": "Plan chosen at sign-up: {{plan}}.",
-      "en_ligne": "Your plan is managed by the online subscription below. To pay by bank transfer, write to our team."
+      "en_ligne": "This plan is paid online by period: extend it in the “Online payment” card below. To pay by bank transfer, write to our team.",
+      "paye_jusquau": "Plan paid until {{date}}.",
+      "periode_terminee": "Paid period ended on {{date}}: the organisation is read-only."
     },
     "profil": {
       "titre": "Profile",
@@ -488,10 +500,8 @@
     "LOCALITE_HORS_PROJET": "This location is not an intervention area of the project. Add it to its areas first.",
     "PAIEMENT_NON_CONFIGURE": "Online payment is not configured yet. Contact the team to activate a plan.",
     "PAIEMENT_INDISPONIBLE": "The payment service is not responding. Try again in a moment; nothing has been charged.",
-    "ABONNEMENT_EXISTE": "A subscription is already active: use “Manage the subscription” to change it.",
-    "ABONNEMENT_INTROUVABLE": "No online subscription is linked to this organisation.",
+    "CHANGEMENT_PLAN": "A paid period is under way with another plan. To change plans, write to our team.",
     "PLAN_ENTERPRISE": "Your Enterprise plan is managed by the team: online payment does not apply.",
-    "PORTAIL_NON_CONFIGURE": "The subscription management portal is not set up yet. Contact the team.",
     "RAPPORTS_NON_CONFIGURES": "Sending reports by email is not set up yet. Contact the team.",
     "RAPPORTS_INDISPONIBLES": "Sending reports is temporarily unavailable. Try again in a moment.",
     "ENVOI_IMPOSSIBLE": "The message could not be sent. Try again in a moment.",
@@ -2345,46 +2355,36 @@
     }
   },
   "abonnement": {
-    "titre": "Online subscription",
-    "description": "Pay by card without going through the team. Payment takes place on Stripe’s secure page: Pilot M&E never sees your card number.",
-    "mode_test": "Test mode: no real payment is made. Use the test card 4242 4242 4242 4242, with a future expiry date and any code.",
-    "duree": "Billing period",
+    "titre": "Online payment",
+    "description": "Pay one month or one year in advance, by mobile money or bank card, on Bictorys’ secure page: Pilot M&E never sees your card number or your codes.",
+    "mode_test": "Test mode: no real payment is made. On the Bictorys page, use the test card 2303 7799 9900 0275, with a future expiry date and any code.",
+    "duree": "Duration",
     "periodicites": {
-      "mensuelle": "Monthly",
-      "annuelle": "Yearly"
+      "mensuelle": "1 month",
+      "annuelle": "1 year"
     },
     "par_mois": "{{prix}} per month",
     "par_an": "{{prix}} per year",
-    "equivalent": "i.e. {{prix}} per month",
+    "equivalent": "i.e. about {{prix}} per month",
     "projets_one": "{{count}} project",
     "projets_other": "{{count}} projects",
     "indicateurs": "{{count}} indicators per project",
     "utilisateurs_one": "{{count}} user",
     "utilisateurs_other": "{{count}} users",
-    "souscrire": "Subscribe to {{plan}}",
-    "redirection": "Redirecting to Stripe…",
-    "titre_actuel": "{{plan}} subscription, {{periodicite}}",
-    "statut": "Status: {{statut}}",
-    "statuts": {
-      "active": "active",
-      "trialing": "active (Stripe trial period)",
-      "past_due": "payment overdue",
-      "canceled": "ended",
-      "unpaid": "unpaid",
-      "paused": "paused",
-      "incomplete": "payment pending",
-      "incomplete_expired": "payment not completed"
-    },
-    "renouvellement": "Next renewal on {{date}}.",
-    "fin": "The subscription ends on {{date}} and will not be renewed.",
-    "termine": "The subscription has ended: the organisation is read-only, your data can still be viewed and exported.",
-    "retard": "The last payment failed. Stripe will try again; update your card in the portal to avoid an interruption.",
-    "gerer": "Manage subscription",
-    "gerer_aide": "Change plan, update your card, download invoices or cancel: on Stripe’s secure portal.",
-    "retour_succes": "Payment received. Activating your plan…",
-    "active": "Your subscription is active.",
-    "lent": "Activation is taking longer than expected. Refresh the page in a moment; if the plan is not active, contact the team.",
-    "retour_annule": "Payment cancelled: nothing has been charged."
+    "payer": "Pay for {{plan}}",
+    "prolonger": "Extend {{plan}}",
+    "redirection": "Redirecting to Bictorys…",
+    "paye_jusquau": "{{plan}} paid until {{date}}.",
+    "sans_prelevement": "No automatic debit: to continue after this date, pay for a new period. It is added to the current period.",
+    "changement_plan": "To change plans during a paid period, write to our team.",
+    "periode_terminee": "Your last paid period ({{plan}}) ended on {{date}}.",
+    "retour_succes": "Payment received. Waiting for confirmation from Bictorys…",
+    "confirme": "Payment confirmed: {{plan}} until {{date}}.",
+    "lent": "Confirmation is taking longer than expected. Refresh the page in a moment; if the payment does not appear, contact the team.",
+    "retour_echec": "The payment did not go through or was cancelled. You can try again.",
+    "historique": "Latest payments",
+    "ligne_historique": "{{date}} · {{plan}}, {{duree}} · {{montant}}",
+    "periode": "From {{debut}} to {{fin}}"
   },
   "horsligne": {
     "envoyer_maintenant": "Send now",

@@ -2,7 +2,8 @@
 // Contrôle des variables du build (étape « prebuild »). Deux garde-fous :
 //
 //  1. Aucune valeur secrète dans une variable VITE_ : tout ce qui porte ce préfixe est copié dans le JavaScript envoyé à tous les
-//     visiteurs. Le build échoue si une clé secrète (Supabase service, Stripe, Resend, jeton GitHub…) s'y trouve.
+//     visiteurs. Le build échoue si une clé secrète (Supabase service, Stripe, Resend, jeton GitHub…) s'y trouve,
+//     ou une variable de Bictorys : le paiement passe entièrement par les Edge Functions, le navigateur n'en a besoin d'aucune.
 //  2. Les variables indispensables (VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY) sont présentes. Sur Vercel et en intégration
 //     continue, leur absence fait échouer le build (sinon le site se déploie « non configuré » et personne ne peut se
 //     connecter) ; en local, c'est un simple avertissement : la landing se construit sans base.
@@ -42,6 +43,9 @@ for (const [nom, valeur] of Object.entries(env)) {
   for (const [motif, libelle] of MOTIFS_SECRETS) {
     if (motif.test(valeur.trim())) erreurs.push(`${nom} contient une ${libelle} : une variable VITE_ est publique.`);
   }
+  // Les clés de Bictorys n'ont pas de préfixe reconnaissable : on refuse toute variable VITE_ qui porte son nom.
+  if (/BICTORYS/i.test(nom))
+    erreurs.push(`${nom} : les clés de Bictorys vont dans les secrets des Edge Functions, jamais dans VITE_.`);
   if (roleDuJwt(valeur.trim()) === "service_role")
     erreurs.push(`${nom} contient la clé service_role de Supabase : une variable VITE_ est publique.`);
 }

@@ -1502,3 +1502,78 @@ Demande : « Fais les 2 petites améliorations et passe en "Disponible" sur le r
 - `/deck`, diapositives 3 et 7 : « Rapport de suivi par e-mail », sans « Bientôt » ; aucune erreur dans la console.
 - Case Turnstile du formulaire de contact, navigateur réglé en mode sombre : fond clair, texte foncé (« Vérifiez que vous êtes humain. »). Le curseur a seulement été placé dans un champ pour l'afficher : rien saisi, case non cochée, aucune demande envoyée.
 - Non vu en ligne : la nouvelle ligne de l'écran « Vérifiez votre boîte mail ». Il aurait fallu créer un compte ; elle est couverte par un test.
+
+## 54. Paiement en ligne par Bictorys à la place de Stripe (7 décembre 2026)
+
+Demandes : « Arrêtons avec Stripe et voyons la possibilité avec Bictorys », puis « Construire maintenant ».
+
+### Pourquoi Stripe s'arrête
+- Le compte Stripe de BPrestations est un compte France. Pour passer en mode réel, Stripe demande une adresse en France (pays verrouillé dans le formulaire). L'entreprise et son représentant sont au Sénégal ; on ne donne pas d'informations fausses à Stripe. L'activation n'a pas été soumise.
+- **Problème trouvé en préparant le passage en réel** : les secrets de **test** de Stripe (`STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`) étaient posés sur le projet Supabase de production. Toute personne qui s'inscrit est administratrice de sa propre organisation : elle pouvait voir « Payer en ligne » et la carte de test 4242. Le webhook ne contrôlait pas `livemode` : un abonnement payé avec cette carte aurait passé son organisation en Starter ou Pro sans rien payer. **Personne ne l'a fait** : tables `abonnements` et `evenements_stripe` vides (vérifié le 7 décembre). Le 7 décembre, le webhook répondait encore `SIGNATURE_INVALIDE`, donc ses secrets étaient toujours posés.
+- **À faire de votre côté** : dans Supabase (projet Pilot M&E), supprimer les secrets `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` et les quatre `STRIPE_PRICE_…`, puis les trois fonctions `stripe-checkout`, `stripe-portal` et `stripe-webhook`. Dans Stripe, on peut désactiver le point d'entrée des événements en mode test.
+- **Fait par vous le 7 décembre, vérifié** : les trois fonctions répondent « Requested function was not found » (404) et ne figurent plus dans la liste des fonctions du projet ; restent `submit-lead`, `invite-member` et `rapports-programmes`. Tables `abonnements` et `evenements_stripe` toujours vides, aucune organisation en Starter ou Pro. Le site en ligne interroge encore `stripe-checkout` : l'échec vaut « paiement non disponible », il n'affiche donc plus rien du paiement en ligne (cas couvert par les tests). La liste des secrets n'est pas lisible de mon côté : leur suppression est celle que vous avez faite.
+- Dans le dépôt, les trois fonctions, `supabase/functions/_shared/stripe.ts` et leurs tests sont retirés. Le code reste dans l'historique git (commit d24e4ca). Les tables `abonnements` et `evenements_stripe` restent, vides : plus rien ne les écrit, et la migration du Lot 3f et son test pgTAP restent valables. `adresseApp` passe dans `_shared/commun.ts`.
+
+### Ce que Bictorys offre (documentation lue le 7 décembre 2026)
+- Sources : docs.bictorys.com (`llms.txt`, création d'un paiement, page de paiement, abonnements, notifications, environnements) et le code de l'extension WooCommerce de Bictorys (version 1.0.10).
+- API sur `https://api.bictorys.com` (réel) ou `https://api.test.bictorys.com` (test). En-tête `X-API-Key` avec la clé **secrète**.
+- `POST /pay/v1/charges` sans moyen de paiement renvoie `link`, la page de Bictorys où le client choisit Mobile Money (Wave, Orange Money…) ou carte. Notre référence (`merchantReference`) revient dans la notification. Les montants sont en unités de la devise.
+- Mode test avec cartes de test. Mobile Money se teste par un simulateur à QR code, sans numéro de test.
+- **Pas de prélèvement automatique.** Les « abonnements » de Bictorys envoient un lien à payer à chaque échéance. Aucun événement de renouvellement n'est documenté.
+- **Notification sans signature** : un en-tête `X-Secret-Key` égal au secret choisi dans le tableau de bord.
+- L'argent arrive sur un solde Bictorys, d'où on le reverse vers Mobile Money. Le virement bancaire n'est pas mentionné.
+- **Inconnus, à demander à Bictorys** :
+  - les commissions (leurs pages de tarifs ne se lisent pas sans navigateur) ;
+  - l'ouverture d'un compte par une entreprise individuelle, et les documents demandés ;
+  - les cartes étrangères ;
+  - le versement sur un compte bancaire et son délai.
+
+### Ce qui est construit : un paiement par période
+- **Principe.** L'administrateur paie d'avance 1 mois ou 1 an de Starter ou de Pro, sur la page de Bictorys. À la confirmation, l'organisation passe au plan payé jusqu'à la fin de la période. Payer le même plan avant l'échéance prolonge la période en cours. À l'échéance, sans nouveau paiement, l'organisation passe en lecture seule, comme à la fin d'un essai : rien n'est supprimé. Pour changer de plan pendant une période payée, il faut écrire à l'équipe (erreur `CHANGEMENT_PLAN`). Un plan enterprise ne se paie pas en ligne.
+- **Prix** en FCFA, fixés par le serveur (`PRIX_XOF`, `supabase/functions/_shared/bictorys.ts`) : Starter 16 400 F CFA par mois ou 157 450 par an ; Pro 32 800 par mois ou 354 200 par an. Ce sont les prix en euros de la section Tarifs à la parité fixe de 655,957, arrondis aux 50 F CFA ; un test vérifie qu'ils restent alignés.
+- **Fonction `bictorys-paiement`** (administrateur connecté) :
+  - `etat` dit si le paiement en ligne est disponible ;
+  - `payer` enregistre le paiement en attente avec son montant, puis crée le paiement chez Bictorys, avec notre identifiant comme référence et les retours `/app/parametres?paiement=succes` et `?paiement=echec`, construits sur `APP_URL`. Elle ne redirige que vers une adresse `https://…bictorys.com`.
+- **Fonction `bictorys-webhook`**, dans cet ordre :
+  1. elle vérifie le secret `X-Secret-Key` (comparaison en temps constant) ;
+  2. elle **redemande la transaction** à Bictorys (`GET /pay/v1/transactions/{id}`) ; c'est cette réponse qui fait foi, pour le statut comme pour le montant ;
+  3. elle applique le résultat.
+  
+  Seul « succeeded » (ou l'équivalent français) vaut paiement. « authorized » reste en cours. Si la vérification échoue, la fonction répond 502, pour que Bictorys renvoie la notification.
+- **Mode test réservé.** En mode test, le paiement en ligne n'est proposé qu'aux organisations listées dans `BICTORYS_ORGS_TEST`. C'est la leçon du problème Stripe : aucun inscrit ne peut payer avec une carte de test. Les clés de Bictorys ne disent pas leur mode : il est explicite (`BICTORYS_MODE`, `test` ou `live`) et décide de l'adresse de l'API.
+- **Base** (migration `20261207100000_bictorys_paiements.sql`) :
+  - tables `paiements`, lue par les administrateurs, sans les identifiants Bictorys, et `acces_payes`, la période en cours, lue par tous les membres ;
+  - `bictorys_appliquer_paiement()`, réservée à la clé de service. Elle refuse un autre montant ou une autre devise, n'applique pas deux fois un même paiement et n'utilise une transaction que pour un seul paiement ;
+  - `bictorys_expirer_acces()`, appelée par `pg_cron` tous les quarts d'heure. Elle ne touche une organisation que si son plan est encore celui qui a été payé : un plan changé à la main n'est pas remis en lecture seule. Sa fin d'essai prend la date d'échéance.
+- **Écrans** :
+  - Paramètres, carte « Paiement en ligne » (administrateurs seulement, absente tant que le serveur ne confirme pas) : prix, durée 1 mois ou 1 an, payer ou prolonger, fin de la période, derniers paiements, attente de la confirmation au retour ;
+  - carte « Plan » : « Plan payé jusqu'au … » ;
+  - nouveau bandeau d'échéance à J-7 pour tous les membres, avec « Prolonger » pour un administrateur ;
+  - le bandeau de fin d'essai dit « Votre période payée (Starter) est terminée » au lieu de « Votre essai est terminé ».
+- **Construction** : le build échoue si une variable `VITE_…BICTORYS…` existe (`scripts/verifier-env.mjs`), car les clés de Bictorys n'ont pas de préfixe reconnaissable.
+
+### Non fait, et hypothèses à vérifier au premier paiement de test
+- **Pas de rappel par e-mail avant l'échéance** : seul le bandeau dans l'application prévient.
+- **Rien n'a été essayé contre l'API de Bictorys** (pas encore de compte). À confirmer au premier paiement de test :
+  - la création du paiement (réponse 2xx avec `link` chez bictorys.com) ;
+  - la forme de la notification (à plat ou sous `data`) et son statut « succeeded » ;
+  - le fait que l'`id` reçu soit bien celui qu'accepte `GET /pay/v1/transactions/{id}` ;
+  - le montant en unités.
+- **Rien n'est déployé ni commité** : migration non appliquée, fonctions non déployées.
+- **Les textes publics n'ont pas changé.** Tarifs et conditions d'utilisation (article 5) disent encore que le paiement se fait par virement et qu'il n'existe pas de paiement en ligne par carte. C'est vrai tant que Bictorys est en mode test, réservé à nos organisations. Au passage en réel, il faudra changer ces textes et citer Bictorys dans la politique de confidentialité, comme prestataire de paiement.
+
+### Mise en service (par vous, aucune clé dans la conversation)
+1. Ouvrir le compte Bictorys (register.bictorys.com) et obtenir les réponses aux questions ci-dessus.
+2. Me demander d'appliquer la migration et de déployer `bictorys-paiement` et `bictorys-webhook`.
+3. Dans le tableau de bord Bictorys, en mode test :
+   - créer les clés ;
+   - déclarer le point d'entrée `https://rdhjfdfbtopkgamaifda.supabase.co/functions/v1/bictorys-webhook`, avec un secret d'au moins 16 caractères.
+4. Dans Supabase, poser ces secrets : `BICTORYS_SECRET_KEY`, `BICTORYS_MODE` = `test`, `BICTORYS_WEBHOOK_SECRET` (le même secret) et `BICTORYS_ORGS_TEST` (l'identifiant de l'organisation qui fera le test). `APP_URL` est déjà posé.
+5. Faire un paiement de test avec la carte 2303 7799 9900 0275, puis vérifier ensemble le plan, la période et les journaux.
+6. Pour le réel : clés live, `BICTORYS_MODE` = `live`, point d'entrée en mode Live, et changement des textes publics.
+
+### Vérifié
+- 62 assertions pgTAP nouvelles (`20_bictorys_paiements`), 972 en tout ;
+- 961 tests Vitest, dont 35 sur les deux fonctions avec une fausse API Bictorys, et les écrans réécrits ;
+- types, lint, Prettier, construction.
+- Non vus : les écrans dans un navigateur, faute de session d'administrateur ; ils sont couverts par les tests.

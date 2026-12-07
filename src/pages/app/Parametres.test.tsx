@@ -9,44 +9,47 @@ vi.mock("~/lib/supabase", () => ({ getSupabase: () => base.client }));
 vi.mock("~/components/app/LimitePlan", () => ({ useGestionErreur: () => vi.fn() }));
 
 const FACTURATION_MANUELLE = /L’activation se fait avec notre équipe, par virement/;
-const EN_LIGNE = /Votre plan est géré par l’abonnement en ligne ci-dessous/;
+const EN_LIGNE = /Ce plan est payé en ligne par période/;
 
-const abonnement = (statut: string) => ({
+const acces = (extra = {}) => ({
   org_id: "o1",
-  plan: "starter",
+  plan: "pro",
   periodicite: "mensuelle",
-  statut,
-  periode_fin: "2026-12-26T15:51:39Z",
-  annule_en_fin_de_periode: false,
+  periode_fin: "2099-01-25T10:00:00Z",
+  expire: false,
+  ...extra,
 });
 
 beforeEach(() => base.reinitialiser());
 
 describe("Paramètres : carte Plan", () => {
-  it("rappelle la facturation manuelle quand aucun abonnement en ligne n'existe", async () => {
+  it("rappelle la facturation par virement quand aucune période n'a été payée en ligne", async () => {
     monterProjet(<Parametres />, { role: "admin" });
     expect(await screen.findByText(FACTURATION_MANUELLE)).toBeInTheDocument();
+    expect(screen.getByText("Votre plan est actif.")).toBeInTheDocument();
     expect(screen.queryByText(EN_LIGNE)).not.toBeInTheDocument();
   });
 
-  it("dit que le plan se gère en ligne quand un abonnement est en cours, sans promettre une activation par l'équipe", async () => {
-    base.tables.abonnements = [abonnement("active")];
+  it("dit jusqu'à quand le plan est payé et qu'il se prolonge en ligne, sans promettre une activation par l'équipe", async () => {
+    base.tables.acces_payes = [acces()];
     monterProjet(<Parametres />, { role: "admin" });
     expect(await screen.findByText(EN_LIGNE)).toBeInTheDocument();
+    expect(screen.getByText("Plan payé jusqu’au 25 janvier 2099.")).toBeInTheDocument();
     expect(screen.queryByText(FACTURATION_MANUELLE)).not.toBeInTheDocument();
   });
 
-  it("revient à la facturation manuelle quand l'abonnement est terminé", async () => {
-    base.tables.abonnements = [abonnement("canceled")];
+  it("ignore une période payée d'un autre plan que le plan actuel (changé à la main depuis)", async () => {
+    base.tables.acces_payes = [acces({ plan: "starter" })];
     monterProjet(<Parametres />, { role: "admin" });
     await waitFor(() => expect(screen.getByText(FACTURATION_MANUELLE)).toBeInTheDocument());
     expect(screen.queryByText(EN_LIGNE)).not.toBeInTheDocument();
   });
 
-  it("ne lit pas l'abonnement pour un éditeur : la base le lui refuse, la phrase reste celle de la facturation manuelle", async () => {
-    base.tables.abonnements = [abonnement("active")];
+  it("montre la fin de période à un éditeur, mais lui parle de la facturation par virement", async () => {
+    base.tables.acces_payes = [acces()];
     monterProjet(<Parametres />, { role: "editeur" });
-    expect(await screen.findByText(FACTURATION_MANUELLE)).toBeInTheDocument();
+    expect(await screen.findByText("Plan payé jusqu’au 25 janvier 2099.")).toBeInTheDocument();
+    expect(screen.getByText(FACTURATION_MANUELLE)).toBeInTheDocument();
     expect(screen.queryByText(EN_LIGNE)).not.toBeInTheDocument();
   });
 });

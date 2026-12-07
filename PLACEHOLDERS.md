@@ -6,7 +6,7 @@ Tout contenu manquant ou provisoire. Règle d’or 2 du brief : aucune preuve in
 
 | Fichier | Emplacement | Valeur provisoire | À faire |
 |---|---|---|---|
-| `src/lib/constants.ts` | `PRIX_MENSUEL_EUR`, `PRIX_ANNUEL_EUR` | Starter 25 € par mois ou 240 € par an, Pro 50 € par mois ou 540 € par an | Ceux des prix créés dans Stripe (mode test, `DECISIONS.md` §39) : à valider avec vous, et à garder identiques à Stripe si vous les changez |
+| `src/lib/constants.ts` | `PRIX_MENSUEL_EUR`, `PRIX_ANNUEL_EUR` | Starter 25 € par mois ou 240 € par an, Pro 50 € par mois ou 540 € par an | À valider avec vous. Le paiement en ligne par Bictorys facture leur équivalent en FCFA (`PRIX_XOF` dans `supabase/functions/_shared/bictorys.ts`, `DECISIONS.md` §54) : un test vérifie que les deux restent alignés |
 | `src/lib/constants.ts` | `TAUX_EUR_XOF` | 655,957 | Parité fixe officielle euro / franc CFA, pour l'équivalent indicatif affiché |
 | `src/lib/constants.ts` | `DUREE_ESSAI_JOURS` | 14 | Valider ; à garder égal à `private.duree_essai_jours()` dans la migration |
 
@@ -54,7 +54,7 @@ Ces trois variables fournies doivent aussi être définies **dans Vercel** : ell
 | Sauvegardes quotidiennes (FAQ `securite`) | **Phrase retirée** : vraie seulement avec Supabase Pro. À remettre une fois activé |
 | Conformité à la loi sénégalaise n° 2008-12 (FAQ `securite`) | **Phrase retirée** : à faire valider par un juriste |
 | Chiffrement « au repos chez notre hébergeur, dans l'Union européenne (Irlande) » | Exact pour le projet actuel (eu-west-1). À revoir si la région change |
-| Prix (Starter 25 € et Pro 50 € par mois ; en annuel 240 € et 540 €, soit −20 % et −10 %), équivalent FCFA indicatif, essai de 14 jours | À valider (voir « Valeurs commerciales »). Les prix annuels sont ceux de Stripe (§39) |
+| Prix (Starter 25 € et Pro 50 € par mois ; en annuel 240 € et 540 €, soit −20 % et −10 %), équivalent FCFA indicatif, essai de 14 jours | À valider (voir « Valeurs commerciales »). Paiement en ligne par Bictorys en FCFA, à la parité fixe (§54) |
 
 ## Présentation client (`/deck`, `src/components/deck/Diapos.tsx`)
 
@@ -67,7 +67,7 @@ Depuis le 28 novembre 2026, `/deck` n'est plus un pitch investisseur mais une **
 | 2 Le constat | « Scène type » du lundi 17 h | Illustration, étiquetée comme telle : pas un cas client |
 | 4, 5, 7 | Indicateurs, Gantt, taux d'avancement | Projet exemple, étiqueté « Données de démonstration » ; mêmes composants et mêmes calculs que l'application (`src/lib/demo-deck.ts`) |
 | 8, 10, 12 | « Une démonstration de 30 minutes » et le **Démarrage accompagné** (une heure avec le fondateur : import du fichier Excel, cadre logique, objectif du premier rapport PDF en fin de séance ; inclus dans l'essai) | Offres de votre part, ajoutées le 29 novembre 2026 (approche Hormozi) : à tenir. La garantie de remboursement et la limite de cinq démarrages par mois ne figurent **pas** dans la présentation tant que vous ne les avez pas décidées |
-| 10 L'offre | Prix, FCFA, prix annuels | Les mêmes que la landing et que Stripe : Starter 25 € par mois ou 240 € par an (−20 %), Pro 50 € par mois ou 540 € par an (−10 %). Aligné le 29 novembre 2026 (`DECISIONS.md` §39) ; le PDF de `marketing/` a été régénéré |
+| 10 L'offre | Prix, FCFA, prix annuels | Les mêmes que la landing : Starter 25 € par mois ou 240 € par an (−20 %), Pro 50 € par mois ou 540 € par an (−10 %). Aligné le 29 novembre 2026 (`DECISIONS.md` §39) ; le PDF de `marketing/` a été régénéré |
 | 12 Prochaine étape | Adresse du site | Affichée seulement si `VITE_SITE_URL` est défini (c'est le cas sur Vercel ; le PDF de `marketing/` a été produit avec l'adresse de production) |
 
 ## Pages légales (`src/pages/legal/`)
@@ -100,7 +100,7 @@ Ce sont des décisions commerciales ou de gestion, écrites dans les textes par 
 | Consultation et export après la fin de l'abonnement ; remise d'une copie sur demande | 30 jours ; 30 jours |
 | Conservation des demandes de contact | 24 mois après le dernier échange |
 | Préavis avant modification des conditions ou des prix | 30 jours, par e-mail à l'administrateur |
-| Paiement | Virement, d'avance pour la période, à réception de la facture (carte en ligne par Stripe, en mode test) |
+| Paiement | Virement, d'avance pour la période, à réception de la facture. Le paiement en ligne par Bictorys est construit mais pas encore actif (`DECISIONS.md` §54) : au passage en réel, changer l'article 5 et citer Bictorys dans la politique de confidentialité |
 | Impayé | Suspension de l'écriture puis résiliation 15 jours après rappel écrit |
 | Renouvellement | Tacite, sur paiement ; résiliation à tout moment, effective en fin de période, période commencée non remboursée |
 | Mise en demeure avant résiliation pour manquement | 15 jours |
@@ -194,7 +194,7 @@ Sauvegardez ou remettez d'abord à l'administrateur l'export de ses données si 
 | Élément | État |
 |---|---|
 | Rapports automatiques programmés | **Reportés.** Resend n'a aucun domaine ; il faut un domaine dont vous gérez le DNS, une clé d'API posée par vous en secret Supabase, et `pg_cron` + `pg_net` à activer. Destinataires prévus : les membres de l'organisation, par choix |
-| Paiement en ligne Stripe | **Construit, en attente de vos clés** (compte en France, euros, abonnement avec reconduction ; `DECISIONS.md`, section 25). Rien n'est visible dans l'application tant que Stripe n'est pas configuré. Il manque, de votre part : les quatre prix en euros créés en mode test dans Stripe, les secrets `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `APP_URL` et les quatre `STRIPE_PRICE_…` posés par vous dans Supabase, le point d'entrée des événements déclaré chez Stripe, le portail client réglé, les conditions de vente et le traitement de la TVA. Stripe n'accepte pas d'entreprise au Sénégal et ne couvre pas le mobile money : la facturation manuelle reste. La landing dit encore que le paiement en ligne n'existe pas : elle changera après un vrai paiement de test |
+| Paiement en ligne | **Stripe abandonné le 7 décembre 2026** : compte en France, impossible pour une entreprise au Sénégal ; secrets et trois fonctions `stripe-…` supprimés par vous le même jour (vérifié : 404). **Bictorys construit, en attente de votre compte** (Mobile Money et carte, en FCFA, paiement d'avance par période, sans prélèvement automatique ; `DECISIONS.md`, section 54). Rien n'est visible dans l'application tant que Bictorys n'est pas configuré ; en mode test, seulement pour les organisations de `BICTORYS_ORGS_TEST`. Il manque, de votre part : le compte Bictorys et les réponses sur l'éligibilité d'une entreprise individuelle, les commissions, les cartes étrangères et le versement sur compte bancaire ; les secrets `BICTORYS_SECRET_KEY`, `BICTORYS_MODE`, `BICTORYS_WEBHOOK_SECRET`, `BICTORYS_ORGS_TEST` posés par vous ; le point d'entrée déclaré chez Bictorys. De mon côté, sur votre accord : appliquer la migration et déployer les deux fonctions. Pas de rappel par e-mail avant l'échéance (bandeau seulement). La landing et les conditions disent encore « par virement » : elles changeront après un vrai paiement de test |
 
 ## Page d’accueil
 

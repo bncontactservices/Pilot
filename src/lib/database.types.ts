@@ -620,6 +620,43 @@ export type Database = {
         Relationships: [];
       };
       /**
+       * Paiements par Bictorys (DECISIONS §54), lus par les administrateurs. Le client n'écrit rien : les Edge Functions
+       * créent et confirment les paiements ; les identifiants Bictorys et l'auteur ne lui sont pas lisibles.
+       */
+      paiements: {
+        Row: {
+          id: string;
+          org_id: string;
+          plan: Enums_["plan_choisi"];
+          periodicite: "mensuelle" | "annuelle";
+          montant: number;
+          devise: string;
+          mode: "test" | "live";
+          statut: "initie" | "reussi" | "echoue";
+          periode_debut: string | null;
+          periode_fin: string | null;
+          paye_le: string | null;
+          created_at: string;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      /** Période payée en cours (ou la dernière) de chaque organisation, lue par tous ses membres. */
+      acces_payes: {
+        Row: {
+          org_id: string;
+          plan: Enums_["plan_choisi"];
+          periodicite: "mensuelle" | "annuelle";
+          periode_fin: string;
+          expire: boolean;
+          updated_at: string;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      /**
        * Abonnement d'un membre au rapport de suivi par e-mail (Lot 4b). Chacun ne voit et ne modifie que sa ligne ; le client
        * n'écrit que la fréquence : le compte, l'organisation et les dates d'envoi sont posés par la base.
        */

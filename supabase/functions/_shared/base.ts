@@ -2,7 +2,7 @@
 // importé par les tests, qui utilisent une fausse base. Il reste volontairement mince : une requête par méthode.
 
 import { createClient } from "jsr:@supabase/supabase-js@2.119.2";
-import type { Base } from "./paiement.ts";
+import type { AccesPaye, Base } from "./paiement.ts";
 
 export function creerBase(): Base {
   const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
@@ -25,36 +25,51 @@ export function creerBase(): Base {
       const organisation = data.organisation as unknown as { nom: string; plan: string };
       return { orgId: data.org_id, role: data.role, orgNom: organisation.nom, plan: organisation.plan };
     },
-    async abonnement(orgId) {
+    async acces(orgId) {
       const { data, error } = await admin
-        .from("abonnements")
-        .select("stripe_customer_id, stripe_subscription_id, statut")
+        .from("acces_payes")
+        .select("plan, periodicite, periode_fin, expire")
         .eq("org_id", orgId)
         .maybeSingle();
       if (error) throw error;
       return data
-        ? { client: data.stripe_customer_id, abonnement: data.stripe_subscription_id, statut: data.statut }
+        ? {
+            plan: data.plan,
+            periodicite: data.periodicite as AccesPaye["periodicite"],
+            periodeFin: data.periode_fin,
+            expire: data.expire,
+          }
         : null;
     },
-    async lierClient(orgId, client) {
-      const { data, error } = await admin.rpc("stripe_lier_client", { p_org: orgId, p_client: client });
+    async creerPaiement(p) {
+      const { data, error } = await admin
+        .from("paiements")
+        .insert({
+          org_id: p.orgId,
+          plan: p.plan,
+          periodicite: p.periodicite,
+          montant: p.montant,
+          devise: p.devise,
+          mode: p.mode,
+          cree_par: p.userId,
+        })
+        .select("id")
+        .single();
       if (error) throw error;
-      if (data === "org_inconnue") throw new Error("ORG_INCONNUE");
-      return data as string;
+      return data.id;
     },
-    async appliquer(a) {
-      const { data, error } = await admin.rpc("stripe_appliquer_abonnement", {
-        p_evenement_id: a.evenementId,
-        p_type: a.type,
-        p_evenement_le: a.evenementLe.toISOString(),
-        p_client: a.client,
-        p_abonnement: a.abonnement,
-        p_org: a.org,
-        p_plan: a.plan,
-        p_periodicite: a.periodicite,
-        p_statut: a.statut,
-        p_periode_fin: a.periodeFin ? a.periodeFin.toISOString() : null,
-        p_annule: a.annuleEnFinDePeriode,
+    async lierCharge(paiementId, chargeId) {
+      const { error } = await admin.from("paiements").update({ charge_id: chargeId }).eq("id", paiementId);
+      if (error) throw error;
+    },
+    async appliquer(c) {
+      const { data, error } = await admin.rpc("bictorys_appliquer_paiement", {
+        p_paiement: c.paiementId,
+        p_transaction: c.transactionId,
+        p_reussi: c.reussi,
+        // Un montant absent ne correspond à rien : la base répond « montant_different ».
+        p_montant: c.montant ?? -1,
+        p_devise: c.devise ?? "",
       });
       if (error) throw error;
       return data as string;

@@ -57,3 +57,17 @@ describe("Bandeau de fin d'essai : paiement en ligne", () => {
     expect(screen.getByText(/Votre essai est terminé/)).toBeInTheDocument();
   });
 });
+
+describe("Bandeau de fin d'essai : période payée échue", () => {
+  it("ne parle pas d'essai à une organisation dont la période payée est terminée", async () => {
+    base.reinitialiser();
+    base.tables.acces_payes = [
+      { org_id: "o1", plan: "starter", periodicite: "mensuelle", periode_fin: "2020-01-01T00:00:00Z", expire: true },
+    ];
+    invoke.mockResolvedValue({ data: { disponible: true, mode: "live", plans: [] }, error: null });
+    monter("admin");
+    expect(await screen.findByText(/Votre période payée \(Starter\) est terminée/)).toBeInTheDocument();
+    expect(screen.queryByText(/Votre essai est terminé/)).not.toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "Payer en ligne" })).toBeInTheDocument();
+  });
+});

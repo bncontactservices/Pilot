@@ -161,7 +161,17 @@
     "activer": "Activer un plan",
     "message_contact": "Bonjour, je souhaite activer un plan Pilot M&E pour {{organisation}}.",
     "sujet_email": "Activation d’un plan - {{organisation}}",
-    "payer_en_ligne": "Payer en ligne"
+    "payer_en_ligne": "Payer en ligne",
+    "periode_terminee": "Votre période payée ({{plan}}) est terminée : vos données restent consultables et exportables. Payez une nouvelle période pour reprendre la saisie.",
+    "periode_terminee_court": "période terminée"
+  },
+  "echeance": {
+    "fin_aujourdhui": "Votre plan {{plan}} se termine aujourd’hui.",
+    "fin_dans_one": "Votre plan {{plan}} se termine demain ({{date}}).",
+    "fin_dans_other": "Votre plan {{plan}} se termine dans {{count}} jours ({{date}}).",
+    "suite_admin": "Sans nouveau paiement, l’organisation passera en lecture seule ; vos données restent conservées.",
+    "suite_membre": "Sans nouveau paiement, l’organisation passera en lecture seule. Un administrateur peut prolonger le plan depuis les paramètres.",
+    "prolonger": "Prolonger"
   },
   "limite": {
     "titre": "Limite de votre plan atteinte",
@@ -322,7 +332,9 @@
       "utilisateurs": "Utilisateurs",
       "illimite": "∞",
       "souhaite": "Plan choisi à l’inscription : {{plan}}.",
-      "en_ligne": "Votre plan est géré par l’abonnement en ligne ci-dessous. Pour payer par virement, écrivez à notre équipe."
+      "en_ligne": "Ce plan est payé en ligne par période : prolongez-le dans la carte « Paiement en ligne » ci-dessous. Pour payer par virement, écrivez à notre équipe.",
+      "paye_jusquau": "Plan payé jusqu’au {{date}}.",
+      "periode_terminee": "Période payée terminée le {{date}} : l’organisation est en lecture seule."
     },
     "profil": {
       "titre": "Profil",
@@ -488,10 +500,8 @@
     "LOCALITE_HORS_PROJET": "Cette localité n’est pas une zone d’intervention du projet. Ajoutez-la d’abord à ses zones.",
     "PAIEMENT_NON_CONFIGURE": "Le paiement en ligne n’est pas encore configuré. Contactez l’équipe pour activer un plan.",
     "PAIEMENT_INDISPONIBLE": "Le service de paiement ne répond pas. Réessayez dans un instant ; rien n’a été débité.",
-    "ABONNEMENT_EXISTE": "Un abonnement est déjà en cours : utilisez « Gérer l’abonnement » pour le modifier.",
-    "ABONNEMENT_INTROUVABLE": "Aucun abonnement en ligne n’est associé à cette organisation.",
+    "CHANGEMENT_PLAN": "Une période payée est en cours avec un autre plan. Pour changer de plan, écrivez à notre équipe.",
     "PLAN_ENTERPRISE": "Votre plan Enterprise est géré par l’équipe : le paiement en ligne ne s’applique pas.",
-    "PORTAIL_NON_CONFIGURE": "Le portail de gestion de l’abonnement n’est pas encore réglé. Contactez l’équipe.",
     "RAPPORTS_NON_CONFIGURES": "L’envoi des rapports par e-mail n’est pas encore réglé. Contactez l’équipe.",
     "RAPPORTS_INDISPONIBLES": "L’envoi des rapports est momentanément indisponible. Réessayez dans un instant.",
     "ENVOI_IMPOSSIBLE": "Le message n’a pas pu être envoyé. Réessayez dans un instant.",
@@ -2345,46 +2355,36 @@
     }
   },
   "abonnement": {
-    "titre": "Abonnement en ligne",
-    "description": "Payez par carte sans passer par l’équipe. Le paiement se fait sur la page sécurisée de Stripe : Pilot M&E ne voit jamais votre numéro de carte.",
-    "mode_test": "Mode test : aucun paiement réel n’est effectué. Utilisez la carte de test 4242 4242 4242 4242, avec une date de fin future et un code quelconque.",
-    "duree": "Durée de facturation",
+    "titre": "Paiement en ligne",
+    "description": "Payez un mois ou un an d’avance, par Mobile Money ou par carte bancaire, sur la page sécurisée de Bictorys : Pilot M&E ne voit jamais votre numéro de carte ni vos codes.",
+    "mode_test": "Mode test : aucun paiement réel n’est effectué. Sur la page de Bictorys, utilisez la carte de test 2303 7799 9900 0275, avec une date de fin future et un code quelconque.",
+    "duree": "Durée",
     "periodicites": {
-      "mensuelle": "Mensuel",
-      "annuelle": "Annuel"
+      "mensuelle": "1 mois",
+      "annuelle": "1 an"
     },
     "par_mois": "{{prix}} par mois",
     "par_an": "{{prix}} par an",
-    "equivalent": "soit {{prix}} par mois",
+    "equivalent": "soit environ {{prix}} par mois",
     "projets_one": "{{count}} projet",
     "projets_other": "{{count}} projets",
     "indicateurs": "{{count}} indicateurs par projet",
     "utilisateurs_one": "{{count}} utilisateur",
     "utilisateurs_other": "{{count}} utilisateurs",
-    "souscrire": "Souscrire à {{plan}}",
-    "redirection": "Redirection vers Stripe…",
-    "titre_actuel": "Abonnement {{plan}} {{periodicite}}",
-    "statut": "Statut : {{statut}}",
-    "statuts": {
-      "active": "actif",
-      "trialing": "actif (période d’essai de Stripe)",
-      "past_due": "paiement en retard",
-      "canceled": "terminé",
-      "unpaid": "impayé",
-      "paused": "en pause",
-      "incomplete": "paiement en attente",
-      "incomplete_expired": "paiement non abouti"
-    },
-    "renouvellement": "Prochain renouvellement le {{date}}.",
-    "fin": "L’abonnement se termine le {{date}} et ne sera pas reconduit.",
-    "termine": "L’abonnement est terminé : l’organisation est en lecture seule, vos données restent consultables et exportables.",
-    "retard": "Le dernier paiement a échoué. Stripe va le retenter ; mettez à jour votre carte dans le portail pour éviter une interruption.",
-    "gerer": "Gérer l’abonnement",
-    "gerer_aide": "Changer de plan, mettre à jour la carte, télécharger les factures ou résilier : sur le portail sécurisé de Stripe.",
-    "retour_succes": "Paiement reçu. Activation de votre plan en cours…",
-    "active": "Votre abonnement est actif.",
-    "lent": "L’activation prend plus de temps que prévu. Actualisez la page dans un instant ; si le plan n’est pas actif, contactez l’équipe.",
-    "retour_annule": "Paiement annulé : rien n’a été débité."
+    "payer": "Payer {{plan}}",
+    "prolonger": "Prolonger {{plan}}",
+    "redirection": "Redirection vers Bictorys…",
+    "paye_jusquau": "{{plan}} payé jusqu’au {{date}}.",
+    "sans_prelevement": "Pas de prélèvement automatique : pour continuer après cette date, payez une nouvelle période. Elle s’ajoute à la période en cours.",
+    "changement_plan": "Pour changer de plan pendant une période payée, écrivez à notre équipe.",
+    "periode_terminee": "Votre dernière période payée ({{plan}}) s’est terminée le {{date}}.",
+    "retour_succes": "Paiement reçu. Confirmation par Bictorys en cours…",
+    "confirme": "Paiement confirmé : {{plan}} jusqu’au {{date}}.",
+    "lent": "La confirmation prend plus de temps que prévu. Actualisez la page dans un instant ; si le paiement n’apparaît pas, contactez l’équipe.",
+    "retour_echec": "Le paiement n’a pas abouti ou a été annulé. Vous pouvez réessayer.",
+    "historique": "Derniers paiements",
+    "ligne_historique": "{{date}} · {{plan}}, {{duree}} · {{montant}}",
+    "periode": "Du {{debut}} au {{fin}}"
   },
   "horsligne": {
     "envoyer_maintenant": "Envoyer maintenant",

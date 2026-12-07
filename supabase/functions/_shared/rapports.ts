@@ -15,7 +15,7 @@
 
 import { entetesCors } from "./cors.ts";
 import { type Cadence, composerRapport, type ContenuRapport, type LangueRapport } from "./rapport-email.ts";
-import { adresseApp, type Env, type Fetch } from "./stripe.ts";
+import { adresseApp, type Env, type Fetch } from "./commun.ts";
 
 export type Abonne = {
   user_id: string;

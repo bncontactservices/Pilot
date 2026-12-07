@@ -1,10 +1,10 @@
-// En-têtes CORS des Edge Functions appelées depuis le navigateur (invite-member, submit-lead, stripe-checkout, stripe-portal,
+// En-têtes CORS des Edge Functions appelées depuis le navigateur (invite-member, submit-lead, bictorys-paiement,
 // rapports-programmes). Aucune dépendance et aucun accès à Deno : la lecture des variables est passée en paramètre, ce qui
 // permet de tout tester (src/lib/cors.test.ts).
 //
 // Seules les origines de l'application sont admises : ALLOWED_ORIGINS (adresses séparées par des virgules, par exemple pour
 // un site de prévisualisation ou un poste de développement) et APP_URL. Sans aucune des deux, aucune origine n'est admise
-// (« null ») : le navigateur refuse, ce qui vaut mieux qu'un joker. Le webhook Stripe et le planificateur ne passent pas par
+// (« null ») : le navigateur refuse, ce qui vaut mieux qu'un joker. Le webhook de Bictorys et le planificateur ne passent pas par
 // un navigateur et n'ont besoin d'aucun en-tête CORS.
 
 export type LectureEnv = (nom: string) => string | undefined;

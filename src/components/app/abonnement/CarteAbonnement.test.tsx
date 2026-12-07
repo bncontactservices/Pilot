@@ -15,24 +15,24 @@ const gererErreur = vi.fn();
 vi.mock("~/components/app/LimitePlan", () => ({ useGestionErreur: () => gererErreur }));
 
 const PLANS = [
-  { plan: "starter", periodicite: "mensuelle", montant: 2500, devise: "EUR" },
-  { plan: "starter", periodicite: "annuelle", montant: 24000, devise: "EUR" },
-  { plan: "pro", periodicite: "mensuelle", montant: 5000, devise: "EUR" },
-  { plan: "pro", periodicite: "annuelle", montant: 54000, devise: "EUR" },
+  { plan: "starter", periodicite: "mensuelle", montant: 16400, devise: "XOF" },
+  { plan: "starter", periodicite: "annuelle", montant: 157450, devise: "XOF" },
+  { plan: "pro", periodicite: "mensuelle", montant: 32800, devise: "XOF" },
+  { plan: "pro", periodicite: "annuelle", montant: 354200, devise: "XOF" },
 ];
 const DISPONIBLE = { data: { disponible: true, mode: "test", plans: PLANS }, error: null };
 const NON_DISPONIBLE = { data: { disponible: false }, error: null };
 
-/** Répond à stripe-checkout/« etat » avec `etat`, et à tout autre appel avec `autres`. */
+/** Répond à bictorys-paiement/« etat » avec `etat`, et à « payer » avec `payer`. */
 function repondre(
   etat: unknown,
-  autres: (nom: string, corps: Record<string, unknown>) => unknown = () => ({
-    data: { url: "https://checkout.stripe.com/x" },
+  payer: (corps: Record<string, unknown>) => unknown = () => ({
+    data: { url: "https://checkout.bictorys.com/pay/x" },
     error: null,
   }),
 ) {
-  invoke.mockImplementation(async (nom: string, options: { body: Record<string, unknown> }) =>
-    options.body.action === "etat" ? etat : autres(nom, options.body),
+  invoke.mockImplementation(async (_nom: string, options: { body: Record<string, unknown> }) =>
+    options.body.action === "etat" ? etat : payer(options.body),
   );
 }
 
@@ -49,16 +49,27 @@ function monter(role: "admin" | "editeur" = "admin", { essaiFini = false, recher
   );
 }
 
-const abonnement = (extra = {}) => ({
+const acces = (extra = {}) => ({
   org_id: "o1",
   plan: "pro",
   periodicite: "mensuelle",
-  statut: "active",
-  periode_fin: "2026-12-25T10:00:00Z",
-  annule_en_fin_de_periode: false,
-  updated_at: "",
+  periode_fin: "2099-01-25T10:00:00Z",
+  expire: false,
   ...extra,
 });
+const paiement = (extra = {}) => ({
+  id: "p1",
+  plan: "pro",
+  periodicite: "mensuelle",
+  montant: 32800,
+  devise: "XOF",
+  mode: "live",
+  periode_debut: "2098-12-25T10:00:00Z",
+  periode_fin: "2099-01-25T10:00:00Z",
+  paye_le: "2098-12-25T10:00:00Z",
+  ...extra,
+});
+const sansEspaces = (texte: string | null) => (texte ?? "").replace(/\s/g, " ");
 
 const assign = vi.fn();
 beforeEach(() => {
@@ -70,7 +81,7 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
-describe("Abonnement en ligne : ce qui s'affiche", () => {
+describe("Paiement en ligne : ce qui s'affiche", () => {
   it("n'affiche rien à un éditeur, sans même interroger le serveur", async () => {
     repondre(DISPONIBLE);
     const { container } = monter("editeur");
@@ -79,7 +90,7 @@ describe("Abonnement en ligne : ce qui s'affiche", () => {
     expect(invoke).not.toHaveBeenCalled();
   });
 
-  it("n'affiche rien tant que le paiement en ligne n'est pas configuré et qu'il n'y a jamais eu d'abonnement", async () => {
+  it("n'affiche rien tant que le paiement en ligne n'est pas configuré et qu'il n'y a jamais eu de paiement", async () => {
     repondre(NON_DISPONIBLE);
     const { container } = monter();
     await waitFor(() => expect(invoke).toHaveBeenCalled());
@@ -88,171 +99,149 @@ describe("Abonnement en ligne : ce qui s'affiche", () => {
   });
 
   it("n'affiche rien non plus quand la fonction n'est pas déployée ou répond en erreur", async () => {
-    invoke.mockResolvedValue({ data: null, error: new Error("Failed to send a request to the Edge Function") });
+    invoke.mockResolvedValue({ data: null, error: new Error("Failed to send a request") });
     const { container } = monter();
     await waitFor(() => expect(invoke).toHaveBeenCalled());
     await new Promise((r) => setTimeout(r, 50));
     expect(container).toBeEmptyDOMElement();
   });
 
-  it("propose les plans que le serveur confirme, avec leur prix, leurs limites, et dit qu'on est en mode test", async () => {
+  it("propose les deux plans en FCFA, avec leurs limites, et dit qu'on est en mode test", async () => {
     repondre(DISPONIBLE);
     monter();
-    expect(await screen.findByRole("heading", { name: /Abonnement en ligne/ })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: /Paiement en ligne/ })).toBeInTheDocument();
+    expect(
+      screen.getByText(/Mobile Money ou par carte bancaire, sur la page sécurisée de Bictorys/),
+    ).toBeInTheDocument();
     expect(screen.getByText(/Mode test : aucun paiement réel/)).toBeInTheDocument();
-    expect(screen.getByText(/4242 4242 4242 4242/)).toBeInTheDocument();
-    const pro = screen.getByRole("heading", { name: "Pro" }).closest("li")!;
-    expect(within(pro).getByText(/50,00\s€ par mois/)).toBeInTheDocument();
-    expect(within(pro).getByText("3 projets, 20 indicateurs par projet, 5 utilisateurs")).toBeInTheDocument();
     const starter = screen.getByRole("heading", { name: "Starter" }).closest("li")!;
+    expect(sansEspaces(within(starter).getByText(/par mois/).textContent)).toBe("16 400 F CFA par mois");
     expect(within(starter).getByText("1 projet, 5 indicateurs par projet, 1 utilisateur")).toBeInTheDocument();
+    expect(within(starter).getByRole("button", { name: "Payer Starter" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Payer Pro" })).toBeInTheDocument();
   });
 
-  it("bascule en annuel avec le prix de l'année et son équivalent mensuel", async () => {
+  it("bascule sur un an avec le prix de l'année et son équivalent mensuel", async () => {
     repondre(DISPONIBLE);
     monter();
-    fireEvent.click(await screen.findByRole("radio", { name: "Annuel" }));
+    fireEvent.click(await screen.findByRole("radio", { name: "1 an" }));
     const pro = screen.getByRole("heading", { name: "Pro" }).closest("li")!;
-    expect(within(pro).getByText(/540,00\s€ par an/)).toBeInTheDocument();
-    expect(within(pro).getByText(/soit 45,00\s€ par mois/)).toBeInTheDocument();
+    expect(sansEspaces(within(pro).getByText(/par an/).textContent)).toBe("354 200 F CFA par an");
+    expect(sansEspaces(within(pro).getByText(/soit environ/).textContent)).toBe("soit environ 29 500 F CFA par mois");
   });
 
-  it("n'annonce pas le mode test quand la clé est une clé de production", async () => {
+  it("n'annonce pas le mode test en réel", async () => {
     repondre({ data: { disponible: true, mode: "live", plans: PLANS }, error: null });
     monter();
-    await screen.findByRole("heading", { name: /Abonnement en ligne/ });
+    await screen.findByRole("button", { name: "Payer Pro" });
     expect(screen.queryByText(/Mode test/)).not.toBeInTheDocument();
-  });
-
-  it("n'affiche que les périodes pour lesquelles un prix est configuré", async () => {
-    repondre({
-      data: { disponible: true, mode: "test", plans: PLANS.filter((p) => p.periodicite === "mensuelle") },
-      error: null,
-    });
-    monter();
-    await screen.findByRole("heading", { name: "Pro" });
-    expect(screen.queryByRole("radio")).not.toBeInTheDocument();
+    expect(screen.queryByText("Test")).not.toBeInTheDocument();
   });
 });
 
-describe("Abonnement en ligne : souscrire", () => {
-  it("envoie le plan et la périodicité choisis au serveur, puis redirige vers l'adresse qu'il renvoie", async () => {
+describe("Paiement en ligne : payer", () => {
+  it("envoie le plan et la durée choisis au serveur, puis redirige vers la page de Bictorys", async () => {
     repondre(DISPONIBLE);
     monter();
-    fireEvent.click(await screen.findByRole("button", { name: "Souscrire à Pro" }));
-    await waitFor(() => expect(assign).toHaveBeenCalledWith("https://checkout.stripe.com/x"));
-    expect(invoke).toHaveBeenCalledWith("stripe-checkout", {
-      body: { action: "souscrire", plan: "pro", periodicite: "mensuelle" },
+    fireEvent.click(await screen.findByRole("button", { name: "Payer Pro" }));
+    await waitFor(() => expect(assign).toHaveBeenCalledWith("https://checkout.bictorys.com/pay/x"));
+    expect(invoke).toHaveBeenCalledWith("bictorys-paiement", {
+      body: { action: "payer", plan: "pro", periodicite: "mensuelle" },
     });
   });
 
-  it("souscrit au plan annuel quand c'est la période choisie", async () => {
+  it("paie un an quand c'est la durée choisie", async () => {
     repondre(DISPONIBLE);
     monter();
-    fireEvent.click(await screen.findByRole("radio", { name: "Annuel" }));
-    fireEvent.click(screen.getByRole("button", { name: "Souscrire à Starter" }));
+    fireEvent.click(await screen.findByRole("radio", { name: "1 an" }));
+    fireEvent.click(screen.getByRole("button", { name: "Payer Starter" }));
     await waitFor(() => expect(assign).toHaveBeenCalled());
-    expect(invoke).toHaveBeenCalledWith("stripe-checkout", {
-      body: { action: "souscrire", plan: "starter", periodicite: "annuelle" },
+    expect(invoke).toHaveBeenCalledWith("bictorys-paiement", {
+      body: { action: "payer", plan: "starter", periodicite: "annuelle" },
     });
   });
 
   it("transmet l'erreur du serveur à la gestion d'erreurs, sans rediriger", async () => {
     repondre(DISPONIBLE, () => ({
       data: null,
-      error: new FunctionsHttpError(new Response(JSON.stringify({ erreur: "ABONNEMENT_EXISTE" }), { status: 409 })),
+      error: new FunctionsHttpError(new Response(JSON.stringify({ erreur: "CHANGEMENT_PLAN" }), { status: 409 })),
     }));
     monter();
-    fireEvent.click(await screen.findByRole("button", { name: "Souscrire à Pro" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Payer Pro" }));
     await waitFor(() => expect(gererErreur).toHaveBeenCalled());
-    expect((gererErreur.mock.calls[0]![0] as Error).message).toBe("ABONNEMENT_EXISTE");
+    expect((gererErreur.mock.calls[0]![0] as Error).message).toBe("CHANGEMENT_PLAN");
     expect(assign).not.toHaveBeenCalled();
   });
 });
 
-describe("Abonnement en ligne : abonnement existant", () => {
-  it("montre le plan, le statut et le renouvellement, et ouvre le portail ; plus aucune offre", async () => {
-    base.tables.abonnements = [abonnement()];
-    repondre(DISPONIBLE, (nom) => ({
-      data: { url: nom === "stripe-portal" ? "https://billing.stripe.com/p/x" : "?" },
-      error: null,
-    }));
-    monter();
-    expect(await screen.findByText("Abonnement Pro mensuel")).toBeInTheDocument();
-    expect(screen.getByText("Statut : actif")).toBeInTheDocument();
-    expect(screen.getByText("Prochain renouvellement le 25 décembre 2026.")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /Souscrire/ })).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Gérer l’abonnement" }));
-    await waitFor(() => expect(assign).toHaveBeenCalledWith("https://billing.stripe.com/p/x"));
-    expect(invoke).toHaveBeenCalledWith("stripe-portal", { body: {} });
-  });
-
-  it("dit que l'abonnement ne sera pas reconduit quand il est annulé en fin de période", async () => {
-    base.tables.abonnements = [abonnement({ annule_en_fin_de_periode: true })];
+describe("Paiement en ligne : période payée", () => {
+  it("montre la fin de la période, ne propose que de la prolonger, et liste les paiements", async () => {
+    base.tables.acces_payes = [acces()];
+    base.tables.paiements = [paiement()];
     repondre(DISPONIBLE);
     monter();
-    expect(
-      await screen.findByText("L’abonnement se termine le 25 décembre 2026 et ne sera pas reconduit."),
-    ).toBeInTheDocument();
+    expect(await screen.findByText("Pro payé jusqu’au 25 janvier 2099.")).toBeInTheDocument();
+    expect(screen.getByText(/Pas de prélèvement automatique/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Prolonger Pro" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Starter/ })).not.toBeInTheDocument();
+    expect(screen.getByText(/Pour changer de plan pendant une période payée/)).toBeInTheDocument();
+    const historique = screen.getByRole("region", { name: "Derniers paiements" });
+    expect(sansEspaces(within(historique).getByText(/25 déc\. 2098 · Pro, 1 mois/).textContent)).toBe(
+      "25 déc. 2098 · Pro, 1 mois · 32 800 F CFA",
+    );
+    expect(within(historique).getByText("Du 25 déc. 2098 au 25 janv. 2099")).toBeInTheDocument();
   });
 
-  it("alerte sur un paiement en retard et renvoie vers le portail", async () => {
-    base.tables.abonnements = [abonnement({ statut: "past_due" })];
-    repondre(DISPONIBLE);
-    monter();
-    expect(await screen.findByText(/Le dernier paiement a échoué/)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Gérer l’abonnement" })).toBeInTheDocument();
-  });
-
-  it("explique la lecture seule après une résiliation et propose de souscrire de nouveau", async () => {
-    base.tables.abonnements = [abonnement({ statut: "canceled" })];
+  it("après l'échéance, dit que la période est terminée et propose de nouveau les deux plans", async () => {
+    base.tables.acces_payes = [acces({ periode_fin: "2026-01-25T10:00:00Z", expire: true })];
     repondre(DISPONIBLE);
     monter("admin", { essaiFini: true });
     expect(
-      await screen.findByText(/L’abonnement est terminé : l’organisation est en lecture seule/),
+      await screen.findByText("Votre dernière période payée (Pro) s’est terminée le 25 janvier 2026."),
     ).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Souscrire à Pro" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Payer Starter" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Payer Pro" })).toBeInTheDocument();
   });
 
   it("reste lisible, sans bouton qui ne marcherait pas, quand le paiement en ligne n'est plus configuré", async () => {
-    base.tables.abonnements = [abonnement()];
+    base.tables.acces_payes = [acces()];
+    base.tables.paiements = [paiement()];
     repondre(NON_DISPONIBLE);
     monter();
-    expect(await screen.findByText("Abonnement Pro mensuel")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Gérer l’abonnement" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /Souscrire/ })).not.toBeInTheDocument();
+    expect(await screen.findByText("Pro payé jusqu’au 25 janvier 2099.")).toBeInTheDocument();
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 });
 
-describe("Abonnement en ligne : retour de la page de paiement", () => {
-  it("dit que le paiement est annulé et que rien n'a été débité", async () => {
+describe("Paiement en ligne : retour de la page de paiement", () => {
+  it("dit que le paiement n'a pas abouti", async () => {
     repondre(DISPONIBLE);
-    monter("admin", { recherche: "?paiement=annule" });
-    expect(await screen.findByText("Paiement annulé : rien n’a été débité.")).toBeInTheDocument();
+    monter("admin", { recherche: "?paiement=echec" });
+    expect(await screen.findByText(/Le paiement n’a pas abouti ou a été annulé/)).toBeInTheDocument();
   });
 
-  it("attend l'activation du plan, puis dit que l'activation est plus lente que prévu", async () => {
+  it("attend la confirmation de Bictorys, puis dit qu'elle est plus lente que prévu", async () => {
     repondre(DISPONIBLE);
     vi.useFakeTimers({ shouldAdvanceTime: true });
     try {
-      // Essai terminé : le plan n'a pas encore changé, on attend que Stripe prévienne l'application.
       monter("admin", { essaiFini: true, recherche: "?paiement=succes" });
-      expect(await screen.findByText("Paiement reçu. Activation de votre plan en cours…")).toBeInTheDocument();
-      expect(screen.queryByText(/prend plus de temps/)).not.toBeInTheDocument();
+      expect(await screen.findByText("Paiement reçu. Confirmation par Bictorys en cours…")).toBeInTheDocument();
+      expect(screen.queryByText(/plus de temps/)).not.toBeInTheDocument();
       await act(async () => {
         await vi.advanceTimersByTimeAsync(43_000);
       });
-      expect(await screen.findByText(/L’activation prend plus de temps que prévu/)).toBeInTheDocument();
+      expect(await screen.findByText(/La confirmation prend plus de temps que prévu/)).toBeInTheDocument();
     } finally {
       vi.useRealTimers();
     }
   });
 
-  it("n'attend rien quand le plan est déjà actif", async () => {
+  it("n'attend rien quand le paiement vient d'être confirmé", async () => {
+    base.tables.acces_payes = [acces()];
+    base.tables.paiements = [paiement({ paye_le: new Date().toISOString() })];
     repondre(DISPONIBLE);
-    const { container } = monter("admin", { recherche: "?paiement=succes" });
-    await screen.findByRole("heading", { name: /Abonnement en ligne/ });
-    expect(screen.queryByText(/Activation de votre plan en cours/)).not.toBeInTheDocument();
-    expect(container).not.toBeEmptyDOMElement();
+    monter("admin", { recherche: "?paiement=succes" });
+    await screen.findByText("Pro payé jusqu’au 25 janvier 2099.");
+    expect(screen.queryByText(/Confirmation par Bictorys en cours/)).not.toBeInTheDocument();
   });
 });

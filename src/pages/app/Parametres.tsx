@@ -23,7 +23,7 @@ import { useFileSaisies } from "~/hooks/useFileSaisies";
 import i18n from "~/i18n";
 import { lienEmailEquipe, lienWhatsAppEquipe } from "~/lib/contact";
 import { formaterDate } from "~/lib/format";
-import { abonnementEnCours, useAbonnement } from "~/lib/paiement";
+import { periodeEnCours, useAccesPaye } from "~/lib/paiement";
 import { getSupabase } from "~/lib/supabase";
 
 export const meta = () => [{ title: i18n.t("parametres.meta") }];
@@ -286,9 +286,10 @@ function CartePlan() {
   const whatsapp = lienWhatsAppEquipe(message);
   const email = lienEmailEquipe(t("limite.sujet_email", { organisation: org.organisation.nom }));
   const limite = (valeur: number | null) => (valeur === null ? t("parametres.plan.illimite") : String(valeur));
-  // Seuls les administrateurs lisent l'abonnement (la base le refuse aux autres) ; un plan payé en ligne se gère depuis la carte « Abonnement en ligne ».
-  const abonnement = useAbonnement(org.organisation.id, org.estAdmin);
-  const payeEnLigne = abonnementEnCours(abonnement.data);
+  // La période payée en ligne (Bictorys) est lisible par tous les membres ; elle se prolonge depuis la carte « Paiement en ligne ».
+  const acces = useAccesPaye(org.organisation.id);
+  const payeEnLigne = periodeEnCours(acces.data) && acces.data.plan === plan ? acces.data : null;
+  const periodeTerminee = org.enEssai && acces.data?.expire === true;
 
   return (
     <Card>
@@ -296,14 +297,22 @@ function CartePlan() {
         <div className="flex flex-wrap items-center gap-2">
           <CardTitle>{t("parametres.plan.titre")}</CardTitle>
           <Badge variante="marque">{t(`plans.${plan}`)}</Badge>
-          {org.enEssai && !org.peutEcrire && <Badge variante="alerte">{t("essai.termine_court")}</Badge>}
+          {org.enEssai && !org.peutEcrire && (
+            <Badge variante="alerte">
+              {t(periodeTerminee ? "essai.periode_terminee_court" : "essai.termine_court")}
+            </Badge>
+          )}
         </div>
         <CardDescription>
           {org.enEssai
             ? org.peutEcrire
               ? t("parametres.plan.essai_jusquau", { date: formaterDate(essai_fin, "d MMMM yyyy") })
-              : t("parametres.plan.essai_termine", { date: formaterDate(essai_fin, "d MMMM yyyy") })
-            : t("parametres.plan.actif")}
+              : t(periodeTerminee ? "parametres.plan.periode_terminee" : "parametres.plan.essai_termine", {
+                  date: formaterDate(periodeTerminee ? acces.data!.periode_fin : essai_fin, "d MMMM yyyy"),
+                })
+            : payeEnLigne
+              ? t("parametres.plan.paye_jusquau", { date: formaterDate(payeEnLigne.periode_fin, "d MMMM yyyy") })
+              : t("parametres.plan.actif")}
         </CardDescription>
       </CardHeader>
       <CardContent className="grid grid-cols-1 gap-5">
@@ -327,7 +336,7 @@ function CartePlan() {
           </p>
         )}
         <p className="text-sm text-muted-foreground">
-          {payeEnLigne ? t("parametres.plan.en_ligne") : t("limite.facturation")}
+          {payeEnLigne && org.estAdmin ? t("parametres.plan.en_ligne") : t("limite.facturation")}
         </p>
         <div className="flex flex-wrap gap-2">
           {whatsapp && (

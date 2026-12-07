@@ -2,6 +2,7 @@ import { LogOut, Menu } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Navigate, Outlet, useLocation } from "react-router";
+import { BandeauEcheance } from "~/components/app/BandeauEcheance";
 import { BandeauEssai } from "~/components/app/BandeauEssai";
 import { EtatErreur } from "~/components/app/Etats";
 import { LimitePlanProvider } from "~/components/app/LimitePlan";
@@ -114,6 +115,7 @@ function CoquilleContenu() {
         >
           <BandeauReseau />
           <BandeauEssai />
+          <BandeauEcheance />
           <Outlet />
         </main>
       </div>

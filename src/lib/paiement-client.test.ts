@@ -1,34 +1,37 @@
 import { describe, expect, it } from "vitest";
-import { abonnementEnCours, formaterPrix, montantMensuelDepuisAnnuel } from "./paiement";
+import { formaterPrix, montantMensuelDepuisAnnuel, periodeEnCours } from "./paiement";
 
 describe("prix", () => {
-  it("convertit les centimes de Stripe en montant lisible, dans la devise du prix", () => {
-    expect(formaterPrix(2500, "EUR").replace(/\s/g, " ")).toBe("25,00 €");
-    expect(formaterPrix(54000, "EUR").replace(/\s/g, " ")).toBe("540,00 €");
-    expect(formaterPrix(990, "USD").replace(/\s/g, " ")).toMatch(/^9,90 \$US$/);
-  });
-
-  it("n'applique pas de décimales à une devise qui n'en a pas (le FCFA)", () => {
-    expect(formaterPrix(15000, "XOF").replace(/\s/g, " ")).toBe("15 000 F CFA");
+  it("affiche les montants de Bictorys en unités de la devise, sans décimales (le FCFA n'en a pas)", () => {
+    expect(formaterPrix(16400, "XOF").replace(/\s/g, " ")).toBe("16 400 F CFA");
+    expect(formaterPrix(354200, "XOF").replace(/\s/g, " ")).toBe("354 200 F CFA");
   });
 
   it("replie sur le montant brut quand la devise est inconnue", () => {
     expect(formaterPrix(2500, "pas-une-devise")).toBe("2500 pas-une-devise");
   });
 
-  it("ramène un prix annuel au mois, arrondi à l'unité de la devise", () => {
-    expect(montantMensuelDepuisAnnuel(24000)).toBe(2000);
-    expect(montantMensuelDepuisAnnuel(24001)).toBe(2000);
-    expect(montantMensuelDepuisAnnuel(24006)).toBe(2001);
+  it("ramène un prix annuel au mois, arrondi aux 50", () => {
+    expect(montantMensuelDepuisAnnuel(157450)).toBe(13100);
+    expect(montantMensuelDepuisAnnuel(354200)).toBe(29500);
   });
 });
 
-describe("abonnement en cours", () => {
-  it("distingue les statuts qui donnent accès (actif, essai de Stripe, paiement en retard) des autres", () => {
-    for (const statut of ["active", "trialing", "past_due"] as const) expect(abonnementEnCours({ statut })).toBe(true);
-    for (const statut of ["canceled", "unpaid", "paused", "incomplete", "incomplete_expired"] as const)
-      expect(abonnementEnCours({ statut })).toBe(false);
-    expect(abonnementEnCours(null)).toBe(false);
-    expect(abonnementEnCours(undefined)).toBe(false);
+describe("période en cours", () => {
+  const maintenant = Date.parse("2026-12-07T10:00:00Z");
+  const acces = (periode_fin: string, expire = false) => ({
+    org_id: "o1",
+    plan: "pro" as const,
+    periodicite: "mensuelle" as const,
+    periode_fin,
+    expire,
+  });
+
+  it("n'est en cours que si la fin n'est pas passée et que la période n'est pas échue", () => {
+    expect(periodeEnCours(acces("2026-12-08T10:00:00Z"), maintenant)).toBe(true);
+    expect(periodeEnCours(acces("2026-12-07T09:59:00Z"), maintenant)).toBe(false);
+    expect(periodeEnCours(acces("2026-12-08T10:00:00Z", true), maintenant)).toBe(false);
+    expect(periodeEnCours(null, maintenant)).toBe(false);
+    expect(periodeEnCours(undefined, maintenant)).toBe(false);
   });
 });
