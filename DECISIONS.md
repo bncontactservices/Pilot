@@ -1502,3 +1502,24 @@ Demande : « Fais les 2 petites améliorations et passe en "Disponible" sur le r
 - `/deck`, diapositives 3 et 7 : « Rapport de suivi par e-mail », sans « Bientôt » ; aucune erreur dans la console.
 - Case Turnstile du formulaire de contact, navigateur réglé en mode sombre : fond clair, texte foncé (« Vérifiez que vous êtes humain. »). Le curseur a seulement été placé dans un champ pour l'afficher : rien saisi, case non cochée, aucune demande envoyée.
 - Non vu en ligne : la nouvelle ligne de l'écran « Vérifiez votre boîte mail ». Il aurait fallu créer un compte ; elle est couverte par un test.
+
+## 55. Mentions légales : statut « En cours d'immatriculation » (7 décembre 2026)
+
+Demande : « Oui, corrige-les », en réponse à la proposition de remplacer « Entreprise individuelle » par « en cours d'immatriculation ».
+
+### Pourquoi
+- La ligne « Statut : Entreprise individuelle » (donnée le 27 novembre, section 34) présentait l'éditeur comme une entreprise déjà constituée. Le 7 décembre, vous avez indiqué n'avoir encore ni NINEA ni RCCM : tant que l'immatriculation n'est pas faite, la page affirmait un fait non établi, et les premiers pilotes peuvent la lire.
+
+### Fait
+- `src/pages/legal/MentionsLegales.tsx` : « Statut : En cours d'immatriculation » ; en anglais, « Status: registration in progress ». Rien d'autre ne change dans la page : éditeur, siège (Dakar, Sénégal), tribunaux de Dakar, et toujours ni RCCM ni NINEA affichés (retirés à votre demande, section 34).
+- Aucune autre page du site ne citait ce statut (recherche dans `src/` et `public/`). `PLACEHOLDERS.md` est mis à jour.
+- Test : la page affiche le nouveau statut et ne contient plus « entreprise individuelle ».
+
+### À faire une fois l'immatriculation obtenue
+- Remplacer la ligne par la forme juridique réelle, et décider alors d'afficher ou non le RCCM et le NINEA : la loi n° 2008-08 demande l'immatriculation d'un éditeur (section 34).
+
+### Numérotation
+- La section 54 (paiement par Bictorys) n'existe que sur la branche `bictorys-paiement`, pas encore fusionnée. Cette section prend donc le numéro 55, pour éviter deux sections 54 à la fusion.
+
+### Vérifié
+- Types, lint, Prettier ; 978 tests Vitest, dont celui des pages légales ; construction : les pages pré-rendues `/mentions-legales` et `/en/legal-notice` affichent le nouveau statut.

@@ -24,8 +24,10 @@ describe("Pages légales : datées, versionnées, sans fait inventé", () => {
 
   it("chaque valeur juridique qui n'est pas établie est visible comme « à compléter », jamais inventée", () => {
     afficher(<MentionsLegales />);
-    // Le statut, le siège et le tribunal sont ceux que vous avez indiqués : donnés, non à compléter.
-    expect(screen.getByText("Statut : Entreprise individuelle")).toBeInTheDocument();
+    // Le siège et le tribunal sont ceux que vous avez indiqués : donnés, non à compléter. Le statut dit seulement que
+    // l'immatriculation est en cours (DECISIONS §55) : aucune forme juridique n'est affirmée tant qu'elle n'est pas faite.
+    expect(screen.getByText("Statut : En cours d’immatriculation")).toBeInTheDocument();
+    expect(screen.queryByText(/entreprise individuelle/i)).not.toBeInTheDocument();
     expect(screen.getByText("Siège social : Dakar, Sénégal")).toBeInTheDocument();
     expect(screen.getByText(/les tribunaux de Dakar sont seuls compétents/)).toBeInTheDocument();
     // Seuls l'éditeur et l'e-mail de contact, qui viennent de la configuration, peuvent rester « à compléter » (tant qu'elle manque).

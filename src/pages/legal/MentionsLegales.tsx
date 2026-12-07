@@ -41,7 +41,7 @@ function ContenuFr({ contact }: { contact: ReactNode }) {
         <ul>
           <li>Nom du site : Pilot M&amp;E</li>
           <li>Éditeur : {env.editeur ?? <ACompleter>raison sociale</ACompleter>}</li>
-          <li>Statut : Entreprise individuelle</li>
+          <li>Statut : En cours d’immatriculation</li>
           <li>Siège social : Dakar, Sénégal</li>
           <li>E-mail de contact : {contact}</li>
           <li>Directeur ou directrice de la publication : le gérant ou la gérante de Pilot M&amp;E</li>
@@ -132,7 +132,7 @@ function ContenuEn({ contact }: { contact: ReactNode }) {
         <ul>
           <li>Site name: Pilot M&amp;E</li>
           <li>Publisher: {env.editeur ?? <ACompleter>company name</ACompleter>}</li>
-          <li>Status: sole proprietorship</li>
+          <li>Status: registration in progress</li>
           <li>Registered office: Dakar, Senegal</li>
           <li>Contact e-mail: {contact}</li>
           <li>Publication director: the manager of Pilot M&amp;E</li>
