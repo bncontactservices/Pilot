@@ -67,7 +67,7 @@ Depuis le 28 novembre 2026, `/deck` n'est plus un pitch investisseur mais une **
 | 2 Le constat | « Scène type » du lundi 17 h | Illustration, étiquetée comme telle : pas un cas client |
 | 4, 5, 7 | Indicateurs, Gantt, taux d'avancement | Projet exemple, étiqueté « Données de démonstration » ; mêmes composants et mêmes calculs que l'application (`src/lib/demo-deck.ts`) |
 | 8, 10, 12 | « Une démonstration de 30 minutes » et le **Démarrage accompagné** (une heure avec le fondateur : import du fichier Excel, cadre logique, objectif du premier rapport PDF en fin de séance ; inclus dans l'essai) | Offres de votre part, ajoutées le 29 novembre 2026 (approche Hormozi) : à tenir. La garantie de remboursement et la limite de cinq démarrages par mois ne figurent **pas** dans la présentation tant que vous ne les avez pas décidées |
-| 10 L'offre | Prix, FCFA, prix annuels | **Retirés le 11 décembre 2026** (`DECISIONS.md` §56) : la diapositive affiche « Tarif à venir », comme la landing. Le PDF `marketing/Pilot-ME-Presentation.pdf` montre encore les anciens prix : à régénérer avant de l'envoyer |
+| 10 L'offre | Prix, FCFA, prix annuels | **Retirés le 11 décembre 2026** (`DECISIONS.md` §56) : la diapositive affiche « Tarif à venir », comme la landing. Le PDF `marketing/Pilot-ME-Presentation.pdf` a été régénéré le même jour, sans prix et avec l'adresse www.pilotme.org |
 | 12 Prochaine étape | Adresse du site | Affichée seulement si `VITE_SITE_URL` est défini (c'est le cas sur Vercel ; le PDF de `marketing/` a été produit avec l'adresse de production) |
 
 ## Pages légales (`src/pages/legal/`)

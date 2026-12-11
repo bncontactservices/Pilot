@@ -1551,5 +1551,17 @@ Demande : « Peux-tu griser les boutons de paiements sur le site […] les tarif
 
 ### Non fait
 - Le badge « Bientôt » du programme pilotes ne change pas (proposé en option, non demandé).
-- Le PDF `marketing/Pilot-ME-Presentation.pdf` montre encore les anciens prix : à régénérer avant de l'envoyer.
+- ~~Le PDF `marketing/Pilot-ME-Presentation.pdf` montre encore les anciens prix~~ : régénéré le même jour, voir plus bas.
 - Au 15ᵉ jour, une organisation pilote passe en lecture seule : prolongation de l'essai ou plan ouvert sans facture, à décider par vous organisation par organisation.
+
+### Vérifié en ligne (commit 3aecb29, déploiement Vercel de production prêt, relié à www.pilotme.org)
+- `/` : « Une offre simple, des tarifs construits avec vous. », deux « Tarif à venir », deux « Essayer gratuitement », « Aucun paiement n’est demandé pendant l’essai. », aucun montant, aucune devise. `/en` : le même en anglais.
+- `/conditions-utilisation`, article 5 : « Les prix sont communiqués par écrit par l’équipe de l’Éditeur avant l’activation du plan. »
+- La présentation `/deck` n'est pas pré-rendue : la diapositive 10 a été vérifiée sur le build local (« Tarif à venir » sur Starter et Pro), pas sur le site en ligne.
+- Pages lues à l'adresse du déploiement (le pare-feu de ce poste bloque le certificat de pilotme.org dans le navigateur).
+
+### PDF de présentation régénéré (11 décembre 2026)
+Demande : « Régénère le PDF de présentation sans les prix ».
+- `marketing/Pilot-ME-Presentation.pdf` refait comme les fois précédentes : build avec `VITE_SITE_URL=https://www.pilotme.org`, puis le test d'impression `e2e/deck.spec.ts` (projet « bureau ») avec `DECK_PDF_SORTIE`. Test réussi : 12 pages de 960 × 540 pt, aucun élément masqué.
+- Texte du nouveau PDF comparé à l'ancien. Changements : diapositive 10 « Tarif à venir » au lieu des prix en euros et en FCFA, et « Nos tarifs se fixent avec nos premières organisations pilotes » ; diapositive 12, l'adresse www.pilotme.org remplace pilot-beige-omega.vercel.app ; date « décembre 2026 » ; badges « Bientôt » absents (le rapport de suivi par e-mail est disponible depuis la §53). Aucun montant, aucune devise, aucun nom du fondateur. Diapositives 10 et 12 relues en image.
+- Version générique, sans « Préparé pour ». Elle donne l'adresse du site (diapositive 12) : à garder en tête si le PDF accompagne un premier mail, puisque le lien n'est donné qu'après un « OUI ».
