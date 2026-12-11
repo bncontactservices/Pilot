@@ -29,9 +29,9 @@ function CartePayante({ plan, vedette }: { plan: PlanPayant; vedette?: boolean }
     <li
       data-tarif
       className={cn(
-        "relative flex flex-col gap-5 rounded-[2rem] p-7 transition-[box-shadow,transform] duration-300 ease-soft",
+        "relative flex flex-col gap-5 rounded-[2rem] p-7 transition-[box-shadow,scale] duration-300 ease-soft",
         vedette
-          ? "bg-navy text-white shadow-card-hover md:scale-[1.03]"
+          ? "bg-navy text-white shadow-card-hover"
           : "bg-card shadow-card hover:scale-[1.01] hover:shadow-card-hover",
       )}
     >
@@ -66,14 +66,22 @@ export function Tarifs() {
   const whatsapp = lienWhatsAppEquipe(t("landing.contact.whatsapp_message"));
 
   useAnimation(racine, ({ gsap, racine }) => {
-    gsap.from(racine.querySelectorAll("[data-tarif]"), {
-      y: 40,
-      opacity: 0,
-      duration: 0.8,
-      stagger: 0.15,
-      ease: "power3.out",
-      scrollTrigger: { trigger: racine, start: "top 40%", once: true },
-    });
+    // Comme pour les cartes du constat : arrivée explicite (y: 0) puis clearProps. Avec `from`, GSAP relisait la position
+    // pendant une transition CSS et la dernière carte pouvait rester décalée de 30 à 40 px (vu le 11 décembre 2026) ; les
+    // styles en ligne laissés (`scale: none`) neutralisaient aussi le survol. Les cartes finissent donc à leur place.
+    gsap.fromTo(
+      racine.querySelectorAll("[data-tarif]"),
+      { y: 40, opacity: 0 },
+      {
+        y: 0,
+        opacity: 1,
+        duration: 0.8,
+        stagger: 0.15,
+        ease: "power3.out",
+        clearProps: "transform,translate,rotate,scale,opacity",
+        scrollTrigger: { trigger: racine, start: "top 40%", once: true },
+      },
+    );
   });
 
   return (
@@ -102,7 +110,7 @@ export function Tarifs() {
           <CartePayante plan="pro" vedette />
           <li
             data-tarif
-            className="flex flex-col gap-5 rounded-[2rem] bg-card p-7 shadow-card transition-[box-shadow,transform] duration-300 ease-soft hover:scale-[1.01] hover:shadow-card-hover"
+            className="flex flex-col gap-5 rounded-[2rem] bg-card p-7 shadow-card transition-[box-shadow,scale] duration-300 ease-soft hover:scale-[1.01] hover:shadow-card-hover"
           >
             <div className="grid gap-1">
               <h3 className="text-xl font-extrabold text-navy">{t("landing.tarifs.enterprise.nom")}</h3>
