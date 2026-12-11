@@ -18,7 +18,7 @@ async function monter() {
   await screen.findByRole("heading", { name: "Prêt à piloter avec la donnée ?" }, attendre);
   await screen.findByRole("contentinfo", {}, attendre);
   await screen.findByRole("heading", { name: "Programme pilotes" }, attendre);
-  await screen.findByRole("heading", { name: /^Une offre simple, sans\s+paiement en ligne\.$/ }, attendre);
+  await screen.findByRole("heading", { name: /^Une offre simple, des tarifs\s+construits avec vous\.$/ }, attendre);
   await screen.findByRole("heading", { name: "Le vrai tableau de bord, pas une maquette." }, attendre);
   await screen.findByRole("heading", { name: "Centraliser vos KPI" }, attendre);
   return rendu;
@@ -147,44 +147,33 @@ describe("Landing : démo interactive", () => {
 describe("Landing : tarifs", () => {
   const tarifs = () => document.getElementById("tarifs")!;
 
-  it("affiche Starter, Pro (le plus choisi) et Enterprise sur devis, avec l'équivalent FCFA indicatif", async () => {
+  it("affiche Starter, Pro (le plus choisi) et Enterprise sur devis, avec leurs limites mais sans prix (DECISIONS §56)", async () => {
     await monter();
     const t = within(tarifs());
     expect(t.getByRole("heading", { name: "Starter" })).toBeInTheDocument();
     expect(t.getByRole("heading", { name: "Pro" })).toBeInTheDocument();
     expect(t.getByText("Le plus choisi")).toBeInTheDocument();
     expect(t.getByText("Sur devis")).toBeInTheDocument();
-    expect(t.getByText(/16\s?400 FCFA par mois \(indicatif\)/)).toBeInTheDocument();
+    expect(t.getAllByText("Tarif à venir")).toHaveLength(2);
+    expect(t.getByText(/Nos tarifs se fixent avec nos premières organisations pilotes/)).toBeInTheDocument();
+    // Les prix ne sont pas fixés : aucun montant, aucune devise, aucun choix mensuel ou annuel.
+    expect(tarifs().textContent).not.toMatch(/€|FCFA|par mois|par an|\d+\s?%/);
+    expect(t.queryByRole("button", { name: /Annuel|Mensuel/ })).not.toBeInTheDocument();
     // Limites réelles des plans (constants.ts), pas des chiffres de marketing.
     expect(t.getByText("3 projets")).toBeInTheDocument();
     expect(t.getByText("20 KPI par projet")).toBeInTheDocument();
     expect(t.getByText("5 utilisateurs")).toBeInTheDocument();
   });
 
-  it("la facturation annuelle affiche le prix mensuel équivalent et le total annuel", async () => {
+  it("« Essayer gratuitement » ouvre l'inscription avec le plan choisi ; Enterprise ouvre le formulaire", async () => {
     await monter();
     const t = within(tarifs());
-    expect(t.queryByText(/par an/)).not.toBeInTheDocument(); // en mensuel, aucun total annuel
-    fireEvent.click(t.getByRole("button", { name: /Annuel/ }));
-    expect(t.getByText("soit 240 € par an (−20 %)")).toBeInTheDocument();
-    // Le Pro annuel est celui de Stripe : 540 € (45 € par mois), soit 10 % de moins que douze mois à 50 €.
-    expect(t.getByText("soit 540 € par an (−10 %)")).toBeInTheDocument();
-    expect(t.getByText("45 €")).toBeInTheDocument();
-    expect(t.getByRole("button", { name: /jusqu’à −20 %/ })).toBeInTheDocument();
-    expect(t.getByRole("button", { name: /Annuel/ })).toHaveAttribute("aria-pressed", "true");
-    fireEvent.click(t.getByRole("button", { name: "Mensuel" }));
-    expect(t.queryByText(/soit 240 € par an/)).not.toBeInTheDocument();
-  });
-
-  it("« Commencer » ouvre l'inscription avec le plan choisi ; Enterprise ouvre le formulaire", async () => {
-    await monter();
-    const t = within(tarifs());
-    const liens = t.getAllByRole("link", { name: "Commencer" }).map((l) => l.getAttribute("href"));
+    const liens = t.getAllByRole("link", { name: "Essayer gratuitement" }).map((l) => l.getAttribute("href"));
     expect(liens).toEqual(["/inscription?plan=starter", "/inscription?plan=pro"]);
     expect(t.getByRole("link", { name: "Parler à l’équipe" })).toHaveAttribute("href", "#contact");
   });
 
-  it("range le rapport de suivi par e-mail dans tous les plans, sans « Bientôt », et dit que le paiement en ligne n'existe pas", async () => {
+  it("range le rapport de suivi par e-mail dans tous les plans, sans « Bientôt », et dit qu'aucun paiement n'est demandé", async () => {
     await monter();
     const t = within(tarifs());
     // Le rapport est ouvert à toute organisation dont l'essai n'est pas terminé, pas seulement au plan Pro.
@@ -192,7 +181,7 @@ describe("Landing : tarifs", () => {
     expect(tous.getByText("Rapport de suivi automatique par e-mail")).toBeInTheDocument();
     expect(t.queryByText("Bientôt")).not.toBeInTheDocument();
     expect(t.queryByText("Rapports automatiques programmés")).not.toBeInTheDocument();
-    expect(t.getByText(/Le paiement en ligne n’existe pas encore/)).toBeInTheDocument();
+    expect(t.getByText("Aucun paiement n’est demandé pendant l’essai.")).toBeInTheDocument();
   });
 });
 

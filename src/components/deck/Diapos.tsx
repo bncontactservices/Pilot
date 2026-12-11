@@ -32,15 +32,11 @@ import { DUREE_ESSAI_JOURS, LIMITES_PLAN, NOM_PRODUIT } from "~/lib/constants";
 import { DATE_DEMO, indicateursDemo } from "~/lib/demo-landing";
 import { planningDemo, TAUX_DEMO } from "~/lib/demo-deck";
 import { env } from "~/lib/env";
-import { localeIntl } from "~/lib/format";
-import { formaterEuros, prixAffiche } from "~/lib/tarifs";
 import { cn } from "~/lib/utils";
 
 type Props = { actif: boolean; date: string; pour: string | null };
 
 const accent = "font-serif font-semibold text-accent italic";
-
-const fcfa = (n: number) => textesDeck().offre.fcfa(new Intl.NumberFormat(localeIntl()).format(n));
 
 /** 1. Titre */
 function Titre({ actif, date, pour }: Props) {
@@ -458,52 +454,33 @@ function Offre({ actif }: Props) {
         {x.titre}
       </h2>
       <div className="mt-[1.6rem] grid grid-cols-3 items-stretch gap-[1.3rem]">
-        {plans.map((p) => {
-          const mensuel = prixAffiche(p.cle, false);
-          const annuel = prixAffiche(p.cle, true);
-          return (
-            <div
-              key={p.cle}
-              data-a
-              className={cn(
-                "grid content-start gap-[0.7rem] rounded-[1.6rem] p-[1.5rem]",
-                p.vedette ? "bg-navy text-white" : "bg-card shadow-card",
-              )}
-            >
-              <p className={cn("text-[1.3rem] font-extrabold", !p.vedette && "text-navy")}>{p.nom}</p>
-              <p className={cn("text-[0.88rem]", p.vedette ? "text-white/80" : "text-muted-foreground")}>{p.texte}</p>
-              <p className={cn("font-mono text-[2.2rem] leading-none font-semibold", !p.vedette && "text-navy")}>
-                {formaterEuros(mensuel.mensuelEur)}
-                <span
-                  className={cn(
-                    "ml-[0.3rem] font-sans text-[0.85rem] font-normal",
-                    p.vedette ? "text-white/70" : "text-muted-foreground",
-                  )}
-                >
-                  {x.parMois}
-                </span>
-              </p>
-              <p className={cn("text-[0.8rem]", p.vedette ? "text-white/75" : "text-muted-foreground")}>
-                {x.equivalent(
-                  fcfa(mensuel.mensuelFcfa),
-                  formaterEuros(annuel.mensuelEur),
-                  formaterEuros(annuel.totalAnnuelEur ?? 0),
-                )}
-              </p>
-              <ul className="grid gap-[0.35rem] pt-[0.3rem]">
-                {limites(p.cle).map((l) => (
-                  <li key={l} className="flex items-center gap-[0.5rem] text-[0.9rem]">
-                    <Check
-                      className={cn("size-[0.95rem]", p.vedette ? "text-accent" : "text-status-ok-ink")}
-                      aria-hidden
-                    />
-                    {l}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          );
-        })}
+        {plans.map((p) => (
+          <div
+            key={p.cle}
+            data-a
+            className={cn(
+              "grid content-start gap-[0.7rem] rounded-[1.6rem] p-[1.5rem]",
+              p.vedette ? "bg-navy text-white" : "bg-card shadow-card",
+            )}
+          >
+            <p className={cn("text-[1.3rem] font-extrabold", !p.vedette && "text-navy")}>{p.nom}</p>
+            <p className={cn("text-[0.88rem]", p.vedette ? "text-white/80" : "text-muted-foreground")}>{p.texte}</p>
+            <p className={cn("font-mono text-[1.8rem] leading-none font-semibold", !p.vedette && "text-navy")}>
+              {x.aVenir}
+            </p>
+            <ul className="grid gap-[0.35rem] pt-[0.3rem]">
+              {limites(p.cle).map((l) => (
+                <li key={l} className="flex items-center gap-[0.5rem] text-[0.9rem]">
+                  <Check
+                    className={cn("size-[0.95rem]", p.vedette ? "text-accent" : "text-status-ok-ink")}
+                    aria-hidden
+                  />
+                  {l}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
         <div data-a className="grid content-start gap-[0.7rem] rounded-[1.6rem] bg-card p-[1.5rem] shadow-card">
           <p className="text-[1.3rem] font-extrabold text-navy">Enterprise</p>
           <p className="text-[0.88rem] text-muted-foreground">{x.enterprise}</p>

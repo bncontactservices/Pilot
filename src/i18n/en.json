@@ -1704,12 +1704,9 @@
     },
     "tarifs": {
       "surtitre": "The offer",
-      "titre": "A simple offer, with no online payment.",
-      "texte": "{{jours}}-day trial with all Pro features, no card required. At the end, your data can still be viewed and exported until our team activates a plan.",
-      "periode": "Billing period",
-      "mensuel": "Monthly",
-      "annuel": "Yearly",
-      "remise": "up to −{{pourcent}}%",
+      "titre": "A simple offer, with pricing built with you.",
+      "texte": "Our prices are being set with our first pilot organisations. Try Pilot M&E for {{jours}} days with all Pro features, no card required. At the end, your data can still be viewed and exported until a plan is activated with our team.",
+      "a_venir": "Pricing coming soon",
       "starter": {
         "nom": "Starter",
         "description": "To get started with one project."
@@ -1724,9 +1721,6 @@
         "description": "For large organisations and programmes.",
         "prix": "On quotation"
       },
-      "par_mois": "/ month",
-      "total_annuel": "i.e. {{total}} per year (−{{remise}}%)",
-      "equivalent": "≈ {{montant}} FCFA per month (indicative)",
       "inclusions": {
         "projets_one": "{{count}} project",
         "projets_other": "{{count}} projects",
@@ -1744,9 +1738,9 @@
         "temps_reel": "Real-time dashboard",
         "rapports": "Automatic monitoring report by e-mail"
       },
-      "commencer": "Get started",
+      "commencer": "Try it free",
       "parler": "Talk to the team",
-      "facturation": "Billing by bank transfer, activated by our team. Online payment is not available yet."
+      "facturation": "No payment is required during the trial."
     },
     "faq": {
       "surtitre": "The answers",

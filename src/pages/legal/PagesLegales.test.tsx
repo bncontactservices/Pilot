@@ -203,10 +203,16 @@ describe("Conditions générales d'utilisation", () => {
     expect(screen.queryByText(/courrier|adresse postale/i)).not.toBeInTheDocument();
   });
 
-  it("dit les prix dans la devise de la section Tarifs et de Stripe (euros), et renvoie le support à l'article 19", () => {
+  it("dit que les prix sont communiqués par écrit (la page Tarifs n'en affiche plus), et renvoie le support à l'article 19", () => {
     afficher(<ConditionsUtilisation />);
     const prix = screen.getByRole("heading", { name: "5. Prix et paiement" }).closest("section")!;
-    expect(within(prix).getByText(/indiqués en euros, avec un équivalent indicatif en francs CFA/)).toBeInTheDocument();
+    // DECISIONS §56 : tant que les prix ne sont pas fixés, la page Tarifs n'en montre aucun.
+    expect(
+      within(prix).getByText(
+        /Les prix sont communiqués par écrit par l’équipe de l’Éditeur avant l’activation du plan/,
+      ),
+    ).toBeInTheDocument();
+    expect(within(prix).queryByText(/affichés sur la page Tarifs|en euros/)).not.toBeInTheDocument();
     expect(screen.queryByText(/dollars/i)).not.toBeInTheDocument();
     // Le support n'est plus renvoyé aux mentions légales (qui ne donnent plus WhatsApp) mais à l'article 19.
     expect(screen.getByText(/aux coordonnées indiquées à l’article 19/)).toBeInTheDocument();

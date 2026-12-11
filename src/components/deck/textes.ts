@@ -243,10 +243,7 @@ const FR = {
     kpis: (n: number) => `${n} KPI par projet`,
     utilisateurs: (n: number) => `${n} utilisateur${n > 1 ? "s" : ""}`,
     roles: "Invitations et rôles",
-    parMois: "/ mois",
-    fcfa: (n: string) => `${n} FCFA`,
-    equivalent: (fcfa: string, mensuelAnnuel: string, totalAnnuel: string) =>
-      `≈ ${fcfa} par mois (indicatif). En annuel : ${mensuelAnnuel} / mois, soit ${totalAnnuel} par an.`,
+    aVenir: "Tarif à venir",
     enterprise: "Pour les grandes organisations et les programmes.",
     surDevis: "Sur devis",
     enterpriseInclus: ["Projets, KPI et utilisateurs sur mesure", "Échange direct avec l’équipe"],
@@ -254,7 +251,7 @@ const FR = {
     essaiSuite: " avec toutes les fonctions Pro, sans carte bancaire, ",
     accompagne: "Démarrage accompagné inclus",
     accompagneSuite:
-      " : une heure avec le fondateur pour importer vos données. Facturation par virement, activée par notre équipe.",
+      " : une heure avec le fondateur pour importer vos données. Nos tarifs se fixent avec nos premières organisations pilotes.",
     inclus: "Inclus dans tous les plans : export PDF en un clic, import Excel et CSV, tableau de bord en temps réel.",
   },
   fondateur: {
@@ -566,10 +563,7 @@ const EN: TextesDeck = {
     kpis: (n: number) => `${n} KPIs per project`,
     utilisateurs: (n: number) => `${n} user${n > 1 ? "s" : ""}`,
     roles: "Invitations and roles",
-    parMois: "/ month",
-    fcfa: (n: string) => `${n} FCFA`,
-    equivalent: (fcfa: string, mensuelAnnuel: string, totalAnnuel: string) =>
-      `≈ ${fcfa} per month (indicative). Yearly: ${mensuelAnnuel} / month, i.e. ${totalAnnuel} per year.`,
+    aVenir: "Pricing coming soon",
     enterprise: "For large organisations and programmes.",
     surDevis: "On quotation",
     enterpriseInclus: ["Tailored projects, KPIs and users", "Direct contact with the team"],
@@ -577,7 +571,7 @@ const EN: TextesDeck = {
     essaiSuite: " with all Pro features, no bank card required, ",
     accompagne: "guided onboarding included",
     accompagneSuite:
-      ": one hour with the founder to import your data. Billing by bank transfer, activated by our team.",
+      ": one hour with the founder to import your data. Our prices are being set with our first pilot organisations.",
     inclus: "Included in all plans: one-click PDF export, Excel and CSV import, real-time dashboard.",
   },
   fondateur: {

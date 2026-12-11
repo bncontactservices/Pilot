@@ -1704,12 +1704,9 @@
     },
     "tarifs": {
       "surtitre": "L’offre",
-      "titre": "Une offre simple, sans paiement en ligne.",
-      "texte": "Essai de {{jours}} jours avec toutes les fonctions Pro, sans carte. À la fin, vos données restent consultables et exportables jusqu’à l’activation d’un plan par notre équipe.",
-      "periode": "Durée de facturation",
-      "mensuel": "Mensuel",
-      "annuel": "Annuel",
-      "remise": "jusqu’à −{{pourcent}} %",
+      "titre": "Une offre simple, des tarifs construits avec vous.",
+      "texte": "Nos tarifs se fixent avec nos premières organisations pilotes. Essayez Pilot M&E pendant {{jours}} jours avec toutes les fonctions Pro, sans carte. À la fin, vos données restent consultables et exportables jusqu’à l’activation d’un plan avec notre équipe.",
+      "a_venir": "Tarif à venir",
       "starter": {
         "nom": "Starter",
         "description": "Pour démarrer avec un projet."
@@ -1724,9 +1721,6 @@
         "description": "Pour les grandes organisations et les programmes.",
         "prix": "Sur devis"
       },
-      "par_mois": "/ mois",
-      "total_annuel": "soit {{total}} par an (−{{remise}} %)",
-      "equivalent": "≈ {{montant}} FCFA par mois (indicatif)",
       "inclusions": {
         "projets_one": "{{count}} projet",
         "projets_other": "{{count}} projets",
@@ -1744,9 +1738,9 @@
         "temps_reel": "Dashboard en temps réel",
         "rapports": "Rapport de suivi automatique par e-mail"
       },
-      "commencer": "Commencer",
+      "commencer": "Essayer gratuitement",
       "parler": "Parler à l’équipe",
-      "facturation": "Facturation par virement, activée par notre équipe. Le paiement en ligne n’existe pas encore."
+      "facturation": "Aucun paiement n’est demandé pendant l’essai."
     },
     "faq": {
       "surtitre": "Les réponses",

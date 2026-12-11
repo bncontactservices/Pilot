@@ -1523,3 +1523,33 @@ Demande : « Oui, corrige-les », en réponse à la proposition de remplacer « 
 
 ### Vérifié
 - Types, lint, Prettier ; 978 tests Vitest, dont celui des pages légales ; construction : les pages pré-rendues `/mentions-legales` et `/en/legal-notice` affichent le nouveau statut.
+
+### Vérifié en ligne (commit 4d3aeae, déploiement Vercel de production prêt, relié à www.pilotme.org)
+- `/mentions-legales` : « Statut : En cours d’immatriculation » ; `/en/legal-notice` : « Status: registration in progress ». Le reste de la page est inchangé. Pages lues à l'adresse du déploiement (le pare-feu de ce poste bloque le certificat de pilotme.org dans le navigateur).
+
+## 56. Prix retirés du site tant qu'ils ne sont pas fixés (11 décembre 2026)
+
+Demande : « Peux-tu griser les boutons de paiements sur le site […] les tarifs ne sont pas encore fixés ? », puis « Oui, fais-le » sur la proposition de masquer les prix plutôt que de griser.
+
+### Constat
+- Il n'y avait aucun bouton de paiement en ligne visible : les écrans de paiement de l'application ne s'affichent que si le paiement en ligne est configuré, ce qui n'est plus le cas depuis le retrait de Stripe (le paiement Bictorys reste sur la branche `bictorys-paiement`, §54). Vérifié dans le code et les tests, pas dans l'application connectée.
+- Ce qui ressemblait à un paiement : dans la section Tarifs, les prix en euros avec leur équivalent en FCFA, le choix mensuel ou annuel, et le bouton « Commencer », qui ouvre en fait l'inscription à l'essai gratuit.
+- Griser « Commencer » aurait bloqué l'essai, que les prospects veulent justement faire. Le vrai problème était d'afficher des prix non fixés.
+
+### Fait
+- **Section Tarifs** (`src/components/landing/Tarifs.tsx`, `fr.json`, `en.json`) :
+  - Titre : « Une offre simple, des tarifs construits avec vous. » (anglais : « A simple offer, with pricing built with you. »).
+  - Texte : « Nos tarifs se fixent avec nos premières organisations pilotes. Essayez Pilot M&E pendant 14 jours avec toutes les fonctions Pro, sans carte. À la fin, vos données restent consultables et exportables jusqu'à l'activation d'un plan avec notre équipe. »
+  - Starter et Pro affichent « Tarif à venir » (« Pricing coming soon ») à la place du prix ; leurs limites (projets, indicateurs, utilisateurs) restent. Enterprise reste « Sur devis ».
+  - Le choix mensuel ou annuel et l'équivalent en FCFA sont retirés.
+  - « Commencer » devient « Essayer gratuitement » (« Try it free ») et ouvre toujours `/inscription?plan=…`.
+  - La dernière ligne devient « Aucun paiement n'est demandé pendant l'essai. » (« No payment is required during the trial. »).
+- **Présentation `/deck`, diapositive 10 « L'offre »** : même chose, « Tarif à venir » à la place des prix ; la phrase « Facturation par virement, activée par notre équipe » devient « Nos tarifs se fixent avec nos premières organisations pilotes ».
+- **Conditions d'utilisation, article 5** : « Les prix sont ceux affichés sur la page Tarifs […] indiqués en euros, avec un équivalent indicatif en francs CFA » devenait faux. Il devient « Les prix sont communiqués par écrit par l'équipe de l'Éditeur avant l'activation du plan. » (anglais aussi). La version des conditions (`VERSION_CONDITIONS`) passe de 2026-11-25 à **2026-12-11**, comme prévu à chaque modification du texte (section 34). Le texte de la version 2026-11-25 reste dans l'historique git (commit 4d3aeae, `src/pages/legal/ConditionsUtilisation.tsx`).
+- Les montants provisoires (`PRIX_MENSUEL_EUR`, `PRIX_ANNUEL_EUR`, `src/lib/tarifs.ts`) restent dans le code, sans être affichés.
+- Tests de la landing et des pages légales mis à jour : la section Tarifs ne contient plus aucun montant, devise, « par mois », « par an » ni pourcentage.
+
+### Non fait
+- Le badge « Bientôt » du programme pilotes ne change pas (proposé en option, non demandé).
+- Le PDF `marketing/Pilot-ME-Presentation.pdf` montre encore les anciens prix : à régénérer avant de l'envoyer.
+- Au 15ᵉ jour, une organisation pilote passe en lecture seule : prolongation de l'essai ou plan ouvert sans facture, à décider par vous organisation par organisation.

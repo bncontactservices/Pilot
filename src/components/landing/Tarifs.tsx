@@ -1,5 +1,5 @@
 import { Check } from "lucide-react";
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { Badge } from "~/components/ui/badge";
@@ -7,9 +7,11 @@ import { Button } from "~/components/ui/button";
 import { useAnimation } from "~/lib/animation";
 import { DUREE_ESSAI_JOURS, LIMITES_PLAN } from "~/lib/constants";
 import { lienWhatsAppEquipe } from "~/lib/contact";
-import { formaterNombre } from "~/lib/format";
-import { formaterEuros, type PlanPayant, prixAffiche, REMISE_ANNUELLE_MAX_POURCENT } from "~/lib/tarifs";
+import type { PlanPayant } from "~/lib/tarifs";
 import { cn } from "~/lib/utils";
+
+// Les prix ne sont pas affichés tant qu'ils ne sont pas fixés avec les organisations pilotes (DECISIONS §56) : chaque
+// plan montre ses limites réelles et ouvre l'essai gratuit. Les montants provisoires restent dans `~/lib/constants`.
 
 function Coche({ children }: { children: string }) {
   return (
@@ -20,9 +22,8 @@ function Coche({ children }: { children: string }) {
   );
 }
 
-function CartePayante({ plan, annuel, vedette }: { plan: PlanPayant; annuel: boolean; vedette?: boolean }) {
+function CartePayante({ plan, vedette }: { plan: PlanPayant; vedette?: boolean }) {
   const { t } = useTranslation();
-  const prix = prixAffiche(plan, annuel);
   const limites = LIMITES_PLAN[plan];
   return (
     <li
@@ -45,26 +46,7 @@ function CartePayante({ plan, annuel, vedette }: { plan: PlanPayant; annuel: boo
           {t(`landing.tarifs.${plan}.description`)}
         </p>
       </div>
-      <div className="grid gap-1">
-        <p className="font-mono text-4xl font-semibold tabular">
-          {formaterEuros(prix.mensuelEur)}
-          <span
-            className={cn("ml-1.5 font-sans text-sm font-medium", vedette ? "text-white/75" : "text-muted-foreground")}
-          >
-            {t("landing.tarifs.par_mois")}
-          </span>
-        </p>
-        <p className={cn("min-h-5 text-sm", vedette ? "text-white/80" : "text-muted-foreground")}>
-          {prix.totalAnnuelEur !== null &&
-            t("landing.tarifs.total_annuel", {
-              total: formaterEuros(prix.totalAnnuelEur),
-              remise: prix.remisePourcent,
-            })}
-        </p>
-        <p className={cn("text-xs", vedette ? "text-white/70" : "text-muted-foreground")}>
-          {t("landing.tarifs.equivalent", { montant: formaterNombre(prix.mensuelFcfa) })}
-        </p>
-      </div>
+      <p className={cn("font-mono text-3xl font-semibold", !vedette && "text-navy")}>{t("landing.tarifs.a_venir")}</p>
       <ul className="grid gap-2.5">
         <Coche>{t("landing.tarifs.inclusions.projets", { count: limites.projects ?? 0 })}</Coche>
         <Coche>{t("landing.tarifs.inclusions.kpis", { count: limites.kpis ?? 0 })}</Coche>
@@ -80,7 +62,6 @@ function CartePayante({ plan, annuel, vedette }: { plan: PlanPayant; annuel: boo
 
 export function Tarifs() {
   const { t } = useTranslation();
-  const [annuel, setAnnuel] = useState(false);
   const racine = useRef<HTMLElement>(null);
   const whatsapp = lienWhatsAppEquipe(t("landing.contact.whatsapp_message"));
 
@@ -116,35 +97,9 @@ export function Tarifs() {
           {t("landing.tarifs.texte", { jours: DUREE_ESSAI_JOURS })}
         </p>
 
-        <div
-          role="group"
-          aria-label={t("landing.tarifs.periode")}
-          className="mx-auto mt-8 flex w-fit rounded-full bg-card p-1 shadow-card"
-        >
-          {([false, true] as const).map((valeur) => (
-            <button
-              key={String(valeur)}
-              type="button"
-              aria-pressed={annuel === valeur}
-              onClick={() => setAnnuel(valeur)}
-              className={cn(
-                "rounded-full px-5 py-2.5 text-sm font-semibold transition-colors",
-                annuel === valeur ? "bg-navy text-white" : "text-navy hover:bg-subtle",
-              )}
-            >
-              {valeur ? t("landing.tarifs.annuel") : t("landing.tarifs.mensuel")}
-              {valeur && (
-                <span className={cn("ml-2 font-mono text-xs", annuel ? "text-accent" : "text-accent-ink")}>
-                  {t("landing.tarifs.remise", { pourcent: REMISE_ANNUELLE_MAX_POURCENT })}
-                </span>
-              )}
-            </button>
-          ))}
-        </div>
-
         <ul data-tarifs className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3 md:items-stretch">
-          <CartePayante plan="starter" annuel={annuel} />
-          <CartePayante plan="pro" annuel={annuel} vedette />
+          <CartePayante plan="starter" />
+          <CartePayante plan="pro" vedette />
           <li
             data-tarif
             className="flex flex-col gap-5 rounded-[2rem] bg-card p-7 shadow-card transition-[box-shadow,transform] duration-300 ease-soft hover:scale-[1.01] hover:shadow-card-hover"
@@ -153,7 +108,7 @@ export function Tarifs() {
               <h3 className="text-xl font-extrabold text-navy">{t("landing.tarifs.enterprise.nom")}</h3>
               <p className="text-sm text-muted-foreground">{t("landing.tarifs.enterprise.description")}</p>
             </div>
-            <p className="font-mono text-4xl font-semibold text-navy">{t("landing.tarifs.enterprise.prix")}</p>
+            <p className="font-mono text-3xl font-semibold text-navy">{t("landing.tarifs.enterprise.prix")}</p>
             <ul className="grid gap-2.5">
               <Coche>{t("landing.tarifs.inclusions.sur_mesure")}</Coche>
               <Coche>{t("landing.tarifs.inclusions.roles")}</Coche>

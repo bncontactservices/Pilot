@@ -112,10 +112,7 @@ function ContenuFr({ editeur }: { editeur: ReactNode }) {
       <section>
         <h2>5. Prix et paiement</h2>
         <ul>
-          <li>
-            Les prix sont ceux affichés sur la page Tarifs à la date de l’activation du plan. Ils sont indiqués en
-            euros, avec un équivalent indicatif en francs CFA.
-          </li>
+          <li>Les prix sont communiqués par écrit par l’équipe de l’Éditeur avant l’activation du plan.</li>
           <li>
             Le paiement se fait par virement, d’avance pour la période choisie (mensuelle ou annuelle), à réception de
             la facture. Il n’existe pas de paiement en ligne par carte.
@@ -445,10 +442,7 @@ function ContenuEn({ editeur }: { editeur: ReactNode }) {
       <section>
         <h2>5. Prices and payment</h2>
         <ul>
-          <li>
-            Prices are those displayed on the Pricing page on the date the plan is activated. They are shown in euros,
-            with an indicative equivalent in CFA francs.
-          </li>
+          <li>Prices are communicated in writing by the Publisher’s team before the plan is activated.</li>
           <li>
             Payment is made by bank transfer, in advance for the chosen period (monthly or yearly), on receipt of the
             invoice. There is no online card payment.

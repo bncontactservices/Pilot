@@ -54,7 +54,7 @@ Ces trois variables fournies doivent aussi être définies **dans Vercel** : ell
 | Sauvegardes quotidiennes (FAQ `securite`) | **Phrase retirée** : vraie seulement avec Supabase Pro. À remettre une fois activé |
 | Conformité à la loi sénégalaise n° 2008-12 (FAQ `securite`) | **Phrase retirée** : à faire valider par un juriste |
 | Chiffrement « au repos chez notre hébergeur, dans l'Union européenne (Irlande) » | Exact pour le projet actuel (eu-west-1). À revoir si la région change |
-| Prix (Starter 25 € et Pro 50 € par mois ; en annuel 240 € et 540 €, soit −20 % et −10 %), équivalent FCFA indicatif, essai de 14 jours | À valider (voir « Valeurs commerciales »). Les prix annuels sont ceux de Stripe (§39) |
+| Prix (Starter 25 € et Pro 50 € par mois ; en annuel 240 € et 540 €, soit −20 % et −10 %), équivalent FCFA indicatif, essai de 14 jours | **Plus affichés depuis le 11 décembre 2026** (`DECISIONS.md` §56) : ils ne sont pas fixés et se fixeront avec les organisations pilotes. Les valeurs provisoires restent dans `src/lib/constants.ts`, sans être affichées ; l'essai de 14 jours, lui, reste affiché. À remettre sur la landing et la présentation une fois les prix fixés |
 
 ## Présentation client (`/deck`, `src/components/deck/Diapos.tsx`)
 
@@ -67,7 +67,7 @@ Depuis le 28 novembre 2026, `/deck` n'est plus un pitch investisseur mais une **
 | 2 Le constat | « Scène type » du lundi 17 h | Illustration, étiquetée comme telle : pas un cas client |
 | 4, 5, 7 | Indicateurs, Gantt, taux d'avancement | Projet exemple, étiqueté « Données de démonstration » ; mêmes composants et mêmes calculs que l'application (`src/lib/demo-deck.ts`) |
 | 8, 10, 12 | « Une démonstration de 30 minutes » et le **Démarrage accompagné** (une heure avec le fondateur : import du fichier Excel, cadre logique, objectif du premier rapport PDF en fin de séance ; inclus dans l'essai) | Offres de votre part, ajoutées le 29 novembre 2026 (approche Hormozi) : à tenir. La garantie de remboursement et la limite de cinq démarrages par mois ne figurent **pas** dans la présentation tant que vous ne les avez pas décidées |
-| 10 L'offre | Prix, FCFA, prix annuels | Les mêmes que la landing et que Stripe : Starter 25 € par mois ou 240 € par an (−20 %), Pro 50 € par mois ou 540 € par an (−10 %). Aligné le 29 novembre 2026 (`DECISIONS.md` §39) ; le PDF de `marketing/` a été régénéré |
+| 10 L'offre | Prix, FCFA, prix annuels | **Retirés le 11 décembre 2026** (`DECISIONS.md` §56) : la diapositive affiche « Tarif à venir », comme la landing. Le PDF `marketing/Pilot-ME-Presentation.pdf` montre encore les anciens prix : à régénérer avant de l'envoyer |
 | 12 Prochaine étape | Adresse du site | Affichée seulement si `VITE_SITE_URL` est défini (c'est le cas sur Vercel ; le PDF de `marketing/` a été produit avec l'adresse de production) |
 
 ## Pages légales (`src/pages/legal/`)
